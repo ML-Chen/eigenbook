@@ -1,0 +1,104 @@
+// Checks lessons without a browser: runs every step's drawing for every frame and for the extreme values of every control,
+// and checks markup ([[terms]], [^sources], {live values}, [[@links]]) and artifact line highlights.
+// Usage: node tools/check.mjs [lesson-id ...]      (no ids: all lessons; with ids, only those lesson files are loaded)
+import vm from 'node:vm';
+import { sourceParts } from '../build.mjs';
+
+const want = process.argv.slice(2);
+const ctx = vm.createContext({ console, Math, JSON, Date, Number, String, Object, Array, Set, Map, Error, RegExp, Intl, parseInt, parseFloat, isFinite, isNaN, encodeURIComponent });
+const code = sourceParts(want.length ? want : null).map(([p, s]) => `// ==== ${p}\n${s}`).join('\n') + '\n;globalThis.__ = { LESSONS, G, CURRICULUM, TRACKS, svg, ESSENTIALS };';
+try { vm.runInContext(code, ctx, { filename: 'cyberbook.js' }); } catch (e) { console.error('LOAD ERROR:', e.stack.split('\n').slice(0, 4).join('\n')); process.exit(1); }
+const { LESSONS, G, CURRICULUM, svg } = ctx.__;
+let errors = 0, warnings = 0;
+const err = (id, m) => { errors++; console.log(`  ✗ ${id}: ${m}`); };
+const warn = (id, m) => { warnings++; console.log(`  ! ${id}: ${m}`); };
+
+for (const id of Object.keys(LESSONS)) {
+  if (want.length && !want.includes(id)) continue;
+  const L = LESSONS[id];
+  console.log(`\n${id}: ${L.title}`);
+  if (!CURRICULUM.some((c) => c.id === id)) warn(id, 'not in CURRICULUM');
+  for (const f of ['title', 'track', 'summary', 'keyPoints', 'build']) if (!L[f]) err(id, `missing ${f}`);
+  const DEF = { ...G, ...(L.defs || {}) }, SRC = L.sources || {};
+  for (const [k, v] of Object.entries(L.defs || {})) if (!Array.isArray(v) || v.length < 3 || !v[2]) err(id, `def ${k} must be [term, kind, definition]`);
+  for (const [k, s] of Object.entries(SRC)) { if (!s.t || !s.u || !s.by) err(id, `source ${k} needs t, by, u`); if (s.u && !/^https:\/\//.test(s.u)) warn(id, `source ${k} url is not https: ${s.u}`); }
+  const items = [];
+  try { L.build((t, o = {}) => items.push({ ch: t, o }), (o) => items.push({ st: o }), (o) => items.push({ q: o })); } catch (e) { err(id, 'build threw: ' + e.message); continue; }
+  const cited = new Set();
+  const markup = (where, s, live) => {
+    if (s == null) return;
+    if (typeof s !== 'string') { err(id, `${where}: text must be a string`); return; }
+    for (const m of s.matchAll(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g)) { const k = m[1]; if (k.startsWith('@')) { if (!CURRICULUM.some((c) => c.id === k.slice(1))) err(id, `${where}: link to unknown lesson ${k}`); } else if (!DEF[k]) err(id, `${where}: unknown term [[${k}]]`); }
+    for (const m of s.matchAll(/\[\^([\w-]+)\]/g)) { cited.add(m[1]); if (!SRC[m[1]]) err(id, `${where}: unknown source [^${m[1]}]`); }
+    if (live) for (const m of s.matchAll(/(?<!\{)\{([A-Za-z_]\w*)\}(?!\})/g)) if (!(m[1] in live)) err(id, `${where}: live value {${m[1]}} is not in state or calc`);
+    if (/\[\[[^\]]*$/.test(s)) err(id, `${where}: unclosed [[`);
+  };
+  markup('summary', L.summary); (L.keyPoints || []).forEach((k, i) => markup(`keyPoint ${i + 1}`, k));
+  for (const [k, v] of Object.entries(L.defs || {})) markup(`def ${k}`, v[2]);
+  let n = 0, nInter = 0, nAnim = 0, nQ = 0, nCh = 0, maxW = 0, words = 0;
+  for (const x of items) {
+    if (x.ch) { nCh++; continue; }
+    if (x.q) {
+      nQ++; const q = x.q, w = `question ${nQ}`;
+      markup(w, q.q); (q.choices || []).forEach((c) => markup(w, c)); markup(w, q.why); (q.hints || []).forEach((h) => markup(w, h));
+      if (q.choices && (typeof q.a !== 'number' || !q.choices[q.a])) err(id, `${w}: a must index choices`);
+      if (!q.choices && typeof q.a !== 'string') err(id, `${w}: a must be the answer text when there are no choices`);
+      continue;
+    }
+    n++; const it = x.st, w = `step ${n}`;
+    words += (it.text || '').split(/\s+/).length;
+    const ctrls = it.controls || [];
+    if (ctrls.length) nInter++;
+    if (it.frames && it.frames.length > 1) nAnim++;
+    for (const c of ctrls) {
+      if (c.type === 'button') continue;
+      if (!it.state || !(c.k in it.state)) err(id, `${w}: control ${c.k} has no initial value in state`);
+      if (c.type === 'range' && !(c.min < c.max)) err(id, `${w}: range ${c.k} needs min < max`);
+      if (c.type === 'choice' && it.state && !c.options.some((o) => JSON.stringify(Array.isArray(o) ? o[0] : o) === JSON.stringify(it.state[c.k]))) err(id, `${w}: choice ${c.k} initial value is not one of its options`);
+    }
+    // every state to try: the initial one, then each control at its extremes or options
+    const states = [{ ...(it.state || {}) }];
+    for (const c of ctrls) {
+      const vals = c.type === 'range' ? [c.min, c.max, (c.min + c.max) / 2] : c.type === 'toggle' ? [true, false] : c.type === 'choice' ? c.options.map((o) => (Array.isArray(o) ? o[0] : o)) : c.type === 'text' ? ['', 'admin', '10.0.0.1'] : [];
+      for (const v of vals) states.push({ ...(it.state || {}), [c.k]: c.type === 'range' ? +(Math.round((v - c.min) / (c.step || 1)) * (c.step || 1) + c.min).toFixed(6) : v });
+      if (c.type === 'button' && c.set) states.push({ ...(it.state || {}), ...c.set });
+    }
+    // also flip every clickable target once
+    const nf = it.frames ? it.frames.length : 1;
+    let first = true;
+    for (const s0 of states) {
+      let S;
+      try { S = { ...s0, ...(it.calc ? it.calc(s0) : {}) }; } catch (e) { err(id, `${w}: calc threw for ${JSON.stringify(s0)}: ${e.message}`); continue; }
+      if (first) {
+        markup(`${w} text`, it.text, S); markup(`${w} title`, it.title); markup(`${w} note`, it.note);
+        (it.frames || []).forEach((f, i) => { markup(`${w} frame ${i + 1}`, f.cap, S); if (!f.cap) warn(id, `${w} frame ${i + 1}: no caption`); });
+        if (it.text && it.text.length > 330) warn(id, `${w}: sentence is long (${it.text.length} chars)`);
+      }
+      for (let f = 0; f < nf; f++) {
+        if (it.draw || it.view) {
+          let out;
+          try { out = it.view ? it.view(f, S) : svg(it.draw(f, S)); } catch (e) { err(id, `${w} frame ${f + 1} state ${JSON.stringify(s0)}: draw threw: ${e.message}`); continue; }
+          if (/NaN|undefined|\[object Object\]/.test(out)) err(id, `${w} frame ${f + 1}: output contains NaN/undefined/[object Object] for state ${JSON.stringify(s0)}`);
+          const m = out.match(/^<svg viewBox="0 0 (\d+) (\d+)"/); if (m) maxW = Math.max(maxW, +m[1]);
+          if (m && +m[1] > 760 && !it.wide && first) warn(id, `${w}: picture is ${m[1]}px wide; it shrinks on phones (keep under 700, or set wide: true to scroll)`);
+          if (first) for (const mm of out.matchAll(/data-(?:set|tog)="([^"]+)"/g)) if (!it.state || !(mm[1] in it.state)) err(id, `${w}: clickable sets ${mm[1]}, which is not in state`);
+        }
+        if (it.cap && !it.frames) { try { const c = typeof it.cap === 'function' ? it.cap(S) : it.cap; markup(`${w} cap`, c, S); } catch (e) { err(id, `${w}: cap threw: ${e.message}`); } }
+        if (it.art) {
+          let body; try { body = typeof it.art.body === 'function' ? it.art.body(S) : it.art.body; } catch (e) { err(id, `${w}: art body threw: ${e.message}`); continue; }
+          if (typeof body !== 'string') { err(id, `${w}: art body must be a string`); continue; }
+          const lines = body.split('\n').length;
+          const hl = it.frames && it.frames[f].hl ? it.frames[f].hl : typeof it.art.hl === 'function' ? it.art.hl(S) : it.art.hl;
+          for (const h of hl || []) if (h < 0 || h >= lines) err(id, `${w} frame ${f + 1}: highlight line ${h} is outside the artifact (${lines} lines)`);
+        }
+      }
+      first = false;
+    }
+    if (it.frames && it.frames.length === 1) warn(id, `${w}: a single frame; drop frames`);
+    if (!it.draw && !it.view && !it.art && !ctrls.length) warn(id, `${w}: no picture, artifact or controls`);
+  }
+  for (const k of Object.keys(SRC)) if (!cited.has(k)) warn(id, `source ${k} is never cited`);
+  console.log(`  ${nCh} chapters, ${n} steps (${nInter} interactive, ${nAnim} animated), ${nQ} questions, ${Object.keys(SRC).length} sources, ${Object.keys(L.defs || {}).length} own terms, widest picture ${maxW}px, ~${words} words in step sentences`);
+}
+console.log(`\n${errors} errors, ${warnings} warnings`);
+process.exit(errors ? 1 : 0);
