@@ -12,7 +12,7 @@ A capable reader who may be new to security, studying to work as an analyst for 
 
 ## Inverted pyramid, at two levels
 
-1. **Lesson level.** `keyPoints` (3–6 sentences) state the lesson's most important conclusions, most important first. A reader who reads only the key points has the core. Chapters then go from most to least important. Mark the first chapter that is detail with `ch('Title', { detail: true })`; a divider tells readers they can stop there.
+1. **Lesson level.** `keyPoints` (3–6 sentences, each one claim of about 20–40 words; the checker warns above 45) state the lesson's most important conclusions, most important first. A reader who reads only the key points has the core. Chapters then go from most to least important. Mark the first chapter that is detail with `ch('Title', { detail: true })`; a divider tells readers they can stop there.
 2. **Step level.** Each chapter's first step states the chapter's main point; later steps add evidence, mechanism and edge cases.
 
 ## Accuracy

@@ -41,6 +41,10 @@ for (const id of Object.keys(LESSONS)) {
     }
   };
   markup('summary', L.summary); (L.keyPoints || []).forEach((k, i) => markup(`keyPoint ${i + 1}`, k));
+  // key points are the whole lesson in one minute: 3-6 short claims
+  const kpWords = (t) => String(t).replace(/\[\^[\w-]+\]/g, '').replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, '$1').trim().split(/\s+/).length;
+  (L.keyPoints || []).forEach((k, i) => { if (kpWords(k) > 45) warn(id, `keyPoint ${i + 1} has ${kpWords(k)} words; keep each key point to one claim of about 20-40 words and move detail into the steps`); });
+  if ((L.keyPoints || []).length > 6) warn(id, `${L.keyPoints.length} key points; keep 3-6`);
   for (const [k, v] of Object.entries(L.defs || {})) markup(`def ${k}`, v[2]);
   let n = 0, nInter = 0, nAnim = 0, nQ = 0, nCh = 0, maxW = 0, words = 0;
   for (const x of items) {
