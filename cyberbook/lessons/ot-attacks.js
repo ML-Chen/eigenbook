@@ -138,7 +138,7 @@ LESSON({
         { k: 'removed', type: 'range', min: 0, max: 100, step: 5, label: 'Share taken off the internet', fmt: (v) => v + '%' },
         { k: 'accept', type: 'range', min: 0, max: 100, step: 1, label: 'Share of the rest that accept commands without a password', fmt: (v) => v + '%' },
       ],
-      calc: (s) => ({ victims: Math.round(s.exposed * (1 - s.removed / 100) * (s.accept / 100)) }),
+      calc: (s) => ({ victims: Math.floor((s.exposed * (100 - s.removed) * s.accept) / 10000) }),
       cap: 'Vermilion: changed by the script. Blue: taken off the internet. Grey: still exposed but refused the commands. Dragos counted more than 2,000 exposed Rockwell controllers in the July 2026 campaign, and the first wave changed values in 97% of the controllers it targeted[^bc_turntag].',
       draw: (f, s) => {
         const nRem = Math.round(s.removed), nHit = Math.round((100 - nRem) * s.accept / 100);
@@ -147,7 +147,7 @@ LESSON({
       },
       art: {
         title: 'Victims of one scripted night (Python)', lang: 'py',
-        body: (s) => `exposed = ${s.exposed}        # controllers answering from the internet\nremoved = ${(s.removed / 100).toFixed(2)}        # share taken off the internet\naccept  = ${(s.accept / 100).toFixed(2)}        # share that accept writes with no password\nvictims = round(exposed * (1 - removed) * accept)\nprint(victims)        # ${s.victims}`,
+        body: (s) => `exposed = ${s.exposed}   # answer from the internet\nremoved = ${s.removed}   # percent taken off it\naccept = ${s.accept}   # percent of the rest with no password\nvictims = exposed * (100 - removed) * accept // 10000\nprint(victims)   # ${s.victims}`,
         hl: [4],
       },
       note: 'The model ignores time: a script that spends five seconds on each controller covers 2,000 of them in under three hours.',

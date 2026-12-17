@@ -219,7 +219,7 @@ LESSON({
       { t: 'Dec 10', s: 'New Jersey: 112 people\'s personal information compromised', d: 'New Jersey reported that the personal information of 112 people was compromised, that no bank information was exposed, and that more than a dozen state labor departments had been targeted[^nj].' },
     ];
     st({
-      text: 'Five identity events from autumn 2026 show the pattern: attackers called help desks, registered their own MFA, and used sign-in paths that skip MFA; click an event for details.',
+      text: 'In five identity events from autumn 2026, attackers called help desks, registered their own MFA, used a VPN sign-in path that skipped MFA, and reached a state\'s single sign-on servers; click an event for details.',
       state: { ev: 0 },
       cap: (s) => EV26[s.ev].d,
       draw: (f, s) => Timeline(EV26.map((e, i) => ({ t: e.t, s: e.s, set: ['ev', i] })), { on: s.ev, width: 430 }),
@@ -389,7 +389,7 @@ LESSON({
       return 'Every method ends in a session token; malware that copies it from the browser skips MFA of any kind until the session ends[^lumma][^mddr].';
     };
     st({
-      text: 'Each kind of MFA blocks some attacks and not others; only [[fido2|FIDO2]] [[passkey|passkeys]] hold against fake login pages, and no method survives a help-desk reset or a stolen session token. Click a cell.',
+      text: 'Each kind of MFA blocks some attacks and not others: of these five, only [[passkey|passkeys]] hold against fake login pages, and none survives a help-desk reset or a stolen session token. Click a cell.',
       title: 'Which MFA methods hold against which attacks',
       state: { cell: '3,1' },
       calc: (s) => { const [r, c] = s.cell.split(',').map(Number); return { r, c, mname: METHODS[r], aname: ATTACKS[c], res: MATRIX[r][c] === NA ? 'not applicable' : MATRIX[r][c] }; },
@@ -471,8 +471,8 @@ LESSON({
       text: 'In a [[simswap|SIM swap]], the attacker talks the mobile carrier into moving the victim\'s phone number to a SIM card the attacker holds, and from then on every text-message code goes to the attacker[^aa23][^cisapr].',
       title: 'A SIM swap (example people and number)',
       frames: [
-        { cap: 'The attacker calls the carrier, or bribes a store employee, claiming to be jlee with a lost phone.' },
-        { cap: 'The carrier moves the number to the attacker\'s SIM; jlee\'s phone loses service, often the first sign.' },
+        { cap: 'The attacker calls the carrier, claiming to be jlee with a lost phone.' },
+        { cap: 'The carrier moves the number to the attacker\'s SIM, and jlee\'s phone loses service.' },
         { cap: 'The county\'s sign-in, or its password reset, sends a code by text; it arrives on the attacker\'s phone.' },
       ],
       draw: (f) => Net(SIMNET(f), { cw: 140, rh: 112 }),
@@ -620,7 +620,7 @@ LESSON({
 
     const GAPS = [
       ['Session cookie stolen by an infostealer', 'The passkey protects the sign-in, not the session that follows; a copied cookie works until it expires or is revoked[^lumma].', 'Revoke sessions on any infection; prefer short sessions and device-bound tokens for sensitive apps.'],
-      ['Weaker methods still allowed', 'If SMS or push is still enabled, a phishing page can claim the passkey "is not working" and ask for the weaker method.', 'Require phishing-resistant MFA for the account, at least for administrators, finance and the help desk[^castrength].'],
+      ['Weaker methods still allowed', 'If SMS or push is still enabled on the account, a phishing page can ask for that method instead, and the passkey never comes into play.', 'Require phishing-resistant MFA for the account, at least for administrators, finance and the help desk[^castrength].'],
       ['Help desk resets MFA for a caller', 'A reset or a newly added device replaces the passkey; attackers in 2026 registered their own methods after help-desk calls[^ms0909][^caladv].', 'Verify callers through the HR-record phone number or the existing method.'],
       ['Device code or consent phishing', 'The victim signs in on Microsoft\'s real page, so the passkey signs correctly, but the tokens go to the attacker\'s device or app; Microsoft saw passkey-themed lures lead to device code sign-ins[^ms0909][^storm].', 'Block the device code flow where it is not needed; restrict user consent to verified apps.'],
     ];
@@ -712,7 +712,7 @@ LESSON({
     });
 
     st({
-      text: 'Attackers who get in pace the theft: the California advisory describes copying SharePoint, OneDrive and email through [[graphapi|Microsoft Graph]] at fewer than 1,000 items an hour for hours or days, which a volume-only alert misses[^caladv].',
+      text: 'Attackers who get in pace the theft: the California advisory describes copying SharePoint, OneDrive and email through [[graphapi|Microsoft Graph]] at fewer than 1,000 items an hour for hours or days[^caladv], so an alert set at 1,000 an hour never fires.',
       title: 'An attacker\'s pace against a volume alert (example)',
       state: { rate: 900, hours: 48, thr: 1000 },
       controls: [
@@ -747,7 +747,7 @@ LESSON({
       ['IPAddress', '198.51.100.77', 'Where the request came from. Compare with the user\'s usual addresses and with other users\' failures.'],
       ['AutonomousSystemNumber', '64500', 'The network that owns the address. A first sign-in from a hosting provider\'s ASN deserves a look; 64500 is reserved for documentation[^rfc5398].'],
       ['AppDisplayName', 'Office 365 Exchange Online', 'The app signed in to. Mail is the usual target of payment fraud.'],
-      ['ResultType', '0', 'The result code: 0 is success, 50126 a wrong password, 500121 a failed MFA step, 53003 blocked by Conditional Access[^errcodes].'],
+      ['ResultType', '0', 'The result code: 0 is success, 50126 a wrong password, 500121 a failed or declined MFA step, 53003 blocked by Conditional Access[^errcodes][^splunk].'],
       ['AuthenticationRequirement', 'multiFactorAuthentication', 'Whether the sign-in needed one factor or several.'],
       ['AuthenticationProtocol', 'none', 'How the user authenticated; deviceCode here means the device code flow.'],
       ['ConditionalAccessStatus', 'success', 'Whether Conditional Access policies applied and passed: success, failure or notApplied.'],
@@ -843,7 +843,7 @@ LESSON({
         body: (s) => `import hmac, hashlib, struct\n\nsecret = b"12345678901234567890"     # the RFC 6238 test secret\nt = ${s.t}                       # 2026-12-17 08:0${Math.floor(s.s / 60)}:${String(s.s % 60).padStart(2, '0')} UTC, in Unix seconds\ncounter = t // 30                    # ${s.ctr}\nmac = hmac.new(secret, struct.pack(">Q", counter), hashlib.sha1).digest()\noffset = mac[-1] & 0x0F              # ${s.off}\ncode = struct.unpack(">I", mac[offset:offset + 4])[0] & 0x7FFFFFFF\nprint(f"{code % 10**6:06d}")          # ${s.code}`,
         hl: [3, 4, 8],
       },
-      note: 'Because the code depends only on the secret and the clock, anyone who learns a code (a phishing page, a caller) can use it within the same window, and anyone who copies the secret (an infostealer reading an authenticator backup) can make every future code.',
+      note: 'Because the code depends only on the secret and the clock, anyone who learns a code, such as a phishing page or a caller, can use it within the same window, and anyone who copies the shared secret can compute every future code.',
     });
 
     const AD = {
@@ -863,7 +863,7 @@ LESSON({
       },
       cap: (s) => [
         'The first 32 bytes are SHA-256("alder-county.example"); the server compares them with its own RP ID, so a passkey made for another site fails.',
-        `Flags {flagsHex} = {bits} in binary. ` + (s.kind === 'synced' ? 'BE and BS are set: the passkey can sync and has been backed up, so it exists on other devices too.' : 'BE is clear: the key cannot be copied off the device, which is why some organizations require device-bound keys for administrators.'),
+        `Flags {flagsHex} = {bits} in binary. ` + (s.kind === 'synced' ? 'BE and BS are set: the passkey can sync and has been backed up, so it exists on other devices too.' : 'BE is clear: this is a single-device credential, so the private key cannot be synced to another device.'),
         s.cnt ? 'The counter is 42 and must rise at every sign-in; a lower value suggests a cloned key.' : 'The counter is 0: the authenticator does not implement one, which the specification allows.',
       ][s.field],
       draw: (f, s) => V([

@@ -149,11 +149,11 @@ LESSON({
   card: 'Which exams fit which public-sector cyber job, what each exam tests, what changed in 2026, and which lessons in this course teach each exam domain.',
   summary: 'Security+, CySA+, SecAI+, SecOT+, CISSP, CISM, CC and four GIAC exams, compared domain by domain from the certifying bodies\' own pages and mapped to the lessons in this course.',
   keyPoints: [
-    'California state cyber job postings list certifications as **desirable qualifications**, which rank applicants; the minimum qualifications come from the class specification. A 2024 [[calcsic]] threat intelligence analyst posting named [[gcti|GCTI]], [[gisf|GISF]] and [[gsec|GSEC]] beside a clearance and ICS-300 [[incidentcmd|incident command]] training[^jc436954].',
+    'In the California state cyber job postings checked for this lesson, certifications are **desirable qualifications**, which rank applicants; minimum qualifications come from the class specification. A 2024 [[calcsic]] threat intelligence analyst posting named [[gcti|GCTI]], [[gisf|GISF]] and [[gsec|GSEC]] beside a clearance and ICS-300 [[incidentcmd|incident command]] training[^jc436954].',
     'Match the exam to the work role: [[secplus|Security+]] is the common baseline; [[cysa|CySA+]] and [[gcih|GCIH]] fit analysts and incident responders; [[gcti|GCTI]] fits threat intelligence; [[secot|SecOT+]], [[gicsp|GICSP]] and [[grid|GRID]] fit control systems; [[cissp|CISSP]] and [[cism|CISM]] fit managers.',
     'Domain weights show where the questions are: Security Operations is 27% of Security+ V8, about 24 of its 90 questions, and 34% of CySA+ V4; [[giac|GIAC]] publishes objectives but no weights[^secv8][^cysav4].',
-    'In 2026 AI entered the mainstream exams (Security+ V8 objective 2.6 lists 13 AI risks; CySA+ V4 objective 1.6 covers AI in security operations), CompTIA launched an OT exam, SecOT+, on December 8, 2026, and the CISSP outline adds OT, post-quantum cryptography and adversarial AI from April 15, 2027[^sy0801][^cs0004][^secot][^cissp27].',
-    'The mainstream exams barely touch intelligence tradecraft, information sharing under TLP and the law, or the regional consequences of an attack on a utility; GCTI and GRID come closest, and this course covers them in [[@tradecraft]], [[@sharing]] and [[@ot-attacks]].',
+    'In 2026 AI entered the mainstream exams (Security+ V8 objective 2.6 lists 13 AI risks), CompTIA launched an OT exam, SecOT+, on December 8, and the CISSP outline adds OT, post-quantum cryptography and adversarial AI from April 15, 2027[^sy0801][^secot][^cissp27].',
+    'Security+ V8 and CySA+ V4 do not mention [[tlp|TLP]] or [[stix|STIX]]; for intelligence tradecraft, information sharing and the regional consequences of an attack on a utility, GCTI and GRID come closest, and this course teaches them in [[@tradecraft]], [[@sharing]] and [[@ot-attacks]][^sy0801][^cs0004].',
   ],
   defs: {
     secplus: ['Security+', 'certification', 'CompTIA\'s baseline security certification. Version 8 (exam SY0-801) launched on November 17, 2026: up to 90 questions in 90 minutes, pass mark 750 on a 100–900 scale. State IT security postings often name it as a desirable qualification.'],
@@ -171,6 +171,10 @@ LESSON({
     gicsp: ['GICSP', 'certification', 'Global Industrial Cyber Security Professional, a GIAC exam paired with SANS ICS410: 82 questions in 3 hours on control-system components, Purdue levels, protocols and hardening.'],
     gsec: ['GSEC', 'certification', 'GIAC Security Essentials: a broad baseline GIAC exam, often listed beside Security+ in job postings.'],
     gisf: ['GISF', 'certification', 'GIAC Information Security Fundamentals: an entry-level GIAC exam ($499 an attempt).'],
+    comptia: ['CompTIA', 'certifying body', 'The Computing Technology Industry Association: a US nonprofit that runs vendor-neutral IT exams such as Security+, CySA+, SecAI+ and SecOT+. Its certifications last 3 years.'],
+    isc2: ['ISC2', 'certifying body', 'A nonprofit membership association for security professionals that runs the CISSP and CC exams.'],
+    isaca: ['ISACA', 'certifying body', 'A professional association for IT audit, governance and security; it runs the CISM exam and the auditor certification CISA.'],
+    fema: ['FEMA', 'federal agency', 'The Federal Emergency Management Agency: the US agency that coordinates disaster response and trains emergency managers, for example in its Incident Command System courses ICS-100 to ICS-400.'],
     nice: ['NICE Framework', 'framework', 'The NICE Workforce Framework for Cybersecurity (NIST SP 800-181 Rev. 1): a catalog of cyber work roles, each defined by task, knowledge and skill statements. Version 2.2.0 of its components was released on April 28, 2026.'],
     workrole: ['work role', 'NICE term', 'A NICE Framework description of an area of work, such as Threat Analysis (PD-WRL-006), with the tasks and knowledge it needs. One job may combine several work roles.'],
     dcwf: ['DCWF', 'framework', 'The US Defense Department\'s Cyber Workforce Framework. Since NICE version 2.0.0 it is the only home of the intelligence and cyber-operations work roles, such as All-Source Analysis.'],
@@ -251,8 +255,8 @@ LESSON({
       ] },
     };
     st({
-      text: 'California state cyber job postings list certifications under **desirable qualifications**, which rank applicants; the minimum qualifications come from the job\'s [[classspec|class specification]], and the postings do not require a certification[^jc436954][^jc514691].',
-      title: 'Desirable qualifications in two Cal OES postings (verbatim)',
+      text: 'Two state cyber job postings list certifications under **desirable qualifications**, which rank applicants; the minimum qualifications come from the job\'s [[classspec|class specification]], and the postings do not require a certification[^jc436954][^jc514691].',
+      title: 'Desirable qualifications in two [[caloes|Cal OES]] postings (verbatim)',
       state: { post: 'cti' },
       controls: [{ k: 'post', type: 'choice', label: 'Posting', options: [['cti', 'Threat intelligence analyst, 2024'], ['mgr', 'Solutions manager, 2026']] }],
       draw: (f, s) => Doc(POST[s.post].title, POST[s.post].rows, { width: 400, icon: 'doc', tag: POST[s.post].tag, tagCls: 'ink' }),
@@ -276,7 +280,7 @@ LESSON({
       },
       cap: (s) => `Lessons to start with: ${ROLES[s.role].lessons.map((l) => `[[@${l}]]`).join(', ')}.`,
       art: { title: 'The NICE work role (v2.2.0, from NICCS; excerpt)', lang: 'json', wrap: true, body: (s) => { const r = ROLES[s.role]; return JSON.stringify({ id: r.id, name: r.nice, category: r.cat, ...(r.desc ? { description: r.desc } : { tasks: r.tasks }) }, null, 2); } },
-      note: 'The ladder pairs each role\'s NICE statements with the exam objectives in the next chapters; the two postings above are the verified California examples of which certifications employers name[^nicedc][^niceir][^niceta][^niceot][^niceel].',
+      note: 'The ladder pairs each role\'s NICE statements with the exam objectives in the next chapters. The two postings in the previous step are this course\'s only verified California examples of the certifications employers name[^nicedc][^niceir][^niceta][^niceot][^niceel].',
     });
 
     const CATS = [['OG', 'Oversight and Governance', 'Executive Cybersecurity Leadership; new in v2.2.0: Cybersecurity Supply Chain Risk Management (OG-WRL-017)'], ['DD', 'Design and Development', 'new in v2.0.0: OT Cybersecurity Engineering (DD-WRL-009)'], ['IO', 'Implementation and Operation', 'Systems Administration, Network Operations'], ['PD', 'Protection and Defense', 'Defensive Cybersecurity, Incident Response, Threat Analysis'], ['IN', 'Investigation', 'Digital Evidence Analysis'], ['CI', 'Cyberspace Intelligence', 'All-Source Analysis, Cyber Intelligence Planning'], ['CE', 'Cyberspace Effects', 'Cyberspace Operations, Target Analysis']];
@@ -308,12 +312,12 @@ LESSON({
         { label: 'CISSP', v: 5, text: '5, required', cls: 'acc' },
         { label: 'CISM', v: 5, text: '5, required', cls: 'acc' },
       ], { width: 140, max: 5 }),
-      cap: 'Someone who passes CISSP without 5 years becomes an Associate of ISC2 and has 6 years to earn the experience[^cisspexp]. ISACA waives up to 2 of CISM\'s 5 years[^isacaguide]. CompTIA recommends experience but does not check it[^secaip][^secot].',
+      cap: 'Someone who passes CISSP without 5 years becomes an Associate of ISC2 and has 6 years to earn the experience[^cisspexp]. ISACA waives up to 2 of CISM\'s 5 years[^isacaguide]. CompTIA lists its experience as recommended, not required[^secaip][^secot].',
       art: { title: 'The rule, from ISC2\'s experience requirements page', lang: 'text', body: 'Candidates must have a minimum of five years cumulative, full-time experience in two or more of the eight domains of the current CISSP Exam Outline.\n...\nA candidate who doesn\'t have the required experience to become a CISSP may become an Associate of ISC2 by successfully passing the CISSP examination. The Associate of ISC2 will then have six years to earn the five years required experience.', hl: [0] },
     });
 
     st({
-      text: 'Intelligence postings ask for things no security exam provides: the 2024 analyst posting also wanted an active federal clearance, a Basic Intelligence Analyst Certification and completion of FEMA\'s ICS-300 course on the [[incidentcmd|Incident Command System]][^jc436954][^ics300].',
+      text: 'The 2024 analyst posting also asked for things no security exam provides: an active federal clearance, a Basic Intelligence Analyst Certification and completion of [[fema|FEMA]]\'s ICS-300 course on the [[incidentcmd|Incident Command System]][^jc436954][^ics300].',
       title: 'Two meanings of "ICS" in the same job',
       draw: () => H([
         V([Pill('ICS-300', { cls: 'blu' }), Box(['Incident Command System', { s: 'who commands, plans, supplies', cls: 'dim' }, { s: 'and speaks during an emergency', cls: 'dim' }], { w: 214 })], { gap: 6 }),
@@ -335,10 +339,10 @@ LESSON({
       controls: [{ k: 'ex', type: 'choice', label: 'Exam', options: WEIGHTED.map((k) => [k, EX[k].n]) }],
       calc: (s) => {
         const e = EX[s.ex], i = Math.min(s.dom, e.d.length - 1), d = e.d[i];
-        return { di: i, dn: d[0], w: d[2], en: `${e.n} (${e.code})`, nqs: e.q ? `, about ${Math.round((e.q * d[2]) / 100)} of its ${e.qs} questions` : '', tp: d[3] };
+        return { di: i, dn: d[0], w: d[2], en: `${e.n} (${e.code})`, nqs: e.q ? `, about ${Math.round((e.q * d[2]) / 100)} of its ${e.qs} questions` : '' };
       },
-      draw: (f, s) => { const e = EX[s.ex]; return Bars(e.d.map((d, i) => ({ label: d[1], v: d[2], text: d[2] + '%', cls: i === s.di ? 'acc' : '', set: ['dom', i] })), { width: 200, max: 40 }); },
-      cap: 'Main topics of **{dn}**: {tp}.',
+      draw: (f, s) => { const e = EX[s.ex], d = e.d[s.di]; return V([Bars(e.d.map((x, i) => ({ label: x[1], v: x[2], text: x[2] + '%', cls: i === s.di ? 'acc' : '', set: ['dom', i] })), { width: 200, max: 40 }), Lines(`${d[0]}: ${d[3]}.`, { size: 12.5, maxW: 380, cls: 'accT' })], { gap: 10, align: 'left' }); },
+      cap: 'Click a bar to show that domain\'s main topics under the chart.',
       art: { title: 'Expected questions per domain', lang: 'py', body: (s) => {
         const e = EX[s.ex];
         if (!e.q) return `# ${e.n} (${e.code}): weights from ${e.by}; no question count used\n` + e.d.map((d) => `print("${d[1]}", "${d[2]}%")`).join('\n');
@@ -360,7 +364,7 @@ LESSON({
       state: { ox: 'sec8' },
       controls: [{ k: 'ox', type: 'choice', label: 'Exam', options: [['sec8', 'Security+ V8'], ['cysa4', 'CySA+ V4'], ['secot', 'SecOT+']] }],
       calc: (s) => ({ sc: OBJ[s.ox].filter((o) => o[1] === 'Given a scenario').length, nobj: OBJ[s.ox].length, on: EX[s.ox].n }),
-      draw: (f, s) => Split(byVerb(s.ox).map(([v, ns], i) => ({ label: v, v: ns.length, cls: ['acc', 'ink', 'blu', 'off', ''][VERBS.indexOf(v)] })), { width: 400, stagger: true }),
+      draw: (f, s) => Bars(byVerb(s.ox).map(([v, ns]) => ({ label: v, v: ns.length, text: `${ns.length} of ${OBJ[s.ox].length}`, cls: v === 'Given a scenario' ? 'acc' : '' })), { width: 190, max: 14 }),
       cap: 'Scenario objectives are the likeliest source of [[pbq|performance-based questions]], which have you configure, sort or analyze; practice those hands-on.',
       art: { title: 'Count the objectives by first words', lang: 'py', wrap: true, body: (s) => `# ${EX[s.ox].code} objectives, grouped by their first words\nobjectives = {\n` + byVerb(s.ox).map(([v, ns]) => `    "${v}": ${JSON.stringify(ns).replace(/","/g, '", "')},`).join('\n') + `\n}\nfor verb, nums in objectives.items():\n    print(f"{verb:<21} {len(nums):>2}")`, hl: [2] },
       note: 'Counted by this course from the objective documents[^sy0801][^cs0004][^sot001]. CompTIA does not say which objectives its performance-based questions come from.',
@@ -399,7 +403,7 @@ LESSON({
       { t: '2027-06-11', s: 'Security+ V7 retires in English' },
     ];
     st({
-      text: 'Between February 2026 and June 2027 nearly every exam on a public-sector analyst\'s list gets a new version or outline, so check the exam code on a study guide before you buy it.',
+      text: 'Between February 2026 and June 2027, [[comptia|CompTIA]], [[isc2|ISC2]] and [[isaca|ISACA]] launch two new exams and update five others, so check the exam code on a study guide before you buy it.',
       title: 'Exam changes, 2026–2027',
       frames: [
         { cap: 'First half of 2026: a new AI exam, a NICE Framework update and a new CySA+.', hl: [0, 1], ms: 2600 },
@@ -417,16 +421,16 @@ LESSON({
       text: '[[secplus|Security+]] V8 moved weight from program management to fundamentals and threats: Security Program Management and Oversight fell from 20% to 14%, General Security Concepts rose from 12% to 16%, and threats rose from 22% to 24%[^secv7][^secv8].',
       title: 'Security+ domain weights, V7 to V8',
       frames: [
-        { cap: 'Security+ V7 (SY0-701), launched November 7, 2023, in % of questions.', hl: [1], ms: 2400 },
-        { cap: 'Security+ V8 (SY0-801), launched November 17, 2026, in % of questions.', hl: [2], ms: 2400 },
-        { cap: 'The change in percentage points: program management lost 6; general concepts gained 4.', hl: [3, 4, 5, 6, 7, 8, 9], ms: 3200 },
+        { cap: 'Security+ V7 (SY0-701), launched November 7, 2023, in % of questions.', hl: [2], ms: 2400 },
+        { cap: 'Security+ V8 (SY0-801), launched November 17, 2026, in % of questions.', hl: [3], ms: 2400 },
+        { cap: 'The change in percentage points: program management lost 6; general concepts gained 4.', hl: [4, 5, 6, 7, 8, 9, 10], ms: 3200 },
       ],
       draw: (f) => Bars(SN.map((n, i) => {
         if (f < 2) { const v = (f ? S8 : S7)[i]; return { label: n, v, text: v + '%', cls: f ? 'blu' : '' }; }
         const dv = S8[i] - S7[i];
         return { label: n, v: Math.abs(dv), text: (dv > 0 ? '+' : dv < 0 ? '−' : '') + Math.abs(dv) + ' points', cls: dv < 0 ? 'acc' : 'blu' };
       }), { width: 200, max: f < 2 ? 30 : 8 }),
-      art: { title: 'The difference, computed', lang: 'py', body: `names = ${JSON.stringify(SN).replace(/","/g, '", "')}\nv7 = ${JSON.stringify(S7).replace(/,/g, ', ')}\nv8 = ${JSON.stringify(S8).replace(/,/g, ', ')}\nfor name, a, b in zip(names, v7, v8):\n    print(f"{name:<19} {a:>2}% -> {b:>2}%  ({b - a:+d})")\n# General concepts    12% -> 16%  (+4)\n# Threats & attacks   22% -> 24%  (+2)\n# Architecture        18% -> 19%  (+1)\n# Operations          28% -> 27%  (-1)\n# Program management  20% -> 14%  (-6)`, wrap: true },
+      art: { title: 'The difference, computed', lang: 'py', body: `names = ["${SN.slice(0, 3).join('", "')}",\n         "${SN.slice(3).join('", "')}"]\nv7 = ${JSON.stringify(S7).replace(/,/g, ', ')}\nv8 = ${JSON.stringify(S8).replace(/,/g, ', ')}\nfor name, a, b in zip(names, v7, v8):\n    print(f"{name:<19} {a:>2}% -> {b:>2}%  ({b - a:+d})")\n# General concepts    12% -> 16%  (+4)\n# Threats & attacks   22% -> 24%  (+2)\n# Architecture        18% -> 19%  (+1)\n# Operations          28% -> 27%  (-1)\n# Program management  20% -> 14%  (-6)` },
     });
 
     const NAMED = {
@@ -439,17 +443,16 @@ LESSON({
     };
     const TOP = [['ai', 'AI'], ['ot', 'OT or ICS'], ['pq', 'Post-quantum']];
     st({
-      text: 'Every exam outline in this table now names AI risks, most name [[ot|OT]], and only ISC2\'s name [[pqc|post-quantum cryptography]]; click a cell to read what the outline actually says.',
+      text: 'Every exam outline in this table now names AI risks, most name [[ot|OT]], and only [[isc2|ISC2]]\'s name [[pqc|post-quantum cryptography]]; click a cell to read what the outline actually says.',
       title: 'Is the topic named in the exam outline? (click a cell)',
       state: { cell: 'sec8.ai' },
-      calc: (s) => { const [e, t] = s.cell.split('.'), c = NAMED[e][t]; return { cn: NAMED[e].n, ct: TOP.find((x) => x[0] === t)[1], cq: c[1] }; },
-      draw: (f, s) => Table([['Exam', ...TOP.map((t) => t[1])], ...Object.entries(NAMED).map(([k, r]) => [{ s: r.n, b: true }, ...TOP.map(([t]) => ({ s: r[t][0] ? 'named' : 'not named', cls: s.cell === `${k}.${t}` ? 'acc' : r[t][0] ? 'blu' : '', set: ['cell', `${k}.${t}`] }))])], { colW: [104, 88, 88, 100] }),
-      cap: (s) => { const [e, t] = s.cell.split('.'); return `**{cn}, {ct}:** {cq}[^${NAMED[e][t][2]}]`; },
-      art: { title: 'Checking the objective documents (run by this course, 2026-12-17)', lang: 'sh', body: '$ pdftotext SY0-801_objectives.pdf - | grep -ci quantum\n0\n$ pdftotext SY0-801_objectives.pdf - | grep -c SCADA\n0\n$ pdftotext CS0-004_objectives.pdf - | grep -c SCADA\n2\n$ pdftotext SOT-001_objectives.pdf - | grep -ci quantum\n0' },
+      draw: (f, s) => { const [e, t] = s.cell.split('.'); return V([Table([['Exam', ...TOP.map((t) => t[1])], ...Object.entries(NAMED).map(([k, r]) => [{ s: r.n, b: true }, ...TOP.map(([t]) => ({ s: r[t][0] ? 'named' : 'not named', cls: s.cell === `${k}.${t}` ? 'acc' : r[t][0] ? 'blu' : '', set: ['cell', `${k}.${t}`] }))])], { colW: [104, 88, 88, 100] }), Doc(`${NAMED[e].n}, ${TOP.find((x) => x[0] === t)[1]}`, [NAMED[e][t][1]], { width: 380, cls: 'acc' })], { gap: 10 }); },
+      cap: (s) => { const [e, t] = s.cell.split('.'); return `The box under the table summarizes the ${NAMED[e].n} outline[^${NAMED[e][t][2]}]; click another cell to compare.`; },
+      art: { title: 'Checking the objective documents (run by this course, 2026-12-17)', lang: 'sh', body: '$ pdftotext SY0-801_objectives.pdf - | grep -ci quantum\n0\n$ pdftotext SY0-801_objectives.pdf - | grep -c SCADA\n0\n$ pdftotext CS0-004_objectives.pdf - | grep -c SCADA\n2\n$ pdftotext SOT-001_objectives.pdf - | grep -ci quantum\n0', wrap: true },
     });
 
     st({
-      text: 'For control systems the depth sits in the specialist exams: [[secplus|Security+]] V7 named [[ics|industrial control systems]] as an architecture model and V8 names only "OT" in two places, while [[secot|SecOT+]], [[gicsp|GICSP]] and [[grid|GRID]] spend every objective on it[^secv7][^sy0801][^sot001].',
+      text: 'For control systems the depth sits in the specialist exams: [[secplus|Security+]] V7 named [[ics|industrial control systems]] as an architecture model and V8 names only "[[ot|OT]]" in two places, while [[secot|SecOT+]], [[gicsp|GICSP]] and [[grid|GRID]] spend every objective on it[^secv7][^sy0801][^sot001].',
       title: 'Objectives devoted to OT, by exam',
       draw: () => Bars([
         { label: 'Security+ V8', v: 0, text: '0 of 27 (OT named twice)' },
@@ -472,13 +475,13 @@ LESSON({
       ['CISSP 2024 outline', '2024-04-15', '2027-04-14'], ['CISSP 2027 outline', '2027-04-15', null],
     ];
     st({
-      text: 'Your exam date decides your version: on {m}, you can sit {sv} for Security+ and {cv} for CySA+, and CISSP follows its {iv} outline.',
+      text: 'Your exam date decides your version: on {m}, you can sit {sv} for [[secplus|Security+]] and {cv} for [[cysa|CySA+]], and [[cissp|CISSP]] follows its {iv} outline.',
       title: 'Which versions you can sit on a given date (English exams)',
       state: { m: 5 },
       controls: [{ k: 'm', type: 'range', min: 0, max: 18, step: 1, label: 'Exam date', fmt: (v) => dStr(dOf(v)) }],
       calc: (s) => { const d = iso(dOf(s.m)); return { sv: d <= '2027-06-11' ? 'V7 or V8' : 'only V8', cv: d <= '2026-12-22' ? 'V3 or V4' : 'only V4', iv: d >= '2027-04-15' ? '2027' : '2024' }; },
-      draw: (f, s) => Raw(430, VER.length * 30 + 34, (x, y) => {
-        const lw = 128, aw = 290, t0 = Date.UTC(2026, 10, 1), t1 = Date.UTC(2028, 6, 1), X = (t) => x + lw + ((t - t0) / (t1 - t0)) * aw;
+      draw: (f, s) => Raw(400, VER.length * 30 + 34, (x, y) => {
+        const lw = 124, aw = 268, t0 = Date.UTC(2026, 10, 1), t1 = Date.UTC(2028, 6, 1), X = (t) => x + lw + ((t - t0) / (t1 - t0)) * aw;
         const at = dOf(s.m).getTime(), d = iso(dOf(s.m));
         let o = '';
         VER.forEach(([n, a, b], i) => {
@@ -486,7 +489,7 @@ LESSON({
           o += `<text x="${x + lw - 8}" y="${yy + 16}" text-anchor="end" font-size="12.5" class="${on ? 'bluT bold' : 'dim'}">${esc(n)}</text><rect x="${xa}" y="${yy + 5}" width="${Math.max(2, xb - xa)}" height="16" rx="3" class="bar ${on ? 'blu' : 'off'}"/>`;
         });
         const yb = y + VER.length * 30;
-        [[2026, 11], [2027, 5], [2027, 11], [2028, 5]].forEach(([yr, mo]) => { const tx = X(Date.UTC(yr, mo, 1)); o += `<text x="${tx}" y="${yb + 26}" text-anchor="middle" font-size="11" class="mono dim">${MON[mo]} ${yr}</text><path d="M${tx} ${yb + 2} V${yb + 12}" class="ln" style="opacity:.5"/>`; });
+        [[2026, 11], [2027, 5], [2027, 11]].forEach(([yr, mo]) => { const tx = X(Date.UTC(yr, mo, 1)); o += `<text x="${tx}" y="${yb + 26}" text-anchor="middle" font-size="11" class="mono dim">${MON[mo]} ${yr}</text><path d="M${tx} ${yb + 2} V${yb + 12}" class="ln" style="opacity:.5"/>`; });
         o += `<path d="M${X(at)} ${y} V${yb + 4}" class="ln acc" style="stroke-width:2.5"/><circle cx="${X(at)}" cy="${yb + 4}" r="4" class="dot acc"/>`;
         return o;
       }),
@@ -525,13 +528,13 @@ LESSON({
 
     const COVS = MAPPED.map((k) => ({ k, c: covOf(k) })).sort((a, b) => b.c - a.c);
     st({
-      text: 'The course fits intelligence, incident-response and OT exams best and broad or management exams least: it covers about {top} of the weight of {topn} and {bot} of {botn}.',
+      text: 'By this course\'s own map, it teaches about {top} of {topn}\'s weight and {bot} of {botn}\'s; broad exams such as [[cissp|CISSP]] and exams with hands-on specialist objectives, such as [[secai|SecAI+]] and [[gcih|GCIH]], score lowest.',
       title: 'Share of each exam\'s weight this course teaches, in % ("partly" counts half; click a bar)',
       state: { cx: 'cism' },
       calc: () => ({ top: r1(COVS[0].c) + '%', topn: EX[COVS[0].k].n, bot: r1(COVS[COVS.length - 1].c) + '%', botn: EX[COVS[COVS.length - 1].k].n }),
       draw: (f, s) => Bars(COVS.map(({ k, c }) => ({ label: EX[k].n, v: c, text: r1(c) + '%', cls: k === s.cx ? 'acc' : 'blu', set: ['cx', k] })), { width: 200, max: 100 }),
       cap: (s) => `The code below computes the share for **${EX[s.cx].n}**.`,
-      art: { title: 'How the share is computed', lang: 'py', wrap: true, body: (s) => {
+      art: { title: 'How the share is computed', lang: 'py', body: (s) => {
         const e = EX[s.cx];
         return `# ${e.n}: (weight, coverage) per ${e.giac ? 'objective; GIAC has no weights, so each counts 1' : 'domain'}\n# coverage: 2 = taught, 1 = partly, 0 = not covered\ndomains = [${e.d.map((d) => `(${wOf(e, d)}, ${d[5]})`).join(', ')}]\ntaught = sum(w * c / 2 for w, c in domains) / sum(w for w, _ in domains)\nprint(f"{taught * 100:.1f}%")  # prints ${r1(covOf(s.cx))}%`;
       } },
@@ -549,9 +552,9 @@ LESSON({
         return `<ol style="margin:0;padding-left:26px;font-size:14.5px;line-height:1.35">${rk.map(([l, p]) => `<li style="margin:0 0 7px">${lessonLink(l)}<br><span style="display:inline-block;height:8px;width:${Math.round((p / mx) * 160)}px;background:var(--blu);border-radius:3px;margin-right:6px"></span><span class="mono" style="font-size:12.5px;color:var(--ink3)">${p.toFixed(1)}% of the exam</span></li>`).join('')}</ol>`;
       },
       cap: 'Start with **{first}**.',
-      art: { title: 'The ranking rule', lang: 'py', wrap: true, body: (s) => {
+      art: { title: 'The ranking rule', lang: 'py', body: (s) => {
         const e = EX[s.sx];
-        return `# ${e.n}: (weight, coverage 0-2, lessons) per ${e.giac ? 'objective' : 'domain'}\ndomains = [\n${e.d.filter((d) => d[4].length).map((d) => `    (${wOf(e, d)}, ${d[5]}, ${JSON.stringify(d[4]).replace(/","/g, '", "')}),`).join('\n')}\n]\ntotal = ${e.d.reduce((a, d) => a + wOf(e, d), 0)}\nscore = {}\nfor w, cov, lessons in domains:\n    for lesson in lessons:\n        score[lesson] = score.get(lesson, 0) + w / total * 100 * cov / 2 / len(lessons)\nbest = max(score, key=score.get)\nprint(best, round(score[best], 1))  # prints ${rankFor(s.sx)[0][0]} ${rankFor(s.sx)[0][1].toFixed(1)}`;
+        return `# ${e.n}: (weight, coverage 0-2, lessons) per ${e.giac ? 'objective' : 'domain'}\ndomains = [\n${e.d.filter((d) => d[4].length).map((d) => `    (${wOf(e, d)}, ${d[5]}, ${JSON.stringify(d[4]).replace(/","/g, '", "')}),`).join('\n')}\n]\ntotal = ${e.d.reduce((a, d) => a + wOf(e, d), 0)}\nscore = {}\nfor w, cov, lessons in domains:\n    for lesson in lessons:\n        score[lesson] = score.get(lesson, 0) + w / total * 100 * cov / 2 / len(lessons)\nbest = max(score, key=score.get)\nprint(best, f"{score[best]:.2f}")  # prints ${rankFor(s.sx)[0][0]} ${rankFor(s.sx)[0][1].toFixed(2)}`;
       } },
     });
 
@@ -592,9 +595,8 @@ LESSON({
       text: 'Each of [[gcti|GCTI]]\'s 9 objectives lines up with a task or knowledge statement in the [[nice|NICE]] Threat Analysis role, which is why GCTI is the closest exam to a state cyber intelligence analyst\'s job[^gcti][^niceta].',
       title: 'GCTI objectives beside NICE Threat Analysis statements (click a row)',
       state: { gr: 2 },
-      calc: (s) => ({ go: GT[s.gr][0], gs: `${GT[s.gr][1]}: ${GT[s.gr][2]}` }),
       draw: (f, s) => Table([['GCTI objective', 'NICE'], ...GT.map(([a, b], i) => [{ s: a, b: true, cls: i === s.gr ? 'acc' : '', set: ['gr', i] }, { s: b, mono: true, cls: i === s.gr ? 'acc' : '', set: ['gr', i] }])], { colW: [290, 76] }),
-      cap: (s) => `**{go}** pairs with {gs}. Lesson: ${GT[s.gr][3] ? `[[@${GT[s.gr][3]}]]` : 'not taught in this course'}.`,
+      cap: (s) => `**${GT[s.gr][0]}** pairs with ${GT[s.gr][1]}: "${GT[s.gr][2]}". Lesson: ${GT[s.gr][3] ? `[[@${GT[s.gr][3]}]]` : 'not taught in this course'}.`,
       art: { title: 'The selected NICE statement (NICCS, PD-WRL-006)', lang: 'json', wrap: true, body: (s) => JSON.stringify({ work_role: 'Threat Analysis (PD-WRL-006)', id: GT[s.gr][1], statement: GT[s.gr][2] }, null, 2) },
       note: 'The pairing is this course\'s; GIAC and NIST do not publish a mapping between them.',
     });
@@ -609,13 +611,13 @@ LESSON({
         [{ s: 'Focus', b: true }, 'Purdue levels 0–3, protocols, endpoint hardening, wireless', 'ICS threat intelligence, detection, monitoring, forensics, incident response', 'safety, risk, threat intelligence, architecture, operations, incident management'],
         [{ s: 'Fee', b: true }, '$999', '$999', '$439'],
       ], { colW: [62, 112, 112, 112], size: 12 }),
-      cap: 'A state analyst who judges the regional consequences of an attack on a utility, without touching its network, is best served by GRID\'s threat intelligence and incident response objectives; GICSP suits someone who works with plant engineers.',
+      cap: 'In this course\'s view, a state analyst who judges the regional consequences of an attack on a utility, without touching its network, is best served by GRID\'s threat intelligence and incident response objectives; GICSP suits someone who works with plant engineers.',
       art: { title: 'SecOT+ objective 3.2, historical events (verbatim)', lang: 'text', body: 'Direct impact\n  Stuxnet\n  TRISIS\n  BlackEnergy 2 and BlackEnergy 3\n  FrostyGoop\n  Industroyer\nIndirect impact\n  Colonial Pipeline\n  SolarWinds\n  Maersk\n  AcidRain\n  2024 CrowdStrike\n  Collins Aerospace/RTX' },
       note: 'Fees from GIAC[^giacprice] and CompTIA[^vouchers]; courses from SANS[^ics410][^ics515]; objectives from the exam pages and the SecOT+ objective document[^sot001].',
     });
 
     st({
-      text: '[[gcih|GCIH]] tests two incident-handling models: [[picerl|PICERL]], six phases in a line, and SANS\'s newer [[dair|DAIR]], which loops through scope, contain, eradicate and recover until no new evidence of compromise turns up[^gcih][^dair].',
+      text: '[[gcih|GCIH]] tests two incident-handling models: [[picerl|PICERL]], six phases in a line, and [[sans|SANS]]\'s newer [[dair|DAIR]], which loops through scope, contain, eradicate and recover until no new evidence of compromise turns up[^gcih][^dair].',
       title: 'PICERL and DAIR',
       frames: [
         { cap: 'PICERL: Preparation, Identification, Containment, Eradication, Recovery, Lessons learned, one after another.', hl: [0, 1], ms: 2800 },
@@ -635,7 +637,7 @@ LESSON({
     });
 
     st({
-      text: 'The national guidance for fusion-center cyber programs, published in May 2015, treats certifications as one input among several: its Fusion Center Cyber Toolkit pairs "a limited list of industry standard certifications" with job descriptions, a first-year skills chart and a career path[^bja2015].',
+      text: 'The national guidance for [[fusion|fusion-center]] cyber programs, published in May 2015, treats certifications as one input among several: its Fusion Center Cyber Toolkit pairs "a limited list of industry standard certifications" with job descriptions, a first-year skills chart and a career path[^bja2015].',
       title: 'What the 2015 Fusion Center Cyber Toolkit contains (verbatim, first 6 of 10 items)',
       draw: () => Doc('Fusion Center Cyber Toolkit', [
         'Job descriptions for strategic, technical, tactical, and supervisory intelligence analysts and a sworn cyber investigator position.',
@@ -645,7 +647,7 @@ LESSON({
         { s: 'A limited list of industry standard certifications that cyber personnel may reference during the job application process or during their careers.', cls: 'acc' },
         'A cyber intake questionnaire template that may be used to guide responses to cyber callers.',
       ], { width: 420, icon: 'doc' }),
-      cap: 'The toolkit also includes a copy of the DHS Cyber Tabletop Exercise Package, used in [[@tabletop]]. The 2015 guidance predates CISA, created in 2018, so read it for its structure, not for agency names.',
+      cap: 'The toolkit also includes a copy of the Department of Homeland Security\'s Cyber Tabletop Exercise Package, used in [[@tabletop]]. The 2015 guidance predates [[cisa|CISA]], created in 2018, so read it for its structure, not for agency names.',
     });
 
     q({ q: 'Interview question: "Why GCTI rather than CySA+ for a threat intelligence role?" Give a two-sentence answer.', a: 'GCTI\'s objectives follow the intelligence cycle itself: requirements, collection, analysis with bias checks, attribution, and writing assessments for executives, which are the NICE Threat Analysis tasks. CySA+ treats threat intelligence as one objective (1.4) inside a security-operations exam, so it fits a SOC analyst better.' });
@@ -675,7 +677,7 @@ LESSON({
       { n: 'GIAC (GCIH)', min: 0, max: 100, pass: 69, fmt: (v) => v + '%', ticks: [0, 25, 50, 69, 100] },
     ];
     st({
-      text: 'Passing scores sit on different scales: CompTIA, ISC2 and ISACA report a [[scaled|scaled score]] on their own point scales, and only [[giac|GIAC]] reports the percentage of questions answered correctly.',
+      text: 'Passing scores sit on different scales: [[comptia|CompTIA]], [[isc2|ISC2]] and [[isaca|ISACA]] report a [[scaled|scaled score]] on their own point scales, and only [[giac|GIAC]] reports the percentage of questions answered correctly.',
       title: 'Pass marks on each body\'s scale',
       frames: SC.map((c) => ({ cap: `${c.n}: pass at ${c.fmt(c.pass)} on a ${c.fmt(c.min)}–${c.fmt(c.max)} scale.`, ms: 2400 })),
       draw: (f) => { const c = SC[f]; return V([T(c.n, { cls: 'bold', size: 13 }), Scale({ min: c.min, max: c.max, width: 400, bands: [{ from: c.min, to: c.pass, label: 'fail' }, { from: c.pass, to: c.max, label: 'pass', cls: 'blu' }], marks: [{ v: c.pass, label: 'pass ' + c.fmt(c.pass) }], ticks: c.ticks, fmt: c.fmt })], { gap: 6 }); },
@@ -697,15 +699,15 @@ LESSON({
     });
 
     st({
-      text: 'Keeping a certification costs money too: CompTIA certifications last 3 years and renew with a $150 continuing-education fee plus 50 credits for Security+, while a GIAC certification lasts 4 years and renews for $499 plus 36 credits[^secrenew][^cefees][^giacrenew].',
-      title: 'Renewal fees per year',
+      text: 'Keeping a certification costs money too: [[comptia|CompTIA]] certifications last 3 years and renew with a $150 continuing-education fee plus 50 credits for [[secplus|Security+]], while a [[giac|GIAC]] certification lasts 4 years and renews for $499 plus 36 credits[^secrenew][^cefees][^giacrenew].',
+      title: 'Renewal fee per year, in US dollars',
       draw: () => Bars([
-        { label: 'Security+, CySA+, SecOT+', v: 150 / 3, text: '$150 / 3 yr = $50/yr' },
-        { label: 'SecAI+', v: 75 / 3, text: '$75 / 3 yr = $25/yr' },
-        { label: 'Any GIAC certification', v: 499 / 4, text: '$499 / 4 yr ≈ $125/yr', cls: 'acc' },
-      ], { width: 110, max: 130 }),
+        { label: 'Security+, CySA+, SecOT+', v: 150 / 3, text: '$50' },
+        { label: 'SecAI+', v: 75 / 3, text: '$25' },
+        { label: 'Any GIAC certification', v: 499 / 4, text: '$124.75', cls: 'acc' },
+      ], { width: 170, max: 130 }),
       cap: 'CompTIA charges SecAI+ holders half as much: $75 for each 3-year cycle[^cefees].',
-      art: { title: 'Per year', lang: 'py', body: 'for name, fee, years in [("CompTIA Security+", 150, 3), ("CompTIA SecAI+", 75, 3), ("GIAC", 499, 4)]:\n    print(f"{name:<18} ${fee / years:.2f} per year")\n# CompTIA Security+  $50.00 per year\n# CompTIA SecAI+     $25.00 per year\n# GIAC               $124.75 per year', wrap: true },
+      art: { title: 'Fee divided by the years it covers', lang: 'py', body: 'fees = [("CompTIA Security+", 150, 3),\n        ("CompTIA SecAI+", 75, 3),\n        ("GIAC", 499, 4)]\nfor name, fee, years in fees:\n    print(f"{name:<18} ${fee / years:.2f} per year")\n# CompTIA Security+  $50.00 per year\n# CompTIA SecAI+     $25.00 per year\n# GIAC               $124.75 per year' },
     });
 
     q({ q: 'GCIH gives 106 questions in 4 hours; SecOT+ gives up to 95 questions in 90 minutes. What does that difference tell you about how to prepare?', a: 'SecOT+ rewards fast recall: under a minute per question, so drill definitions and scenarios until the answers come immediately. GCIH allows more than 2 minutes per question, and some of its questions are hands-on CyberLive tasks, so practice with the tools themselves.', why: 'Check each certifying body\'s current exam rules before you sit.' });

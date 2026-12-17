@@ -20,6 +20,7 @@ function sha256b(bytes) {
   }
   const out = []; for (const x of H) for (let i = 3; i >= 0; i--) out.push((x >>> (i * 8)) & 255); return out;
 }
+const sup = (v) => String(v).replace(/[0-9]/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]); // Unicode superscripts for SVG text
 const hexOf = (b) => b.map((x) => x.toString(16).padStart(2, '0')).join('');
 const sha256 = (s) => hexOf(sha256b(utf8(s)));
 const hexMod = (h, n) => [...h].reduce((r, d) => (r * 16 + parseInt(d, 16)) % n, 0); // int(hexdigest, 16) % n
@@ -279,7 +280,7 @@ LESSON({
       controls: [{ k: 'bits', type: 'range', min: 8, max: 44, step: 4, label: 'Hash length', fmt: (v) => v + ' bits' }],
       calc: (s) => { const [a, b, tries] = BDAY[s.bits]; return { a, b, tries, ha: sha256(a).slice(0, s.bits / 4) }; },
       cap: '"{a}" and "{b}" share their first {bits} bits ({ha} in hex), found after {tries} tries.',
-      draw: (f, s) => Bars([...Object.keys(BDAY).map((n) => ({ label: n + '-bit', v: Math.log2(BDAY[n][2]), text: BDAY[n][2].toLocaleString('en-US'), cls: +n === s.bits ? 'acc' : '' })), { label: '256-bit', v: 128, text: '≈ 2^128', cls: 'blu' }], { width: 240, max: 128 }),
+      draw: (f, s) => Bars([...Object.keys(BDAY).map((n) => ({ label: n + '-bit', v: Math.log2(BDAY[n][2]), text: BDAY[n][2].toLocaleString('en-US'), cls: +n === s.bits ? 'acc' : '' })), { label: '256-bit', v: 128, text: '≈ 2¹²⁸', cls: 'blu' }], { width: 240, max: 128 }),
       art: { title: 'Python: search for a collision in cut-down SHA-256', lang: 'py', body: (s) => `import hashlib\nbits = ${s.bits}\nseen = {}\ni = 0\nwhile True:\n    m = f"msg-{i}"\n    h = int.from_bytes(hashlib.sha256(m.encode()).digest(), "big") >> (256 - bits)\n    if h in seen:\n        break\n    seen[h] = m\n    i += 1\nprint(seen[h], m, i + 1)  # ${s.a} ${s.b} ${s.tries}`, hl: [1] },
     });
     q({ q: 'An advisory lists the SHA-256 of a ransomware loader. The group recompiles the loader with one string changed. What happens to a detection rule that matches only that hash?', choices: ['It still matches, because most of the file is the same', 'It misses, because the new hash is unrelated to the old one', 'It matches about half the time'], a: 1, why: 'A one-byte change flips about half the hash bits, so the new hash shares nothing useful with the old one. Hash indicators are cheap for attackers to change; detections based on behavior last longer.', hints: ['Similar files do not have similar hashes.', '', 'Hash matching is exact: equal or not.'] });
@@ -362,9 +363,9 @@ LESSON({
       cap: 'Both compute **{sA}**. Eve sees 23, 5, {A} and {B}, but neither secret.',
       draw: (f, s) => V([
         H([
-          Box([{ s: 'Alice', cls: 'bold' }, `secret a = ${s.a}`, { s: `A = 5^${s.a} mod 23 = ${s.A}`, mono: true, size: 11.5 }, { s: `${s.B}^${s.a} mod 23 = ${s.sA}`, mono: true, size: 11.5, cls: 'bold' }], { w: 165, cls: 'blu' }),
+          Box([{ s: 'Alice', cls: 'bold' }, `secret a = ${s.a}`, { s: `A = 5${sup(s.a)} mod 23 = ${s.A}`, mono: true, size: 11.5 }, { s: `${s.B}${sup(s.a)} mod 23 = ${s.sA}`, mono: true, size: 11.5, cls: 'bold' }], { w: 165, cls: 'blu' }),
           V([Arrow({ len: 70, label: `A = ${s.A}` }), Arrow({ len: 70, dir: 'left', label: `B = ${s.B}` })], { gap: 2 }),
-          Box([{ s: 'Bob', cls: 'bold' }, `secret b = ${s.b}`, { s: `B = 5^${s.b} mod 23 = ${s.B}`, mono: true, size: 11.5 }, { s: `${s.A}^${s.b} mod 23 = ${s.sB}`, mono: true, size: 11.5, cls: 'bold' }], { w: 165, cls: 'blu' }),
+          Box([{ s: 'Bob', cls: 'bold' }, `secret b = ${s.b}`, { s: `B = 5${sup(s.b)} mod 23 = ${s.B}`, mono: true, size: 11.5 }, { s: `${s.A}${sup(s.b)} mod 23 = ${s.sB}`, mono: true, size: 11.5, cls: 'bold' }], { w: 165, cls: 'blu' }),
         ], { gap: 8 }),
         Box([{ s: 'Eve copies everything on the wire', cls: 'bold' }, { s: `p = 23, g = 5, A = ${s.A}, B = ${s.B}`, mono: true, size: 12 }], { w: 300, cls: 'acc' }),
       ], { gap: 12 }),
@@ -433,7 +434,7 @@ LESSON({
       draw: (f, s) => V([
         Doc('Invoice received', [{ s: s.msg, b: true, cls: s.tamper ? 'acc' : '' }, { s: `signature: ${s.sig}` + (s.own ? ' (attacker\'s key)' : ''), mono: true, cls: s.own ? 'acc' : '' }], { width: 340, icon: 'doc' }),
         Arrow({ dir: 'down', label: 'check with the vendor\'s public key' }),
-        H([Box([{ s: 'sig^17 mod 3233', mono: true, size: 12 }, { s: String(s.chk), cls: 'bold' }], { w: 150 }), T(s.ok ? '=' : '≠', { size: 22, cls: s.ok ? 'bluT' : 'accT' }), Box([{ s: 'hash mod 3233', mono: true, size: 12 }, { s: String(s.h), cls: 'bold' }], { w: 150 })], { gap: 10 }),
+        H([Box([{ s: 'sig¹⁷ mod 3233', mono: true, size: 12 }, { s: String(s.chk), cls: 'bold' }], { w: 150 }), T(s.ok ? '=' : '≠', { size: 22, cls: s.ok ? 'bluT' : 'accT' }), Box([{ s: 'hash mod 3233', mono: true, size: 12 }, { s: String(s.h), cls: 'bold' }], { w: 150 })], { gap: 10 }),
         Pill(s.ok ? 'valid: the vendor signed exactly this' : 'invalid: reject the invoice', { cls: s.ok ? 'blu' : 'acc' }),
       ], { gap: 6 }),
       art: { title: 'Python', lang: 'py', body: (s) => `import hashlib\nn, e = 3233, 17  # the vendor's public key\nmsg = "${s.msg}"  # what arrived\nsig = ${s.sig}  # what arrived with it\nh = int(hashlib.sha256(msg.encode()).hexdigest(), 16) % n\nprint(pow(sig, e, n), h, pow(sig, e, n) == h)  # ${s.chk} ${s.h} ${s.ok ? 'True' : 'False'}`, hl: (s) => (s.tamper || s.own ? [2, 3] : []) },
@@ -593,7 +594,7 @@ LESSON({
     ch('Stolen keys and forward secrecy', { detail: true });
     const SESS = ['2025-03 permit application', '2025-11 court e-filing', '2026-06 benefits portal login', '2026-12 vendor payment'];
     st({
-      text: 'With [[fs]], each connection uses a throwaway key pair, so an attacker who records traffic and later steals the server\'s private key still cannot decrypt the recordings; with the RSA key transport of TLS 1.2 and earlier, the same theft unlocks every recording[^rfc9846].',
+      text: 'With [[fs]], each connection uses a throwaway key pair, so an attacker who records traffic and later steals the server\'s private key still cannot decrypt the recordings; with RSA key transport, which TLS 1.2 and earlier allowed, the same theft unlocks every recording[^rfc9846].',
       title: 'An attacker recorded four sessions to a county server (example)',
       state: { kx: 'ecdhe', stolen: true, qc: false },
       controls: [

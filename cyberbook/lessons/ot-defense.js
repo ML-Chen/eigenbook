@@ -81,8 +81,8 @@ LESSON({
       })))), { colW: [124, 60, 66, 52, 66, 56], size: 12 }),
       art: {
         title: 'The same check in Python (stops = would have blocked the documented way in)', lang: 'py',
-        body: (s) => `controls = {${CTRL.map(([k]) => `"${k}": ${s[k] ? 'True' : 'False'}`).join(', ')}}\nstops = {\n${INC.map((x) => `    "${x.name.split(',')[0]}": ${JSON.stringify(x.stop)},`).join('\n')}\n}\nopen_ = [i for i, need in stops.items() if not any(controls[c] for c in need)]\nprint(len(stops) - len(open_), "of", len(stops), "blocked")   # ${s.nb} of 6 blocked\nprint(open_)   # [${INC.filter((x) => !blocked(s, x)).map((x) => `'${x.name.split(',')[0]}'`).join(', ')}]`,
-        hl: (s) => [0],
+        body: (s) => { const kv = CTRL.map(([k]) => `"${k}": ${s[k] ? 'True' : 'False'}`); return `on = {${kv.slice(0, 3).join(', ')},\n      ${kv.slice(3).join(', ')}}\nstops = {\n${INC.map((x) => `    "${x.short.split(',')[0]}": ${JSON.stringify(x.stop)},`).join('\n')}\n}\nmissed = [i for i, need in stops.items()\n          if not any(on[c] for c in need)]\nprint(6 - len(missed), "of 6 blocked")   # ${s.nb} of 6 blocked\nprint(missed)   # [${INC.filter((x) => !blocked(s, x)).map((x) => `'${x.short.split(',')[0]}'`).join(', ')}]`; },
+        hl: (s) => [0, 1],
       },
       note: '"Stops" means the control would have blocked the way in that the incident report describes; "limits" means it would have reduced the harm. Manual operation stops nothing but keeps service running. Sources: US water[^bc_turntag]; France[^senat]; Aliquippa[^aa23]; Poland[^certpl]; Colonial[^carmakal][^blount]; Ukraine[^ua15].',
     });
@@ -95,7 +95,7 @@ LESSON({
       { s: 'Put the physical mode switch in RUN, after validating the project file.', why: 'RUN refuses program downloads; validate first, because switching to RUN locks in whatever program is loaded.' },
     ];
     st({
-      text: 'Advisory AA26-097A, written after Iranian-affiliated actors reprogrammed internet-facing PLCs in 2026, lists five immediate steps; each one closes a specific way in. Click a step to see which[^aa26].',
+      text: 'Advisory AA26-097A, written after Iranian-affiliated actors reprogrammed internet-facing PLCs in 2026, lists five immediate steps, each closing a specific way in[^aa26]. Click a step to see which.',
       title: 'AA26-097A, "Immediate steps to prevent the attack" (paraphrased; click a line)',
       state: { r: 0 },
       cap: (s) => `${IMM[s.r].why}[^aa26]`,
@@ -190,8 +190,8 @@ LESSON({
       { a: 'atk', b: 'dmz', label: 'stolen password', gate: 'mfa', why: 'MFA' },
       { a: 'ven', b: 'dmz', label: 'vendor login', gate: 'mfa', why: 'MFA' },
       { a: 'ven', b: 'scada', label: 'always-on VPN', gate: 'vvpn', why: 'removed' },
-      { a: 'office', b: 'scada', label: 'flat link', gate: 'flat', why: 'removed', lpos: 0.32 },
-      { a: 'dmz', b: 'scada', label: 'jump host', gate: null },
+      { a: 'office', b: 'scada', label: 'flat link', gate: 'flat', why: 'removed', lpos: 0.2 },
+      { a: 'dmz', b: 'scada', label: 'RDP', gate: null },
       { a: 'scan', b: 'pumps', label: 'port 44818', gate: 'apn', why: 'private network' },
       { a: 'scada', b: 'plant', label: '', gate: null },
       { a: 'scada', b: 'pumps', label: '', gate: null },
@@ -208,11 +208,11 @@ LESSON({
       return out;
     };
     const RULES = (s) => [
-      ['office', 'dmz', '443', 'allow', 'reports from copy', null],
-      ['internet', 'dmz', '443', 'allow', s.mfa ? 'gateway with MFA' : 'gateway, password', s.mfa ? null : 'mfa'],
-      ['dmz', 'control', '3389', 'allow', 'jump host to HMIs', null],
+      ['office', 'dmz', '443', 'allow', 'reads the copy', null],
+      ['internet', 'dmz', '443', 'allow', s.mfa ? 'MFA gateway' : 'password only', s.mfa ? null : 'mfa'],
+      ['dmz', 'control', '3389', 'allow', 'jump host, HMIs', null],
       ['office', 'control', 'any', s.flat ? 'deny' : 'allow', s.flat ? 'no direct path' : 'legacy flat link', s.flat ? null : 'flat'],
-      ['vendor', 'control', 'any', s.vvpn ? 'deny' : 'allow', s.vvpn ? 'use the jump host' : 'always-on VPN', s.vvpn ? null : 'vvpn'],
+      ['vendor', 'control', 'any', s.vvpn ? 'deny' : 'allow', s.vvpn ? 'via jump host' : 'always-on VPN', s.vvpn ? null : 'vvpn'],
       ['control', 'field', '44818', 'allow', 'SCADA polling', null],
       ['internet', 'field', s.apn ? 'any' : '44818', s.apn ? 'deny' : 'allow', s.apn ? 'private cellular' : 'modem forward', s.apn ? null : 'apn'],
       ['any', 'any', 'any', 'deny', 'deny and log', null],
@@ -248,7 +248,7 @@ LESSON({
             pumps: { at: [2, 3], icon: 'pump', label: 'Pump stations', sub: '14 sites', cls: hot('pumps') ? 'acc' : 'blu' },
           },
           links,
-        }, { cw: 150, rh: 116 });
+        }, { cw: 150, rh: 124 });
       },
       art: {
         title: 'The conduit rules, generated from the switches (example firewall policy)', lang: 'text',
@@ -337,7 +337,7 @@ LESSON({
       calc: (s) => ({ od: s.sess * 12 * s.hrs, pct: ((s.sess * 12 * s.hrs) / 8760 * 100).toFixed(1) }),
       cap: 'On-demand access is open **{pct}%** of the hours an always-on connection is.',
       draw: (f, s) => Bars([{ label: 'Always on', v: 8760, text: '8,760 h', cls: 'acc' }, { label: 'On demand', v: s.od, text: s.od.toLocaleString('en-US') + ' h', cls: 'blu' }], { width: 240, max: 8760 }),
-      art: { title: 'The arithmetic (Python)', lang: 'py', body: (s) => `always_on = 365 * 24                 # 8760 hours\non_demand = ${s.sess} * 12 * ${s.hrs}               # sessions/month x months x hours\nprint(on_demand, round(on_demand / always_on * 100, 1))   # ${s.od} ${(+((s.od / 8760) * 100).toFixed(1))}`, hl: [1] },
+      art: { title: 'The arithmetic (Python)', lang: 'py', body: (s) => `always_on = 365 * 24   # 8760 hours\n# sessions a month x 12 months x hours\non_demand = ${s.sess} * 12 * ${s.hrs}\nshare = on_demand / always_on * 100\nprint(on_demand, round(share, 1))   # ${s.od} ${((v) => (Number.isInteger(v) ? v.toFixed(1) : String(v)))(+((s.od / 8760) * 100).toFixed(1))}`, hl: [2] },
       note: 'Hours open are only part of the risk: a stolen vendor password works whenever the connection is open, which is why MFA is required on both[^cisa_pm].',
     });
 
@@ -349,7 +349,7 @@ LESSON({
       ['Site-to-site VPN', 'An encrypted tunnel from each modem to the control center\'s firewall.'],
     ];
     st({
-      text: 'Pump stations often reach the control center over cellular modems, and AA26-097A found actors installing Dropbear SSH on such modems; its July 2026 update lists five ways to keep modems off the public internet. Click one[^aa26].',
+      text: 'Pump stations often reach the control center over cellular modems, and AA26-097A found actors installing Dropbear SSH on such modems; its July 2026 update lists five ways to keep modems off the public internet[^aa26]. Click one.',
       title: 'Isolated architectures for field modems named in AA26-097A (click a row)',
       state: { m: 0 },
       cap: (s) => `**${MODEM[s.m][0]}**: ${MODEM[s.m][1]} The advisory also asks for strong authentication, updates and reviewed logs on every modem[^aa26].`,
@@ -582,13 +582,13 @@ LESSON({
         { k: 'vm', type: 'range', min: 30, max: 120, step: 10, label: 'Minutes per visit, with driving', fmt: (v) => v + ' min' },
         { k: 'ops', type: 'range', min: 6, max: 40, step: 1, label: 'Certified operators on staff' },
       ],
-      calc: (s) => { const drive = Math.ceil((s.st * (12 / s.iv) * (s.vm / 60)) / 12), need = drive + 2, crews = Math.floor(s.ops / need); return { need, crews, verdict: crews >= 4 ? 'enough for a 24/7 rotation of four crews, which can continue for weeks' : crews >= 2 ? 'enough to cover days and nights, but every crew works every day: a few days at most' : 'not enough to staff a single day and night' }; },
+      calc: (s) => { const visits = s.st * 12 / s.iv, work = visits * s.vm / 60, need = Math.ceil(work / 12) + 2, crews = Math.floor(s.ops / need); return { need, crews, verdict: crews >= 4 ? 'enough for a 24/7 rotation of four crews, which can continue for weeks' : crews >= 2 ? 'enough to cover days and nights, but every crew works every day: a few days at most' : 'not enough to staff a single day and night' }; },
       cap: 'Verdict: **{verdict}**. The model adds one operator at each of the two treatment plants. In SANS\'s 2026 survey, only 15% of organizations said they could sustain critical operations manually for more than 48 hours, and 40% did not know[^sans26].',
       draw: (f, s) => H([Stat(String(s.need), 'operators per 12-hour shift'), Stat(String(s.crews), 'crews of that size', { cls: s.crews >= 4 ? 'blu' : 'acc' })], { gap: 40 }),
       art: {
         title: 'The model (Python; made-up rates)', lang: 'py',
-        body: (s) => `import math\nstations, every_h, visit_min, operators = ${s.st}, ${s.iv}, ${s.vm}, ${s.ops}\nvisit_hours_per_shift = stations * (12 / every_h) * (visit_min / 60)\nneed = math.ceil(visit_hours_per_shift / 12) + 2     # + one per treatment plant\ncrews = operators // need\nprint(need, crews)   # ${s.need} ${s.crews}\n# 4 crews on 12-hour shifts cover every day and night with days off`,
-        hl: [1],
+        body: (s) => `import math\nstations, every_h = ${s.st}, ${s.iv}\nvisit_min, operators = ${s.vm}, ${s.ops}\n# visits per 12-hour shift, then hours of work\nvisits = stations * 12 / every_h\nwork = visits * visit_min / 60\nneed = math.ceil(work / 12) + 2   # + 2 plants\ncrews = operators // need\nprint(need, crews)   # ${s.need} ${s.crews}\n# 4 crews of 12-h shifts: 24/7 with days off`,
+        hl: [1, 2],
       },
     });
 
@@ -638,7 +638,7 @@ LESSON({
       title: 'SANS five and CISA five side by side',
       state: { r: 3 },
       cap: (s) => ['Both lists start with the network: SANS asks for an architecture that supports visibility and enforcement; CISA names the two moves that matter most.', 'Both lists require remote access with MFA and tight control.', 'CISA lists default passwords separately because recent attacks used them.', 'SANS treats monitoring as its own control; CISA\'s list answers attacks on internet-connected OT that use "simple, repeatable, and scalable toolsets"[^cisa_pm].', 'SANS prioritizes fixes by risk to operations, since many OT systems cannot be patched quickly.', 'SANS asks for an ICS-specific response plan; CISA asks operators to practice running by hand.'][s.r],
-      draw: (f, s) => Table([['Topic', 'SANS five (2022)', 'CISA five (2025)']].concat(CMP.map((r, i) => r.map((c) => ({ s: c, set: ['r', i], cls: c.startsWith('(') ? 'off' : '' })))), { colW: [100, 160, 180], hi: { [s.r + 1]: 'blu' }, size: 12 }),
+      draw: (f, s) => Table([['Topic', 'SANS five (2022)', 'CISA five (2025)']].concat(CMP.map((r, i) => r.map((c) => ({ s: c, set: ['r', i], cls: c.startsWith('(') ? 'off' : '' })))), { colW: [92, 150, 170], hi: { [s.r + 1]: 'blu' }, size: 12 }),
     });
 
     const SLS = [
@@ -685,7 +685,7 @@ LESSON({
       { t: 'Oct 1, 2031', s: 'CIP-015-2 fully enforceable', sub: 'Access-control and physical-security systems at all medium impact sites' },
     ];
     st({
-      text: 'For the power grid, monitoring inside networks becomes mandatory: [[nercip]] standard CIP-015 requires internal network security monitoring from October 1, 2028, expanded in phases through 2031[^dragos_cip]. Water has no such rule: federal law requires larger drinking water systems to assess cyber risk and plan responses[^crs_water].',
+      text: 'Grid operators must monitor inside their networks: [[nercip]] standard CIP-015 applies from October 1, 2028, expanding through 2031[^dragos_cip]. Water has no such rule; federal law only requires larger systems to assess risk and plan responses[^crs_water].',
       title: 'NERC CIP-015 internal network security monitoring: enforcement dates',
       frames: CIP.map((c) => ({ cap: `${c.t}: ${c.s}. ${c.sub}[^dragos_cip].` })),
       draw: (f) => Timeline(CIP.map((c, i) => ({ t: c.t, s: c.s, sub: i === f ? c.sub : null })), { on: f, upto: f, width: 420 }),
