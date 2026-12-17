@@ -44,7 +44,7 @@ LESSON({
     chp: { t: 'Computer Crime Reporting For State Agencies', by: 'California Highway Patrol', d: '2026-12-17', u: 'https://www.chp.ca.gov/notify-chp/computer-crime-reporting-for-state-agencies' },
     gc8586: { t: 'Government Code 8586.5 (as amended by AB 979, Stats. 2025, Ch. 285)', by: 'California Legislative Information', d: '2026-01-01', u: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=8586.5' },
     csicrpt: { t: 'California Cybersecurity Integration Center Expenditures and Activities report', by: 'Cal OES', d: '2025-08-07', u: 'https://www.caloes.ca.gov/wp-content/uploads/Legislative-Affiars/Documents/California-Cybersecurity-Integration-Center-Expenditures-and-Activities.pdf' },
-    caloescyber: { t: 'Cybersecurity: report a cyber incident', by: 'Cal OES', d: '2026-12-17', u: 'https://www.caloes.ca.gov/cyber' },
+    caloescyber: { t: 'California Cybersecurity Integration Center (Cal-CSIC): Report Cyber Incidents', by: 'Cal OES', d: '2026-12-17', u: 'https://www.caloes.ca.gov/cyber', note: 'Web page, read on the date shown; it lists calcsic@caloes.ca.gov and (916) 636-2997.' },
     stac: { t: 'State Threat Assessment Center', by: 'Cal OES', d: '2026-12-17', u: 'https://www.caloes.ca.gov/cal-oes-divisions/state-threat-assessment-center' },
     esf18: { t: 'CA-ESF 18 Cybersecurity Annex', by: 'Cal OES', d: '2020-01-01', u: 'https://www.caloes.ca.gov/wp-content/uploads/Preparedness/Documents/18-CalOES-CA-ESF-18-Cybersecurity-Annex.pdf' },
     gc8558: { t: 'Government Code 8558 (definitions of state of emergency and local emergency)', by: 'California Legislative Information', d: '2023-01-01', u: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=8558' },
@@ -272,6 +272,7 @@ LESSON({
       text: 'When [[calcsirs]] is down, a state entity calls the [[ois]] and [[calcsic]] in business hours, or CHP\'s [[entac]] after hours, and still owes OIS a report the next business day[^simm].',
       title: 'If Cal-CSIRS cannot be reached (numbers from SIMM 5340-A)',
       draw: () => Table([['When', 'Contact'], ['Business hours', 'OIS: (916) 245-2583 or security@state.ca.gov'], ['Business hours', 'Cal-CSIC: (833) REPORT-1, (916) 636-2997 or calcsic_watch@caloes.ca.gov'], [{ s: 'After hours, police help needed', b: true }, { s: 'CHP ENTAC, 24 hours: (916) 843-4199; it passes the call to the CCIU', b: true }], ['Next business day', 'Notify OIS of the incident']], { colW: [150, 290], hi: { 3: 'acc' } }),
+      note: 'The contacts in this table are the ones SIMM 5340-A gives state entities for this fallback[^simm]. For voluntary reports from any victim, Cal OES\'s reporting page lists a different address, calcsic@caloes.ca.gov, with the same (916) 636-2997 number and an online form[^caloescyber].',
     });
 
     st({

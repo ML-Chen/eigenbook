@@ -618,7 +618,7 @@ Next: a full advisory within 48 hours.`,
       partner: ['A partner utility whose logs have been accurate most of the time over three years, with a few errors, reports scans from 203.0.113.45. Your own firewall logs show the same scans.', 'B', '1', 'The partner has a history of valid information most of the time (B). Your own logs are an independent source that confirms the report (1).'],
       vendor: ['A security company blog with a good record says 203.0.113.45 belongs to an Iranian-linked group. Nothing else confirms it yet.', 'B', '2', 'A good record makes the source usually reliable (B). The claim is logical and fits other information but is not confirmed (2).'],
       persona: ['A persona that has made false claims before says it controls the district\'s whole water system. Your logs show one PLC changed.', 'E', '5', 'The source has a history of invalid information (E). The claim is contradicted by the district\'s own logs (5).'],
-      newacct: ['A forum account created yesterday posts 40 real Alder County employee email addresses and says it has 4,000 more.', 'F', '3', 'With no reporting history the source must be rated F, which does not mean it lies. The 40 real addresses agree with known information, but the 4,000 are unconfirmed (3).'],
+      newacct: ['A forum account created yesterday posts 40 real Alder County employee email addresses and says it has 2,000 more.', 'F', '3', 'With no reporting history the source must be rated F, which does not mean it lies. The 40 real addresses agree with known information, but the 2,000 are unconfirmed (3).'],
     };
     st({
       text: 'Rate every report twice with a [[rel|source reliability rating]]: the source by its track record, from A (reliable) to F (cannot be judged), and the information by whether independent sources confirm it, from 1 (confirmed) to 6 (cannot be judged)[^fm2223].',
@@ -673,11 +673,11 @@ Next: a full advisory within 48 hours.`,
     });
 
     q({
-      q: 'A forum account created yesterday posts 40 email addresses of Alder County employees, all real, and claims it has 4,000 more. How do you rate the report?',
+      q: 'A forum account created yesterday posts 40 email addresses of Alder County employees, all real, and claims it has 2,000 more. How do you rate the report?',
       choices: ['E3: the source is unreliable', 'F3: no track record; agrees with some known information', 'A1: the addresses are real', 'F6: nothing can be judged'],
       a: 1,
-      why: 'With no reporting history the source must be rated F, which does not mean it lies. The 40 real addresses agree with known information, but the claim of 4,000 more is unconfirmed, so the information is 3, possibly true[^fm2223].',
-      hints: ['E requires a history of invalid information; a new account has no history at all.', '', 'A requires a history of complete reliability, and the 4,000 are unconfirmed.', 'Part of the post can be checked: the 40 addresses are real.'],
+      why: 'With no reporting history the source must be rated F, which does not mean it lies. The 40 real addresses agree with known information, but the claim of 2,000 more is unconfirmed, so the information is 3, possibly true[^fm2223].',
+      hints: ['E requires a history of invalid information; a new account has no history at all.', '', 'A requires a history of complete reliability, and the 2,000 are unconfirmed.', 'Part of the post can be checked: the 40 addresses are real.'],
     });
 
     // =====================================================================

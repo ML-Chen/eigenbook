@@ -7,7 +7,7 @@ LESSON({
   card: 'How to judge an AI triage tool before it closes alerts on its own, what AI already finds and fixes, how to get vetted access to cyber-capable models, and what California and federal AI rules now require.',
   summary: 'Measure an AI triage tool by the attacks it misses, see what AI vulnerability hunters found from 2024 to 2026, prepare for vetted access to cyber models, and learn California\'s AI rules (SB 53, AB 979, the AI Cyber Defense Program) and the federal "Super Intelligence" vocabulary.',
   keyPoints: [
-    'Judge an AI [[triage]] tool by the attack alerts it closes, not by its accuracy: in the ALERT-BENCH study, five common [[llm|LLM]] triage designs each closed 40–70% of attack alerts unseen, so do not let one close alerts unreviewed[^alertbench].',
+    'Judge an AI [[triage]] tool by the attack alerts it closes, not by its accuracy: in the Alert-Bench study, five common [[llm|LLM]] triage designs each closed 40–70% of attack alerts unseen, so do not let one close alerts unreviewed[^alertbench].',
     'AI already finds and fixes real flaws: in DARPA\'s [[aixcc|AIxCC]] final, autonomous systems found 54 of 63 planted vulnerabilities and patched 43, and Google\'s [[bigsleep|Big Sleep]] found a SQLite flaw known only to attackers before they could use it[^darpa-aixcc][^google-summer25].',
     'The most cyber-capable models sit behind [[trustedaccess|vetted-access programs]] such as OpenAI Daybreak, Anthropic\'s Cyber Verification Program and Google Fairwind; apply before an incident, because public models\' safety filters blocked Hugging Face\'s forensic work in July 2026[^oai-daybreak][^anth-mythos][^record-hf].',
     'Under [[sb53|SB 53]], [[frontierdev|frontier developers]] must report [[csi|critical safety incidents]] to [[caloes|Cal OES]] within 15 days and, if one poses an imminent risk of death or serious physical injury, tell an appropriate authority within 24 hours; Cal OES\'s yearly summaries begin in 2027[^sb53-13].',
@@ -24,7 +24,7 @@ LESSON({
     falseneg: ['false negative', 'error type', 'An attack the tool labels benign. In triage it is the costly error: the alert is closed and nobody investigates. Example: a web-shell alert closed because a log search returned nothing.'],
     falsepos: ['false positive', 'error type', 'A benign event the tool flags as an attack. It costs analyst time, but a person sees it and corrects it. Example: an administrator\'s new laptop flagged as an unknown device.'],
     baserate: ['base rate', 'statistics', 'How common the thing you look for is before any test: here, the share of alerts that are attack-related. At a 1% base rate, 99 of every 100 alerts are benign whatever the tool says.'],
-    f1: ['F1 score', 'metric', 'One number that combines precision (P) and recall (R): 2PR ÷ (P + R). It is high only when both are high. ALERT-BENCH reports F1 for each triage design.'],
+    f1: ['F1 score', 'metric', 'One number that combines precision (P) and recall (R): 2PR ÷ (P + R). It is high only when both are high. Alert-Bench reports F1 for each triage design.'],
     aixcc: ['AIxCC', 'competition', 'DARPA\'s AI Cyber Challenge (2023–2025), in which teams built autonomous systems to find and patch vulnerabilities in open-source software. Team Atlanta won the August 2025 final; DARPA released the systems as open source.'],
     crs: ['cyber reasoning system', 'AI tool', 'An autonomous system that finds a vulnerability in source code, proves it with an input that triggers it, and writes a patch, without a person in the loop. Each AIxCC finalist built one.'],
     bigsleep: ['Big Sleep', 'AI tool', 'An AI agent built by Google DeepMind and Google Project Zero to find unknown vulnerabilities in software. It found its first real one, in the SQLite database engine, in October 2024.'],
@@ -38,9 +38,9 @@ LESSON({
     frontiermodel: ['frontier model', 'legal term (SB 53)', 'Under SB 53, a foundation model trained with more than 10^{26} integer or floating-point operations, counting later fine-tuning. Only the largest current models cross that line.'],
     frontierdev: ['frontier developer', 'legal term (SB 53)', 'Under SB 53, a person or company that has trained, or started training, a frontier model. A large frontier developer is one with more than $500 million in annual gross revenue.'],
     csi: ['critical safety incident', 'legal term (SB 53)', 'One of four events SB 53 makes reportable: access to or theft of model weights that results in death or bodily injury; harm from a catastrophic risk; loss of control of a model causing death or bodily injury; or a model deceiving its developer in a way that shows materially higher catastrophic risk.'],
-    catrisk: ['catastrophic risk', 'legal term (SB 53)', 'A foreseeable, material risk that a frontier model contributes to the death or serious injury of more than 50 people, or more than $1 billion in damage, by helping make weapons, by a cyberattack or crime carried out without meaningful human oversight, or by evading its developer\'s control.'],
+    catrisk: ['catastrophic risk', 'legal term (SB 53)', 'A foreseeable, material risk that a frontier model contributes to the death or serious injury of more than 50 people, or more than $1 billion in damage, from a single incident in which the model helps make weapons, carries out a cyberattack or crime without meaningful human oversight, or evades its developer\'s control.'],
     sb53: ['SB 53', 'California law', 'The Transparency in Frontier Artificial Intelligence Act, signed September 29, 2025 and in force since January 1, 2026. Among other duties, it makes frontier AI developers report critical safety incidents to Cal OES.'],
-    ab979: ['AB 979', 'California law', 'A 2025 law that added Government Code §8586.5(g): Cal-CSIC, consulting CDT\'s Office of Information Security and the Government Operations Agency, must produce a California AI Cybersecurity Collaboration Playbook by January 1, 2027.'],
+    ab979: ['AB 979', 'California law', 'A 2025 law (Stats. 2025, Ch. 285, in force January 1, 2026) that added Government Code §8586.5(g): Cal-CSIC, consulting CDT\'s Office of Information Security and the Government Operations Agency, must produce a California AI Cybersecurity Collaboration Playbook by January 1, 2027.'],
     jcdc: ['JCDC', 'federal partnership', 'CISA\'s Joint Cyber Defense Collaborative, which brings federal agencies and private companies together to plan cyber defense. It published an AI Cybersecurity Collaboration Playbook that California\'s playbook must take into account.'],
     aicso: ['AI Cybersecurity Officer', 'California state role', 'A role the Governor\'s August 10, 2026 plan creates in every California state agency. The announcement names the role but does not list its duties.'],
     ab1: ['AB 1 (ASSURE Act)', 'California bill (proposal)', 'A bill introduced December 7, 2026 by Assemblymember Bauer-Kahan to tighten SB 53, for example with 24-hour incident reports and emergency orders from Cal OES. It is a proposal, not law.'],
@@ -49,7 +49,7 @@ LESSON({
     sicontrol: ['SI control incident', 'federal term', 'In NIST, NSA and CISA guidance, an event in which AI agents take significant actions nobody instructed them to take that break the policies, controls or security measures their operator set. Actions caused by prompt injection count as instructed.'],
   },
   sources: {
-    alertbench: { t: 'From Investigation Failures to Reliable SOC Agents: Understanding and Improving LLM-Based Alert Triage (ALERT-BENCH, arXiv 2610.10608)', by: 'Tsegai, Kantchelian, Yao and Gao', d: '2026-10-07', u: 'https://arxiv.org/abs/2610.10608' },
+    alertbench: { t: 'From Investigation Failures to Reliable SOC Agents: Understanding and Improving LLM-Based Alert Triage (Alert-Bench, arXiv 2610.10608)', by: 'Tsegai, Kantchelian, Yao and Gao', d: '2026-10-07', u: 'https://arxiv.org/abs/2610.10608' },
     'cdt-speed': { t: 'Defending at the Speed of AI: An Operational Implementation Guide for Public Sector CIOs', by: 'California Department of Technology, Office of Information Security', d: '2026-06', u: 'https://www.cdt.ca.gov/wp-content/uploads/2026/06/CA_Defending_at_Speed_of_AI_Implementation_Guide.pdf' },
     'darpa-aixcc': { t: 'AI Cyber Challenge marks pivotal inflection point for cyber defense', by: 'DARPA', d: '2025-08-08', u: 'https://www.darpa.mil/news/2025/aixcc-results' },
     'pz-bigsleep': { t: 'From Naptime to Big Sleep: Using Large Language Models To Catch Vulnerabilities In Real-World Code', by: 'Google Project Zero (the Big Sleep team)', d: '2024-11-01', u: 'https://projectzero.google/2024/10/from-naptime-to-big-sleep.html' },
@@ -63,7 +63,7 @@ LESSON({
     'sb53-13': { t: 'Business and Professions Code §22757.13 (SB 53, Transparency in Frontier Artificial Intelligence Act)', by: 'California Legislature (Stats. 2025, Ch. 138)', d: 'in force 2026-01-01', u: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=22757.13' },
     'sb53-11': { t: 'Business and Professions Code §22757.11 (SB 53 definitions)', by: 'California Legislature (Stats. 2025, Ch. 138)', d: 'in force 2026-01-01', u: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=BPC&sectionNum=22757.11' },
     'gov-sb53': { t: 'Governor Newsom signs SB 53, advancing California\'s world-leading artificial intelligence industry', by: 'Office of the Governor of California', d: '2025-09-29', u: 'https://www.gov.ca.gov/2025/09/29/governor-newsom-signs-sb-53-advancing-californias-world-leading-artificial-intelligence-industry/' },
-    gov8586: { t: 'Government Code §8586.5 (subdivision (g) added by AB 979)', by: 'California Legislature', d: 'accessed 2026-12-17', u: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=8586.5' },
+    gov8586: { t: 'Government Code §8586.5 (subdivision (g) added by AB 979)', by: 'California Legislature (amended by Stats. 2025, Ch. 285, AB 979)', d: 'accessed 2026-12-17', u: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=8586.5' },
     'gov-aug10': { t: 'Governor Newsom announces new AI cyber defense program to protect California\'s critical infrastructure', by: 'Office of the Governor of California', d: '2026-08-10', u: 'https://www.gov.ca.gov/2026/08/10/governor-newsom-announces-new-ai-cyber-defense-program-to-protect-californias-critical-infrastructure/' },
     'ab1-pr': { t: 'Assemblymember Bauer-Kahan Introduces AB 1, The AI Safety Standards, Uniform Review, and Enforcement (ASSURE) Act', by: 'Office of Assemblymember Rebecca Bauer-Kahan (press release)', d: '2026-12-07', u: 'https://bauer-kahan.asmdc.org/press-releases/20261207-assemblymember-bauer-kahan-introduces-ab-1-ai-safety-standards-uniform' },
     'senate-dec7': { t: 'California Senate Launches Urgent Legislation to Address the Threats of Uncontrolled AI', by: 'Office of Senator Christopher Cabaldon (press release)', d: '2026-12-07', u: 'https://sd03.senate.ca.gov/news/california-senate-launches-urgent-legislation-address-threats-uncontrolled-ai' },
@@ -114,7 +114,7 @@ LESSON({
       s += `<text x="${x + L + W / 2}" y="${y + B + 32}" text-anchor="middle" font-size="11.5" class="dim">share of alerts that are attacks (log scale)</text>`;
       s += `<text x="${x + L + 4}" y="${y + 10}" font-size="11.5" class="dim">precision</text>`;
       s += `<path d="${d}" class="ln blu" fill="none"/><path d="M${px} ${y + B} V${py}" class="ln" stroke-dasharray="4 3"/><circle cx="${px}" cy="${py}" r="5.5" class="dot acc"/>`;
-      s += `<text x="${Math.min(px + 8, x + L + W - 40)}" y="${Math.max(py - 9, y + 24)}" font-size="12.5" class="bold accT mono">${pct0(v)}</text>`;
+      s += `<text x="${Math.min(px + 8, x + L + W - 40)}" y="${Math.max(py - 9, y + 24)}" font-size="12.5" class="bold accT mono">${pctS(v)}</text>`;
       return s;
     });
     // RangeBar(lo, hi, p): a 0-100% bar with the 95% interval shaded and the measured value as a dot
@@ -171,16 +171,16 @@ LESSON({
     });
 
     st({
-      text: 'When attacks are rare, most alerts even a good tool escalates are false alarms: if {prev} of alerts are attack-related and the tool escalates 90% of attacks and closes {spec} of benign alerts, only {precS} of the alerts it sends to analysts are attacks.',
+      text: 'The rarer attacks are, the more of a tool\'s escalations are false alarms: if {prev} of alerts are attack-related and the tool escalates 90% of attacks and closes {spec} of benign alerts, {precS} of the alerts it sends to analysts are attacks.',
       title: 'Precision against the share of attack alerts (recall fixed at 90%, example)',
       state: { prev: 1, spec: 97 },
       controls: [
         { k: 'prev', type: 'range', min: 0.1, max: 20, step: 0.1, label: 'Share of alerts that are attacks', fmt: (v) => (+v).toFixed(1) + '%' },
         { k: 'spec', type: 'range', min: 80, max: 99.9, step: 0.1, label: 'Benign alerts the tool closes', fmt: (v) => (+v).toFixed(1) + '%' },
       ],
-      calc: (s) => ({ precS: pct0(prec(s.prev / 100, s.spec / 100)) }),
+      calc: (s) => ({ precS: pctS(prec(s.prev / 100, s.spec / 100)) }),
       draw: (f, s) => PrecCurve(s.spec / 100, s.prev),
-      cap: 'This is the [[baserate|base rate]] effect: benign alerts so outnumber attacks that a small share of them escalated swamps the real ones. Closing more benign alerts raises [[precision]] only if [[recall]] stays high, so measure both on your own alerts.',
+      cap: 'This is the [[baserate|base rate]] effect: when benign alerts far outnumber attacks, even a small share of them escalated swamps the real ones. Closing more benign alerts raises [[precision]], but the gain is worth having only if [[recall]] stays high, so measure both on your own alerts.',
       art: { title: 'Precision at three attack shares', lang: 'py', hl: [0], body: (s) => {
         const sp = s.spec / 100;
         return `recall, benign_closed = 0.90, ${num(sp)}    # the tool (example)\nfor share in (0.001, 0.01, 0.10):     # share of alerts that are attacks\n    tp = share * recall               # escalated attacks, per alert\n    fp = (1 - share) * (1 - benign_closed)   # escalated false alarms, per alert\n    print(f"{share:.1%} attacks: precision {tp / (tp + fp):.0%}")\n` + [0.001, 0.01, 0.1].map((q2) => `# ${(q2 * 100).toFixed(1)}% attacks: precision ${pct0(prec(q2, +num(sp)))}`).join('\n');
@@ -193,18 +193,18 @@ LESSON({
       f1: { rows: [{ label: 'Lowest of five designs', v: 0.371, text: '0.371', cls: 'acc' }, { label: 'Highest of five designs', v: 0.744, text: '0.744' }, { label: 'AIDA', v: 0.958, text: '0.958', cls: 'blu' }], max: 1, c: '[[f1|F1]] combines precision and recall. Every design used the same model (GPT-4.1), the same 1,247 alerts and the same search tools; only the way the agents reasoned and reviewed differed[^alertbench].' },
     };
     st({
-      text: 'In ALERT-BENCH, a 2026 study that replayed a four-day attack through a live [[siem|SIEM]], five common designs for [[llm|LLM]] triage agents each closed between 40.4% and 70.2% of the attack-related alerts without escalating them[^alertbench].',
-      title: 'ALERT-BENCH: 1,247 alerts, 225 of them attack-related',
+      text: 'In Alert-Bench, a 2026 study that replayed four days of logs containing a multi-stage attack through a live [[siem|SIEM]], five common designs for [[llm|LLM]] triage agents each closed between 40.4% and 70.2% of the attack-related alerts without escalating them[^alertbench].',
+      title: 'Alert-Bench: 1,247 alerts, 225 of them attack-related',
       state: { m: 'miss' },
       controls: [{ k: 'm', type: 'choice', label: 'Measure', options: [['miss', 'Attack alerts closed'], ['sent', 'Alerts sent to analysts'], ['f1', 'F1 score']] }],
       cap: (s) => AB[s.m].c,
       draw: (f, s) => Bars(AB[s.m].rows, { width: 180, max: AB[s.m].max }),
-      art: { title: 'Why sending too few alerts guarantees misses', lang: 'py', body: 'attacks, alerts = 225, 1247           # ALERT-BENCH sample\nprint(f"{attacks / alerts:.1%} of alerts are attack-related")\nsent = 0.140 * alerts                 # the most any of the five designs escalated\nprint(f"at most {sent / attacks:.0%} of attack alerts can reach an analyst")\n# 18.0% of alerts are attack-related\n# at most 78% of attack alerts can reach an analyst', hl: [2, 3] },
+      art: { title: 'Why sending too few alerts guarantees misses', lang: 'py', body: 'attacks, alerts = 225, 1247           # Alert-Bench sample\nprint(f"{attacks / alerts:.1%} of alerts are attack-related")\nsent = 0.140 * alerts                 # the most any of the five designs escalated\nprint(f"at most {sent / attacks:.0%} of attack alerts can reach an analyst")\n# 18.0% of alerts are attack-related\n# at most 78% of attack alerts can reach an analyst', hl: [2, 3] },
       note: 'The five designs were Direct-Prompt, ReAct, Self-Consistency, Self-Refine and CoVe (Chain-of-Verification)[^alertbench].',
     });
 
     st({
-      text: 'An empty search result proves nothing about an alert, yet ALERT-BENCH agents treated it as a reason to close: in four of the five designs, at least 88% of attack alerts whose searches returned no records were dismissed[^alertbench].',
+      text: 'An empty search result proves nothing about an alert, yet Alert-Bench agents treated it as a reason to close: in four of the five designs, at least 88% of attack alerts whose searches returned no records were dismissed[^alertbench].',
       title: 'Triage agent transcript (made-up)',
       state: { ingest: false, rule: false },
       controls: [
@@ -229,8 +229,8 @@ LESSON({
     });
 
     st({
-      text: 'Asking the same agent to re-check its own verdict made ALERT-BENCH results worse, while a separate judge helped: Self-Refine turned 79 correct decisions wrong and fixed 16, CoVe broke 132 and fixed 25, and AIDA\'s judge fixed 31 without reversing a correct one[^alertbench].',
-      title: 'Decisions changed by a review step (ALERT-BENCH)',
+      text: 'Asking the same agent to re-check its own verdict made Alert-Bench results worse, while a separate judge helped: Self-Refine turned 79 correct decisions wrong and fixed 16, CoVe broke 132 and fixed 25, and AIDA\'s judge fixed 31 without reversing a correct one[^alertbench].',
+      title: 'Decisions changed by a review step (Alert-Bench)',
       draw: () => Bars([
         { label: 'Self-Refine: broke', v: 79, text: '79', cls: 'acc' },
         { label: 'Self-Refine: fixed', v: 16, text: '16', cls: 'blu' },
@@ -256,10 +256,10 @@ LESSON({
       title: 'One alert through AIDA (the alert and ledger are made-up)',
       frames: [
         { cap: 'The Strategist decides what evidence it needs and sends a request to the Executor, the only component that runs without an LLM[^alertbench].', hl: [0], ms: 2800 },
-        { cap: 'The Executor runs the SIEM search and writes the result, here 0 records, to an append-only Investigation Ledger that every agent reads[^alertbench].', hl: [0], ms: 2800 },
+        { cap: 'The Executor runs the SIEM search and writes the result, here 0 records, to an append-only Investigation Ledger; the Strategist, Adversary and Judge each read the part their role needs[^alertbench].', hl: [0], ms: 2800 },
         { cap: 'The Strategist must commit to a proposed decision, a thesis, before anyone reviews it: here, "benign, close it". The Adversary gets the thesis and the shared evidence, but not the Strategist\'s private reasoning.', hl: [1], ms: 3400 },
         { cap: 'The Adversary challenges the thesis: zero records proves nothing. The Judge weighs thesis and challenge against the evidence, and needs stronger evidence to close an alert than to escalate it[^alertbench].', hl: [2], ms: 3400 },
-        { cap: 'When evidence is missing, the Judge orders another round and says what to gather next. The new round continues from the same ledger.', hl: [3, 4, 5], ms: 3000 },
+        { cap: 'When evidence is missing, the Judge orders another round and says what to gather next. The new round continues from the same ledger. (On the benchmark, every GPT-4.1 investigation ended in the first round[^alertbench].)', hl: [3, 4, 5], ms: 3400 },
         { cap: 'Here the Judge escalates the alert to an analyst. On the benchmark, AIDA sent 18.4% of alerts to analysts and missed 3.1% of attack alerts[^alertbench].', hl: [6], ms: 2800 },
       ],
       draw: (f) => Seq(AIDA_L, AIDA_M, f, { gx: 106, rh: 34 }),
@@ -268,7 +268,7 @@ LESSON({
 
     const ACTS = {
       enrich: ['Add context: asset owner, threat intel, past alerts', 'AI alone', 'A wrong note sits in front of the analyst who reads the alert, who can see and correct it.'],
-      escalate: ['Escalate to an analyst', 'AI alone', 'A wrong escalation costs an analyst a few minutes. Escalating too little is what made the ALERT-BENCH designs miss attacks[^alertbench].'],
+      escalate: ['Escalate to an analyst', 'AI alone', 'A wrong escalation costs an analyst a few minutes. Escalating too little is what made the Alert-Bench designs miss attacks[^alertbench].'],
       close: ['Close an alert as benign', 'An analyst; AI only proposes', 'A wrong close hides an attack that nobody will look at again. Allow automatic closing only for a detection rule where a trial on your own alerts showed recall near 100%.'],
       contain: ['Isolate a host, block an address, revoke a credential', 'AI on high-fidelity signals, with actions approved in advance', 'The CDT asks for automated containment "on high-fidelity signals" and for containment actions pre-approved through change management[^cdt-speed]. A wrong isolation is visible and can be undone.'],
       wipe: ['Delete files, reimage or wipe a machine', 'A person', 'It destroys evidence and cannot be undone.'],
@@ -286,7 +286,7 @@ LESSON({
     });
 
     st({
-      text: 'A trial on your own alerts proves high [[recall]] only if it holds enough real attacks: if the tool closes {miss} of {m} attack alerts in the trial, its true recall could still be as low as {lo} (95% confidence).',
+      text: 'A trial on your own alerts proves high [[recall]] only if it holds enough real attacks: if the tool closes {mi} of {m} attack alerts in the trial, its true recall could still be as low as {lo} (95% confidence).',
       title: 'What a trial can show about recall (Wilson 95% interval)',
       state: { m: 20, miss: 0 },
       controls: [
@@ -294,12 +294,12 @@ LESSON({
         { k: 'miss', type: 'range', min: 0, max: 10, step: 1, label: 'Attack alerts the tool closed', fmt: (v) => v },
       ],
       calc: (s) => {
-        const mi = Math.min(s.miss, s.m), k = s.m - mi, [lo, hi] = wilson(k, s.m);
+        const mi = Math.min(s.miss, s.m), k = s.m - mi, [lo0, hi0] = wilson(k, s.m), lo = Math.max(0, lo0), hi = Math.min(1, hi0);
         return { k, mi, p: k / s.m, loV: lo, hiV: hi, lo: pct1(lo), hi: pct1(hi) };
       },
       draw: (f, s) => RangeBar(s.loV, s.hiV, s.p),
       cap: (s) => `Measured recall ${pct1(s.p)} (red dot); the true recall lies between ${s.lo} and ${s.hi} with 95% confidence. With no misses, you need at least 73 attack alerts before the lower end passes 95%. Real attacks are rare in a month of alerts, so add alerts from red-team exercises and past incidents to the trial.`,
-      art: { title: 'The Wilson interval in Python', lang: 'py', hl: [9], body: (s) => `from math import sqrt\n\ndef wilson(k, m, z=1.96):\n    """95% confidence interval for a share of k successes in m tries."""\n    p = k / m\n    mid = p + z * z / (2 * m)\n    half = z * sqrt(p * (1 - p) / m + z * z / (4 * m * m))\n    return (mid - half) / (1 + z * z / m), (mid + half) / (1 + z * z / m)\n\nlo, hi = wilson(k=${s.k}, m=${s.m})   # attack alerts escalated, attack alerts in the trial\nprint(f"true recall between {lo:.1%} and {hi:.1%}")\n# true recall between ${s.lo} and ${s.hi}` },
+      art: { title: 'The Wilson interval in Python', lang: 'py', hl: [11], body: (s) => `from math import sqrt\n\ndef wilson(k, m, z=1.96):\n    """95% confidence interval for a share of k successes in m tries."""\n    p = k / m\n    mid = p + z * z / (2 * m)\n    half = z * sqrt(p * (1 - p) / m + z * z / (4 * m * m))\n    lo = (mid - half) / (1 + z * z / m)\n    hi = (mid + half) / (1 + z * z / m)\n    return max(0.0, lo), min(1.0, hi)   # rounding can push lo a hair below 0\n\nlo, hi = wilson(k=${s.k}, m=${s.m})   # attack alerts escalated, attack alerts in the trial\nprint(f"true recall between {lo:.1%} and {hi:.1%}")\n# true recall between ${s.lo} and ${s.hi}` },
       note: 'The CDT\'s first-30-day list includes piloting AI triage "on a single detection family" and measuring the change in time-to-triage[^cdt-speed]. Measure recall on attack alerts in the same pilot.',
     });
     q({
@@ -313,7 +313,7 @@ LESSON({
       q: 'An AI agent closes an alert on a file server with the note "no suspicious activity in endpoint logs (0 results)". What do you check first?',
       choices: ['Whether the agent used the newest model', 'Whether that server\'s endpoint logs reach the SIEM at all', 'Whether the alert\'s severity was low'],
       a: 1,
-      why: 'Zero results proves something only if the data was there to search. In ALERT-BENCH, most designs dismissed the large majority of attack alerts whose searches came back empty[^alertbench].',
+      why: 'Zero results proves something only if the data was there to search. In Alert-Bench, most designs dismissed the large majority of attack alerts whose searches came back empty[^alertbench].',
       hints: ['A newer model reading the same empty result can make the same mistake.', '', 'Low-severity alerts can belong to real attacks; severity does not explain the empty search.'],
     });
 
@@ -345,7 +345,7 @@ LESSON({
       { t: '2026-12', s: 'Google\'s Gemini Titanium (vendor claims)', sub: 'Approved partners only' },
     ];
     st({
-      text: 'Google\'s [[bigsleep|Big Sleep]] agent went from its first real find in October 2024 to finding, in July 2025, a flaw that only attackers knew about, which let Google stop the planned exploitation[^pz-bigsleep][^google-summer25].',
+      text: 'Google\'s [[bigsleep|Big Sleep]] agent went from its first real find in October 2024 to a flaw that only attackers knew about, announced in July 2025, which let Google stop the planned exploitation[^pz-bigsleep][^google-summer25].',
       title: 'AI vulnerability hunting, 2024–2026',
       frames: [
         { cap: 'At the August 2024 AIxCC semifinal, Team Atlanta\'s system found a null-pointer dereference in [[sqlite|SQLite]]. Google says that result inspired it to aim Big Sleep at SQLite[^pz-bigsleep].', ms: 3000 },
@@ -378,14 +378,14 @@ LESSON({
     });
 
     st({
-      text: 'Google says Gemini Titanium, released December 16, 2026 only to approved partners, found 140 previously unknown Chromium vulnerabilities with its CodeMender tool; the figures below are Google\'s own claims, not independent measurements[^g-titanium].',
+      text: 'Google says Gemini Titanium, released December 16, 2026 only to approved partners, found 140 previously unknown Chromium vulnerabilities when Chrome\'s security team tested it with Google\'s CodeMender agent; the figures below are Google\'s own claims, not independent measurements[^g-titanium].',
       title: 'Gemini Titanium: Google\'s claims',
       draw: () => Table([
         ['Google\'s claim', 'Figure'],
         ['Previously unknown Chromium vulnerabilities found', { s: '140', b: true }],
         ['Verified vulnerabilities, compared with competing models', { s: '5× more', b: true }],
         ['Accuracy on real customer alert benchmarks', { s: '85.2%', b: true, cls: 'acc' }],
-        ['Accuracy on root-cause analysis', { s: '79.9%', b: true }],
+        ['Accuracy on simulated root-cause analysis', { s: '79.9%', b: true }],
       ], { colW: [300, 100], size: 12.5 }),
       cap: 'Read vendor numbers the way the first chapter reads triage tools: 85.2% accuracy on alerts says nothing about how many attack alerts the model would close. Ask for recall on attack alerts, on data like yours.',
     });
@@ -405,7 +405,7 @@ LESSON({
       google: { rows: [['Tier', 'Who gets it', 'What changes'], ['Fairwind', 'vetted enterprises, AppSec and SOC teams', 'Google\'s cyber-defense program'], ['Fairwind Beacon', 'approved critical infrastructure operators, allied governments, authorized red-team and research providers', 'Gemini Titanium']], c: 'Google released Gemini Titanium on December 16, 2026 only through Fairwind Beacon. A California water or power utility may count as a critical infrastructure operator; Google decides who is approved[^g-titanium].' },
     };
     st({
-      text: 'AI companies give their most cyber-capable models, or fewer refusals on cyber tasks, only to organizations they have checked through [[trustedaccess|vetted-access programs]]; the public versions refuse more of the work defenders need[^oai-daybreak][^anth-mythos][^g-titanium].',
+      text: 'AI companies give their most cyber-capable models, or fewer refusals on cyber tasks, only to people and organizations they have checked through [[trustedaccess|vetted-access programs]]; the public versions refuse more of the work defenders need[^oai-daybreak][^anth-mythos][^g-titanium].',
       title: 'Vetted-access tiers, December 2026',
       state: { v: 'openai' },
       controls: [{ k: 'v', type: 'choice', label: 'Company', options: [['openai', 'OpenAI'], ['anthropic', 'Anthropic'], ['google', 'Google']] }],
@@ -451,7 +451,7 @@ LESSON({
       controls: READY.map(([k, l]) => ({ k, type: 'toggle', label: l })),
       calc: (s) => { const miss = READY.filter(([k]) => !s[k]); return { nmiss: miss.length, missL: miss.map(([, l]) => { const t = l.split(' (')[0]; return t[0].toLowerCase() + t.slice(1); }).join('; ') }; },
       cap: (s) => (s.nmiss === 0
-        ? 'Ready. Ask the vendor in writing whether work for partner agencies counts as "internal security work", the only use OpenAI allows under its trusted access[^oai-daybreak]. Anthropic keeps Mythos prompts and outputs for 30 days by default for safety monitoring[^anth-mythos].'
+        ? 'Ready. Ask the vendor in writing whether work for partner agencies counts as "internal security work", the only use OpenAI allows under trusted access without its explicit approval[^oai-daybreak]. Anthropic keeps Mythos prompts and outputs for 30 days by default for safety monitoring[^anth-mythos].'
         : `Still missing: ${s.missL}. For Blue, OpenAI asks you to verify the business and describe your team's security work and posture[^oai-daybreak]. Protect access with [[mfa]].`),
       draw: (f, s) => Doc('Vetted-access application checklist', READY.map(([k, l]) => ({ s: (s[k] ? '✓ ' : '✗ ') + l, tog: k, cls: s[k] ? 'blu' : 'acc' })), { width: 420, size: 12, tag: `${6 - s.nmiss} of 6`, tagCls: s.nmiss ? 'acc' : 'blu' }),
     });
@@ -492,7 +492,7 @@ LESSON({
     const pyFmt = (t) => `${WD[t.getUTCDay()]} ${MO[t.getUTCMonth()]} ${String(t.getUTCDate()).padStart(2, '0')} ${t.getUTCFullYear()} ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}`;
     const short = (t) => `${WD[t.getUTCDay()]} ${MO[t.getUTCMonth()]} ${t.getUTCDate()}, ${String(t.getUTCHours()).padStart(2, '0')}:00`;
     st({
-      text: 'Under [[sb53|SB 53]], a [[frontierdev|frontier developer]] that discovers a [[csi|critical safety incident]] on {d} at 09:00 must report it to [[caloes|Cal OES]] by {due}; if lives are at imminent risk, it must tell an appropriate authority, such as a law enforcement agency, by {urgent}[^sb53-13].',
+      text: 'Under [[sb53|SB 53]], a [[frontierdev|frontier developer]] that discovers a [[csi|critical safety incident]] on {d} at 09:00 must report it to [[caloes|Cal OES]] by {due}; if there is an imminent risk of death or serious physical injury, it must also tell an appropriate authority, such as the police, by {urgent}[^sb53-13].',
       title: 'Reporting clocks for a critical safety incident (example dates)',
       state: { d: 4, ab1: false },
       controls: [
@@ -507,12 +507,12 @@ LESSON({
         Table([
           s.ab1 ? ['Clock', 'SB 53 (law)', 'AB 1 (proposal)'] : ['Clock', 'SB 53 (law)'],
           [{ s: 'Report to Cal OES', b: true }, { s: s.due, cls: 'blu', mono: true }, ...(s.ab1 ? [{ s: s.dueA, cls: 'acc', mono: true }] : [])],
-          [{ s: 'Lives at imminent risk: tell an authority', b: true }, { s: s.urgent, cls: 'blu', mono: true }, ...(s.ab1 ? [{ s: s.urgentA, cls: 'acc', mono: true }] : [])],
+          [{ s: 'Imminent risk of death or serious physical injury: tell an authority', b: true }, { s: s.urgent, cls: 'blu', mono: true }, ...(s.ab1 ? [{ s: s.urgentA, cls: 'acc', mono: true }] : [])],
         ], { colW: s.ab1 ? [150, 125, 125] : [200, 150], size: 12 }),
         Bars([
           { label: 'SB 53: report', v: 360, text: '15 days', cls: 'blu' },
-          { label: 'SB 53: lives at risk', v: 24, text: '24 hours', cls: 'blu' },
-          ...(s.ab1 ? [{ label: 'AB 1: report', v: 24, text: '24 hours', cls: 'acc' }, { label: 'AB 1: lives at risk', v: 1, text: '1 hour', cls: 'acc' }] : []),
+          { label: 'SB 53: imminent risk', v: 24, text: '24 hours', cls: 'blu' },
+          ...(s.ab1 ? [{ label: 'AB 1: report', v: 24, text: '24 hours', cls: 'acc' }, { label: 'AB 1: imminent risk', v: 1, text: '1 hour', cls: 'acc' }] : []),
         ], { width: 200, max: 360 }),
       ], { gap: 16 }),
       art: { title: 'The SB 53 deadlines in Python', lang: 'py', hl: [1], body: (s) => `from datetime import datetime, timedelta\nfound = datetime(2027, 1, ${s.d}, 9, 0)          # developer discovers the incident (example)\nreport = found + timedelta(days=15)         # SB 53: report to Cal OES\nurgent = found + timedelta(hours=24)        # imminent risk: tell an authority\nprint("Cal OES report due", report.strftime("%a %b %d %Y %H:%M"))\nprint("imminent risk: tell an authority by", urgent.strftime("%a %b %d %Y %H:%M"))\n# Cal OES report due ${pyFmt(at(s.d, 15 * 24))}\n# imminent risk: tell an authority by ${pyFmt(at(s.d, 24))}` },
@@ -607,11 +607,11 @@ LESSON({
       note: 'The announcement also cites a proposed federal cut to CISA of about $707 million for fiscal year 2027[^gov-aug10].',
     });
     q({
-      q: 'A frontier AI developer discovers on March 2 that an incident meets SB 53\'s definition of a critical safety incident, with no imminent risk to life. By when must it report to Cal OES under current law?',
+      q: 'A frontier AI developer discovers on March 2 that an incident meets SB 53\'s definition of a critical safety incident, with no imminent risk of death or serious physical injury. By when must it report to Cal OES under current law?',
       choices: ['March 3', 'March 17', 'April 1'],
       a: 1,
       why: 'SB 53 allows 15 days from discovery: March 2 plus 15 days is March 17[^sb53-13]. AB 1 would shorten this to 24 hours, but AB 1 is a proposal[^ab1-pr].',
-      hints: ['24 hours applies only when lives are at imminent risk, and that notice goes to an appropriate authority.', '', 'That would be 30 days.'],
+      hints: ['24 hours applies only to an imminent risk of death or serious physical injury, and that notice goes to an appropriate authority.', '', 'That would be 30 days.'],
     });
     q({
       q: 'Attackers steal a frontier developer\'s model weights, and nobody is hurt. Is this a critical safety incident under SB 53 as written?',
@@ -635,8 +635,8 @@ LESSON({
     const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const hit = (title, term) => (/^[A-Z0-9]+$/.test(term) ? new RegExp('\\b' + reEsc(term) + '\\b').test(title) : title.toLowerCase().includes(term.toLowerCase()));
     st({
-      text: 'Since [[eo14434|Executive Order 14434]] of September 29, 2026, federal agencies write "Super Intelligence" and "SI" where they wrote "Artificial Intelligence" and "AI" in non-statutory documents, while earlier documents keep their wording, so a search for "AI" misses the newest guidance[^eo14434].',
-      title: 'NIST CAISSI publications: search the titles',
+      text: 'Since [[eo14434|Executive Order 14434]] of September 29, 2026, federal agencies are to write "Super Intelligence" and "SI" where they wrote "Artificial Intelligence" and "AI" in non-statutory documents, and the order does not require earlier documents to be changed, so a search for "AI" misses the newest guidance[^eo14434].',
+      title: 'NIST CAISSI publications (a selection): search the titles',
       state: { q: 'AI', both: false },
       controls: [
         { k: 'q', type: 'text', label: 'Search the titles', placeholder: 'AI' },
@@ -647,7 +647,7 @@ LESSON({
         const hits = TITLES.map(([, t]) => terms.some((term) => hit(t, term)));
         return { hits, k: hits.filter(Boolean).length, newMiss: hits.slice(5).filter((h) => !h).length };
       },
-      cap: (s) => `The search finds ${s.k} of ${TITLES.length} titles. ` + (s.newMiss
+      cap: (s) => `The search finds ${s.k} of the ${TITLES.length} titles shown. ` + (s.newMiss
         ? `${s.newMiss === 2 ? 'Both' : 'One'} of the titles published after the order ${s.newMiss === 2 ? 'say' : 'says'} "Super Intelligence" or "SI" and ${s.newMiss === 2 ? 'are' : 'is'} missed.`
         : 'Adding SI and Super Intelligence finds the two newest titles. Titles that name only the agencies (AISI, CAISI) still need their own search terms.') + ' NIST renamed its AI center [[caissi|CAISSI]], the Center for Advancing Innovation and Standards for Super Intelligence[^nist-caissi].',
       draw: (f, s) => Table([
@@ -655,7 +655,7 @@ LESSON({
         ...TITLES.map(([d, t], i) => [{ s: d, mono: true, cls: s.hits[i] ? 'acc' : 'off' }, { s: t, cls: s.hits[i] ? 'acc' : 'off' }]),
       ], { colW: [90, 320], size: 12 }),
       art: { title: 'The default search ("AI") in Python', lang: 'py', hl: [10], body: (s) => 'import re\ntitles = [\n    "Cheating On AI Agent Evaluations",\n    "Analyzing Transcripts from AI Agent Evaluations",\n    "Insights into AI Agent Security from a Large-Scale Red-Teaming Competition",\n    "UK AISI / CAISI Preliminary Assessment of Kimi K3\'s Cyber Capabilities",\n    "CAISI\'s Assessment of Z.ai\'s GLM-5.3 Cyber Capabilities",\n    "Key Practices for Incident Readiness and Response in Super Intelligence Training and Evaluation",\n    "Toward Best Practices for Evaluating SI-Driven Uplift",\n]\n' + (s.both ? 'pattern = r"\\b(AI|SI)\\b|(?i:artificial intelligence|super intelligence)"' : 'pattern = r"\\b(AI)\\b|(?i:artificial intelligence)"') + '\nhits = [t for t in titles if re.search(pattern, t)]\nprint(len(hits), "of", len(titles), "titles match")\n# ' + (s.both ? '5' : '3') + ' of 7 titles match' },
-      note: 'The order applies to federal agencies, keeps the legal definition of AI unchanged and leaves earlier documents as they were[^eo14434]. California law, including SB 53, still says "artificial intelligence". CISA\'s November 2026 alert on attack frameworks already speaks of "super intelligence (SI) agents"[^cisa-aof].',
+      note: 'The order applies to federal agencies, defines SI by the existing legal definition of AI (for now: it asks for proposed legislation on a new definition) and does not require earlier documents to be changed[^eo14434]. California law, including SB 53, still says "artificial intelligence". CISA\'s November 2026 alert on attack frameworks already speaks of "super intelligence (SI) agents"[^cisa-aof].',
     });
 
     const KP = {
@@ -726,7 +726,7 @@ LESSON({
         s.show ? ['', 'SB 53 (law)', 'AB 1 (proposal)'] : ['', 'SB 53 (law)'],
         ...[
           ['Report a critical safety incident', 'within 15 days', 'within 24 hours'],
-          ['Lives at imminent risk', 'within 24 hours', 'within 1 hour'],
+          ['Imminent risk of death or serious injury', 'within 24 hours', 'within 1 hour'],
           ['Harm that makes a risk catastrophic', 'more than 50 people', '1 person'],
           ['Loss-of-control incidents', 'only with death or bodily injury', 'reporting expanded to cover them'],
           ['Cal OES emergency orders', 'not in SB 53', 'can suspend a model\'s training, use or release'],

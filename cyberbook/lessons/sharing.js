@@ -826,7 +826,7 @@ print("forward", len(send), "of", len(bundle["objects"]), "objects to:", AUDIENC
       school: ['Alder Unified School District', 'Network manager, and the assistant superintendent', 'monthly, and within 1 day of any confirmed incident', 'MS-ISAC, the county IT security team', 'TLP:AMBER; no student information in any release'],
     };
     st({
-      text: 'Receiving is not sharing: a [[cdt|CDT]] guide for California public-sector CIOs says "Passive membership is not sharing" and asks each entity to nominate a named contact and a sharing cadence[^cdtguide].',
+      text: 'Receiving is not sharing: a [[cdt|CDT]] guide written for California state agency CIOs says "Passive membership is not sharing" and asks each entity to nominate a named contact and a sharing cadence[^cdtguide].',
       title: 'A one-page sharing plan (made-up; pick an organization)',
       state: { org: 'water' },
       controls: [{ k: 'org', type: 'choice', label: 'Organization', options: [['water', 'Water district'], ['county', 'County IT'], ['school', 'School district']] }],
@@ -838,7 +838,7 @@ print("forward", len(send), "of", len(bundle["objects"]), "objects to:", AUDIENC
     q({
       q: 'A small California water district says: "We joined MS-ISAC, so our sharing is covered." In two or three sentences, what is missing?',
       a: 'Joining only lets the district receive. It also needs a named contact who sends what the district sees, on a set cadence and fast after an intrusion, marked with a TLP label and with unrelated personal information removed, through MS-ISAC, its sector ISAC or CISA\'s AIS.',
-      why: 'A California CIO guide says "Passive membership is not sharing" and asks for a named contact and a sharing cadence[^cdtguide]. CISA 2015 requires removing unrelated personal information before sharing[^usc1503].',
+      why: 'A CDT guide for California state agency CIOs says "Passive membership is not sharing" and asks for a named contact and a sharing cadence[^cdtguide]. CISA 2015 requires removing unrelated personal information before sharing[^usc1503].',
     });
 
     // ---------- detail ----------

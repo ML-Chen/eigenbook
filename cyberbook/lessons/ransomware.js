@@ -298,7 +298,7 @@ LESSON({
     const match = (s) => PLOG.filter((l) => l.toLowerCase().includes((s.q || '').toLowerCase()));
     st({
       text: 'Three commands in a file server\'s process log give away the hours before encryption: rclone copying files out, PowerShell deleting the [[shadow]], and the encryptor itself[^cisaakira]. Type rclone, Shadowcopy or w.exe to find each one.',
-      title: 'Process-creation events (Windows event 4688) on a school district file server (made-up example)',
+      title: 'Process creation (event 4688) on an Alder Unified School District file server, October 6, 2026 (made-up)',
       state: { q: 'Shadowcopy' },
       controls: [{ k: 'q', type: 'text', label: 'Search the log', placeholder: 'rclone' }],
       calc: (s) => ({ hits: match(s).length, total: PLOG.length }),
@@ -351,8 +351,8 @@ LESSON({
       title: 'How an attacker reaches the backups (example network)',
       frames: [
         { cap: 'A VPN login with a stolen password and no [[mfa]].', hl: [0] },
-        { cap: 'Password dumping on a desktop gives the attacker a domain admin account, which the attacker uses to add a new account of its own, itadmin, to Domain Admins.', hl: [1] },
-        { cap: 'The backup console accepts the same account. Akira\'s attackers have also exploited two [[vuln|vulnerabilities]] in Veeam backup servers, CVE-2023-27532 and CVE-2024-40711[^cisaakira].', hl: [2, 3] },
+        { cap: 'Password dumping on a desktop gives the attacker a domain admin account; with it, the attacker adds a new account, itadmin, to Domain Admins.', hl: [1] },
+        { cap: 'The backup console accepts itadmin, because the backup server is joined to the domain. Akira\'s attackers have also exploited two [[vuln|vulnerabilities]] in Veeam backup servers, CVE-2023-27532 and CVE-2024-40711[^cisaakira].', hl: [2, 3] },
         { cap: 'The attacker deletes the restore points and the backup job, and the shadow copies on each server.', hl: [4, 5] },
         { cap: 'The servers are encrypted, and the cloud sync folder copies the encrypted files over the good ones, as CISA warns can happen[^cisaguide].', hl: [6] },
       ],

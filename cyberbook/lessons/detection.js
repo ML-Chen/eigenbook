@@ -375,7 +375,7 @@ InitiatingProcessFolderPath  ` + W3.toLowerCase(), [3, 5, 6]],
       note: 'Microsoft warns that once command lines are logged, anyone who can read the Security log can read them, and command lines can contain passwords[^mscmd]. Sysmon\'s network-connection event is also off by default[^sysmon]. In Group Policy, Detailed Tracking sits under Advanced Audit Policy Configuration > Audit Policies[^gpaudit]. Defender for Endpoint, this lesson\'s EDR, also records DNS lookups with the program that asked (DeviceEvents, ActionType DnsQueryResponse)[^melone][^mdeevents].',
     });
 
-    const RET = [['Security log, on server', 4], ['DNS server', 7], ['Firewall', 14], ['Web proxy', 30], ['EDR', 30], ['VPN', 90], ['SIEM: sign-ins', 365]];
+    const RET = [['Security log, on server', 4], ['DNS server', 7], ['Firewall', 7], ['Web proxy', 30], ['EDR', 30], ['VPN', 90], ['SIEM: sign-ins', 365]];
     st({
       text: 'A log helps only if it still exists when the intrusion is found: in this made-up county, an intrusion found {d} later can be traced in {kept} of 7 logs; [[cdt|CDT]] tells state entities to standardize retention first, since "inconsistent retention is often worse than short retention"[^cdtguide].',
       title: 'Days each log is kept (made-up retention for Alder County)',

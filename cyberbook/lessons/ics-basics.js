@@ -780,7 +780,7 @@ LESSON({
         { k: 'vendor', type: 'toggle', label: 'Vendor remote tool on the HMI' },
       ],
       calc: (s) => ({ fw: s.exposed || s.modem ? 0 : s.vendor ? 1 : 2 }),
-      cap: (s) => (s.exposed ? 'In the 2026 campaign the actors connected to internet-facing PLCs on ports 44818, 2222, 102 and 502[^aa26]; CISA warns that such devices are quickly found by searching public IP ranges for open ports, and its first mitigation is to remove OT connections to the internet[^cisa_pm].' : s.modem ? 'A modem with an open port is a door in the pump station wall: AA26-097A reports attackers on modems at port 22[^aa26].' : s.vendor ? 'A remote-support tool installed on the HMI crosses the office and DMZ in one hop, on the vendor\'s password.' : 'With no shortcuts, an attacker must get into the office, then through two firewalls, before reaching the HMI or the PLC.'),
+      cap: (s) => (s.exposed ? 'Here the internet reaches the PLC through port 502 on the station\'s Modbus gateway (example). In the 2026 campaign the actors connected to internet-facing PLCs on ports 44818, 2222, 102 and 502[^aa26]; CISA warns that such devices are quickly found by searching public IP ranges for open ports, and its first mitigation is to remove OT connections to the internet[^cisa_pm].' : s.modem ? 'A modem with an open port is a door in the pump station wall: AA26-097A reports attackers on modems at port 22[^aa26].' : s.vendor ? 'A remote-support tool installed on the HMI crosses the office and DMZ in one hop, on the vendor\'s password.' : 'With no shortcuts, an attacker must get into the office, then through two firewalls, before reaching the HMI or the PLC.'),
       draw: (f, s) => Net({
         nodes: {
           atk: { at: [0, 0], icon: 'attacker', label: 'Attacker', cls: 'acc' },
@@ -793,7 +793,7 @@ LESSON({
         },
         links: [
           { a: 'atk', b: 'off', label: 'phishing', dash: true }, { a: 'off', b: 'dmz', dash: true }, { a: 'dmz', b: 'hmi', dash: true }, { a: 'hmi', b: 'plc', cls: s.vendor ? 'acc' : '' },
-          ...(s.exposed ? [{ a: 'atk', b: 'plc', cls: 'acc', label: 'port 502, via the\nstation gateway', lpos: 0.35 }] : []),
+          ...(s.exposed ? [{ a: 'atk', b: 'plc', cls: 'acc', label: 'port 502', lpos: 0.12 }] : []),
           ...(s.modem ? [{ a: 'atk', b: 'modem', cls: 'acc', label: 'SSH' }, { a: 'modem', b: 'plc', cls: 'acc' }] : []),
           ...(s.vendor ? [{ a: 'ven', b: 'hmi', cls: 'acc', label: 'remote tool' }] : []),
         ],

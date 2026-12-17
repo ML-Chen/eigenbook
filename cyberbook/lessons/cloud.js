@@ -97,7 +97,7 @@ LESSON({
     ];
     const WHO = { C: ['Customer', 'acc'], S: ['Shared', ''], M: ['Microsoft', 'blu'] };
     st({
-      text: 'In every cloud model the customer keeps its data, its configuration and its user accounts; moving from [[iaas|IaaS]] to [[saas|SaaS]] hands the provider the datacenter first, then the operating system, then parts of the application[^msshared]; pick a model.',
+      text: 'In every cloud model the customer keeps its data, its configuration and its user accounts; [[iaas|IaaS]] hands the provider the physical datacenter, hosts and network, [[paas|PaaS]] adds the operating system and a share of the application, and [[saas|SaaS]] adds the network controls[^msshared]; pick a model.',
       title: 'Who is responsible for each layer (Microsoft\'s matrix)',
       state: { m: 3 },
       controls: [{ k: 'm', type: 'choice', label: 'Service model', options: MODELS.map((x, i) => [i, x.name.replace(/\[\[\w+\|(\w+)\]\]/, '$1')]) }],
@@ -120,7 +120,7 @@ LESSON({
         what: 'Stolen passwords worked because the accounts had no MFA and no network allow list[^unc5537].',
         quote: 'Mandiant (2024): "The impacted accounts were not configured with multi-factor authentication enabled, meaning successful authentication only required a valid username and password."' },
       { name: 'Capital One, 2019', layer: 'Configurations and settings', who: 'Customer', cls: 'acc',
-        what: 'A firewall misconfiguration let commands reach a server, which gave the intruder a role\'s credentials and access to more than 700 folders or buckets[^capcomplaint].',
+        what: 'A firewall misconfiguration let commands reach a server, which gave the intruder a role\'s credentials, a list of more than 700 folders or buckets, and data from those the role could read[^capcomplaint].',
         quote: 'FBI complaint (2019): "A firewall misconfiguration permitted commands to reach and be executed by that server, which enabled access to folders or buckets of data in Capital One\'s storage space at the Cloud Computing Company."' },
       { name: 'Passkey lures, 2026', layer: 'Identities and users', who: 'Customer', cls: 'acc',
         what: 'Callers posing as the help desk walked employees through a fake sign-in page, then added their own MFA methods to the accounts[^ms0909].',
@@ -728,7 +728,7 @@ print(sum(days >= age for days in KEEP.values()), "of", len(KEEP))   # ${s.kept}
       ['eventType', 'AwsConsoleSignIn for console sign-ins; AwsApiCall for API calls[^ctrecord].', [25]],
     ];
     st({
-      text: 'A [[cloudtrail]] record answers who (`userIdentity`), what (`eventSource`, `eventName`), when (`eventTime`), from where (`sourceIPAddress`) and how it ended (`responseElements` or `errorCode`); a console sign-in also says whether MFA was used[^ctrecord][^ctsignin]; pick a field.',
+      text: 'An [[cloudtrail]] record answers who (`userIdentity`), what (`eventSource`, `eventName`), when (`eventTime`), from where (`sourceIPAddress`) and how it ended (`responseElements` or `errorCode`); a console sign-in also says whether MFA was used[^ctrecord][^ctsignin]; pick a field.',
       title: 'A console sign-in without MFA (AWS\'s example record, Alder names)',
       state: { c: 5 },
       controls: [{ k: 'c', type: 'choice', label: 'Field', options: CT.map((x, i) => [i, x[0]]) }],
@@ -783,7 +783,7 @@ print(sum(days >= age for days in KEEP.values()), "of", len(KEEP))   # ${s.kept}
       { t: 'May 30', s: 'Snowflake publishes detection and hardening guidance' },
       { t: 'Jun 10', s: 'Mandiant report: about 165 organizations notified', sub: 'All of them potentially exposed' },
       { t: 'Oct 2024', s: 'MFA enforced by default in new Snowflake accounts', sub: 'For human users' },
-      { t: '2025-2026', s: 'Password-only sign-ins phased out', sub: 'Final phase planned for August to October 2026' },
+      { t: '2025-2026', s: 'Phase-out of password-only sign-ins', sub: 'Most accounts; final phase estimated for August to October 2026' },
     ];
     st({
       text: 'In 2024 a financially motivated group, UNC5537, signed in to Snowflake customers\' accounts with passwords stolen by [[infostealer]] malware, copied their data and tried to extort them; Mandiant found no breach of Snowflake\'s own systems[^unc5537].',
@@ -795,7 +795,7 @@ print(sum(days >= age for days in KEEP.values()), "of", len(KEEP))   # ${s.kept}
         { cap: 'Snowflake published detection and hardening guidance on May 30[^unc5537].', hl: [] },
         { cap: 'By June 10, Mandiant and Snowflake had notified about 165 potentially exposed organizations; at least 79.7% of the accounts used had earlier credential exposure[^unc5537].', hl: [] },
         { cap: 'Snowflake made MFA mandatory by default for human users in accounts created from October 2024[^sfmfa24].', hl: [0] },
-        { cap: 'Snowflake then phased out password-only sign-ins for all accounts, with a final phase that Snowflake estimated for August to October 2026[^sfrollout].', hl: [0, 1, 2] },
+        { cap: 'Snowflake then began phasing out password-only sign-ins in most accounts (not reader or trial accounts), with a final phase estimated for August to October 2026 that can be extended for some accounts[^sfrollout].', hl: [0, 1, 2] },
       ],
       draw: (f) => Timeline(SF, { upto: f, on: f, width: 420 }),
       art: {
@@ -900,7 +900,7 @@ WHERE is_success = 'YES'
       { a: 2, b: 0, label: 'card applications', ret: true },
     ];
     st({
-      text: 'According to the FBI complaint, the Capital One intruder sent commands through a misconfigured firewall to a server, got security credentials for a role whose name ended in -WAF-Role, listed more than 700 folders or buckets, and copied data from them[^capcomplaint][^capcase].',
+      text: 'According to the FBI complaint, the Capital One intruder sent commands through a misconfigured firewall to a server, got security credentials for a role whose name ended in -WAF-Role, listed more than 700 folders or buckets, and copied data from those the role could read[^capcomplaint][^capcase].',
       title: 'The three commands in the 2019 complaint',
       frames: [
         { cap: 'A firewall misconfiguration let commands from outside reach a Capital One server and run there[^capcomplaint].', hl: [] },

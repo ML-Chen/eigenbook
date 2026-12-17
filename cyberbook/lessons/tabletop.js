@@ -38,7 +38,7 @@ const INJ = [
       ['Wait to tell the regulator', `Wait to call the State Water Board until you understand the incident; it will ask questions you cannot answer yet.`, [-5, 0, 0, -15, -5],
         `The regulator hears of the treatment failure hours later. The 24-hour deadline for consulting it (chapter 4) is already running.`],
     ],
-    why: `In 2026, federal agencies found that intruders had changed PLC programs to falsify values on HMI and SCADA screens and to disable shutdown and alarm logic, "allowing systems to enter unsafe conditions without notifying operators of the anomalies"[^aa26097]. A handheld meter does not go through the PLC, so it is the independent check. The same advisory says to compare the running program with known-good logic and to verify that a backup "does not contain malicious logic" before loading it[^aa26097]. The federal water incident guide notes that a state may require utilities to report incidents that affect or may affect safe drinking water to its drinking water regulator[^wwsirg]; in California the State Water Board's Division of Drinking Water regulates public water systems[^ddw].`,
+    why: `In 2026, federal agencies found that intruders had modified PLC program logic, manipulated data on HMI and SCADA displays and disabled shutdown and alarm logic, "allowing systems to enter unsafe conditions without notifying operators of the anomalies"[^aa26097]. A handheld meter does not go through the PLC, so it is the independent check. The same advisory says to compare the running program with known-good logic and to verify that a backup "does not contain malicious logic" before loading it[^aa26097]. The federal water incident guide notes that a state may require utilities to report incidents that affect or may affect safe drinking water to its drinking water regulator[^wwsirg]; in California the State Water Board's Division of Drinking Water regulates public water systems[^ddw].`,
     art: { title: 'HMI history and grab samples, mg/L (made up)', lang: 'log', body: '07:00  HMI      clearwell CL2  1.21  no alarm\n07:05  HMI      clearwell CL2  1.19  no alarm\n07:10  HMI      clearwell CL2  1.22  no alarm\n07:12  meter A  clearwell      0.20\n07:14  meter B  clearwell      0.25', hl: [3, 4] },
   },
   {
@@ -70,7 +70,7 @@ const INJ = [
       ['Reinstall the HMI tonight', `Wipe and reinstall the HMI workstation tonight, so operators have clean screens in the morning.`, [0, 10, -25, 0, 0],
         `Operators have a clean HMI by 06:00, but the disk that showed how the intruder got in and what else it touched is gone. The port forward is still open, because reinstalling the workstation does not change the router.`],
     ],
-    why: `A December 2025 federal advisory describes the same path: scan the internet for VNC on port 5900, log in with default, weak or no passwords, then use the HMI's own screens to change settings and disable alarms[^aa25343]. EPA's checklist says to disconnect compromised computers from the network if possible but not to "turn off or reboot systems", because that preserves evidence; to take a forensic image if possible; and to notify vendors that may have remote connections[^epaiac]. California state agencies must get approval from [[calcsic]] or the California Highway Patrol's Computer Crimes Investigation Unit before reimaging a system[^simm]; a water district is not bound by that rule, but the evidence it protects matters to the FBI just as much.`,
+    why: `A December 2025 federal advisory describes the same path: scan the internet for VNC on port 5900, log in with default, weak or no passwords, then use the HMI's own screens to change settings and disable alarms[^aa25343]. EPA's checklist says to disconnect compromised computers from the network if possible but not to "turn off or reboot systems", because that preserves evidence; to take a forensic image if possible; and to notify vendors that may have remote connections[^epaiac]. California state agencies must get approval from [[calcsic]], or the California Highway Patrol's Computer Crimes Investigation Unit if it asks, before reimaging a system[^simm]; a water district is not bound by that rule, but the evidence it protects matters to the FBI just as much.`,
     art: { title: 'North Plant cellular router log (made up)', lang: 'log', body: 'Mon 22:41  198.51.100.23 -> 10.20.1.15:5900\n           open; closed 22:43; 0.4 MB\nTue 03:09  203.0.113.45 -> 10.20.1.15:5900\n           open; closed 03:16; 8.1 MB\nrule "integrator-vnc" (since 2023):\n           wan:5900 -> 10.20.1.15:5900', hl: [2, 3, 4, 5] },
   },
   {
@@ -100,7 +100,7 @@ const INJ = [
       ['Name Pine Hollow to reporters', `Tell reporters that Pine Hollow was hit too, to show the district was not careless.`, [0, 0, 0, -15, -10],
         `Pine Hollow learns from the news that it has been named, and its board stops sharing details with you.`],
       ['Wait for a federal call', `Wait for CISA or the FBI to call you; they will see the pattern on their own.`, [-5, 0, 0, -10, 0],
-        `Nobody calls. The two districts hold the only evidence, and federal agencies see a pattern only when victims report.`],
+        `Nobody calls. The two districts hold the only evidence, and without their reports federal agencies may not see the pattern until more utilities are hit.`],
     ],
     why: `The federal water incident guide says reporting to state and federal agencies matters most when an incident is not isolated: if an adversary targets several utilities, governments "may not realize the full scope of an incident until it has progressed to the point of disrupting services"[^wwsirg]. CISA can then work with the vendor of an exploited device to warn its other customers, and a WARN lets utilities lend each other staff and equipment[^wwsirg]. In July 2026 one campaign against internet-exposed controllers affected more than 100 US water utilities in six days, according to Dragos[^turntag].`,
     art: { title: 'Pine Hollow logs, Wednesday night (made up)', lang: 'log', body: 'Wed 23:52  203.0.113.45 -> 10.40.0.20:5900\n           open; closed 23:58; 6.7 MB\nThu 00:01  PLC CL2_SP 2.00 -> 0.20 mg/L\n           source: HMI, 10.40.0.20', hl: [0, 2] },
@@ -200,10 +200,10 @@ const PARTNERS = [
   ['ddw', 'State Water Board (DDW)', `**State Water Board, Division of Drinking Water.** Regulates public water systems in California[^ddw]. Under the federal Tier 1 rule, the water system starts consulting its regulator within 24 hours of learning of a Tier 1 situation[^tier1].`],
   ['health', 'County health', `**County health department.** EPA's checklist lists the local health department among the contacts a utility should have ready[^epaiac]. It helps decide what customers are told.`],
   ['oes', 'Emergency services', `**County emergency services.** EPA's checklist lists the local emergency management agency among a utility's contacts[^epaiac]; the federal water guide says state emergency management has a role "especially if there are potential physical consequences"[^wwsirg].`],
-  ['fusion', 'Fusion center', `**Fusion center.** The federal water guide points out that "all states have Fusion Centers" and lists them among the state and local places to report[^wwsirg].`],
+  ['fusion', 'Fusion center', `**Fusion center.** The federal water guide points out that "all states have Fusion Centers that track cyber incidents" and lists them among the state and local places to report[^wwsirg].`],
   ['cisa', 'CISA', `**CISA.** Takes reports at report@cisa.gov or (888) 282-0870, offers host, network and cyber-physical forensics, and can work with an exploited device's vendor so the vendor warns its other customers[^wwsirg].`],
   ['fbi', 'FBI', `**FBI.** Takes reports through a field office or ic3.gov[^wwsirg]. Evidence a utility keeps matters for "potential future prosecution or investigation, which is especially significant for the FBI"[^wwsirg].`],
-  ['epa', 'EPA water cyber team', `**EPA.** Its Water Infrastructure and Cyber Resilience Division takes technical questions at watercyberta@epa.gov and publishes water-specific alerts[^wwsirg].`],
+  ['epa', 'EPA water cyber team', `**EPA.** Its Water Infrastructure and Cyber Resilience Division takes voluntary situational-awareness reports at watercyberta@epa.gov and publishes water-specific alerts[^wwsirg].`],
   ['isac', 'WaterISAC', `**WaterISAC.** The [[isac|ISAC]] for the water sector; the federal water guide tells utilities to join it[^wwsirg]. It passes indicators and warnings to member utilities.`],
   ['warn', 'WARN mutual aid', `**WARN.** A network of utilities that lend each other "personnel, equipment, materials, and other associated services" in emergencies[^wwsirg]. Useful when operators have been on manual control for two days.`],
   ['vendor', 'Integrator and vendors', `**Integrator and vendors.** EPA's checklist says to notify external entities "that may have remote connections to the affected network(s)"[^epaiac]; the federal guide adds reporting to the vendor itself[^wwsirg].`],
@@ -219,7 +219,7 @@ const REAL = [
     `Advisory AA26-097A (April 2026, updated July 2026) describes Iranian-affiliated actors who changed PLC project logic, manipulated HMI and SCADA displays and disabled shutdown and alarm logic[^aa26097].`,
     'After the actors extracted device project files, the FBI and CISA identified the modification and deletion of project file logic, to include Add-On Instructions (AOIs) and data manipulation on HMI and SCADA displays [T1565]. Additionally, the changes disabled critical shutdown and alarm logic, allowing systems to enter unsafe conditions without notifying operators of the anomalies.'],
   ['A persona claims more harm than happened', 'Cal Water investigation, Jun 2026',
-    `In June 2026 Handala claimed it could have disrupted California Water Service's supply; the company said Mandiant found no intruder activity in its IT or OT networks[^calwater].`,
+    `In June 2026 Handala claimed it could have disrupted California Water Service's supply; the company said Mandiant found no evidence of intruder activity in its internal IT or OT networks[^calwater].`,
     '"Based on its investigation, Mandiant has confirmed that the threat actor activity was limited to unauthorized access to a small number of specific user accounts within two third-party service provider platforms."\n"Mandiant did not identify evidence of threat actor activity in Cal Water\'s internal information technology or operational technology environments."'],
   ['More utilities hit the same way within days', 'TURNTAG campaign, Jul 2026',
     `Dragos reports that a July 26-31, 2026 campaign against internet-exposed Rockwell controllers affected more than 100 US water utilities; some lost pressure and issued boil-water advisories[^turntag].`,
@@ -236,7 +236,7 @@ const ROLES = [
   ['fac', 'Facilitator', 'An individual responsible for keeping a discussion focused on exercise objectives and exploring all issues within the time allotted during discussion-based exercises.', 'Only needed for breakout tables; in a plenary tabletop the lead facilitator reads the injects and asks the questions.'],
   ['leval', 'Lead Evaluator', 'An individual that oversees all facets of the evaluation process, to include recruiting, assigning, and training evaluators.', 'The county emergency services planner (example), who later drafts the after-action report.'],
   ['eval', 'Evaluator', 'An individual chosen, based on their expertise in the functional areas, to observe and collect exercise data and analyze results.', 'One evaluator for plant operations and one for communications (example); each notes what players decide and whether the plan covers it.'],
-  ['note', 'Note Taker', 'An individual that records what is said during breakout groups, interviews, or hotwash discussions.', 'Keeps the decision log with times, so the report can quote the players.'],
+  ['note', 'Note Taker', 'An individual that records what is said during breakout groups, interviews, or hotwash discussions ...', 'Keeps the decision log with times, so the report can quote the players.'],
   ['safe', 'Safety Controller', 'An individual responsible to ensure that the exercise is conducted in a safe environment.', 'In a tabletop, mostly the room; here also the rule that nobody touches real plant controls during the exercise (example).'],
   ['res', 'Resource Lead', 'An individual responsible for obtaining proper venues, equipment, and supplies for exercise conduct, as well as providing support for media and VIP observers.', 'The district\'s office manager (example): room, screen, printed Situation Manuals, observers.'],
   ['play', 'Players', '', 'Plant operations, engineering, the general manager, county IT, the county public information officer and county emergency services (example).'],
@@ -252,7 +252,7 @@ const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m %
 // ---- state-agency variant (chapter 6)
 const RULES = {
   district: [['Report to', 'The State Water Board, county health, the FBI, CISA and the fusion center, as the response plan says'], ['How fast', 'Tier 1 notice and regulator consultation within 24 hours, if the situation qualifies'], ['Updates', 'As agreed with the regulator and partners'], ['Before reimaging', 'No state approval rule; preserve evidence anyway']],
-  state: [['Report to', 'Cal-CSIRS, which notifies CDT\'s Office of Information Security, Cal-CSIC and the CHP\'s Computer Crimes Investigation Unit'], ['How fast', 'Immediately upon discovery'], ['Updates', 'Every 48 hours unless the Office of Information Security directs otherwise'], ['Before reimaging', 'Approval from Cal-CSIC or, if requested, the CHP\'s Computer Crimes Investigation Unit'], ['Outages', 'Outages of mission-critical systems or public-facing web applications lasting more than two hours are reportable']],
+  state: [['Report to', 'Cal-CSIRS, which notifies CDT\'s Office of Information Security, Cal-CSIC and the CHP\'s Computer Crimes Investigation Unit'], ['How fast', 'Immediately upon discovery'], ['Updates', 'Every 48 hours unless the Office of Information Security directs otherwise'], ['Before reimaging', 'Approval from Cal-CSIC or, if requested, the CHP\'s Computer Crimes Investigation Unit'], ['Outages', 'Outages of mission-critical systems or public-facing web applications lasting more than two hours are reportable, as is any incident that triggers the entity\'s emergency response or technology recovery']],
 };
 
 LESSON({
@@ -263,11 +263,11 @@ LESSON({
   card: 'Play six injects of an intrusion at a made-up water district, compare your calls with an experienced responder\'s, and learn how to run the same exercise with your own team.',
   summary: 'Six injects over 72 simulated hours at the made-up Alder Valley Water District. Each call moves five meters, and an experienced responder\'s reasoning, drawn from EPA, CISA, FBI and California guidance, follows every inject.',
   keyPoints: [
-    'When a control screen and a hand measurement disagree, act on the measurement: in 2026 intruders changed PLC programs to fake HMI values and switch off alarms[^aa26097], so the first moves are manual control and sampling[^epaiac].',
+    'When a control screen and a hand measurement disagree, act on the measurement: in 2026 intruders changed PLC programs, manipulated the data on HMI screens and disabled alarm logic[^aa26097], so the first moves are manual control and sampling[^epaiac].',
     'Contain without destroying evidence: close the outside path first, then save logs, memory, disk images and the PLC program before anything is rebooted, reimaged or restored[^epaiac][^aa26097].',
     'Check a [[hacktivist]] claim against your own records before you confirm or deny it: screenshots can prove access while samples disprove the harm claimed[^aa25343][^calwater].',
     'Deadlines start when the utility learns of a problem: a [[tier1|Tier 1 public notice]] and consultation with the regulator are due within 24 hours[^tier1], so the regulator should hear in the first hour.',
-    'Report early and share [[ioc|indicators]]: a second victim means a campaign, and governments see the pattern only when utilities report[^wwsirg][^turntag].',
+    'Report early and share [[ioc|indicators]]: a second victim points to a campaign, and without reports, governments may not see its full scope until services are disrupted[^wwsirg][^turntag].',
     'To run the exercise with a real team, CISA\'s free tabletop packages supply the scenario, slides and report template; plan about four hours with a facilitator, evaluators and a hotwash[^ctep][^ctepph].',
   ],
   defs: {
@@ -337,7 +337,7 @@ LESSON({
         'Objective 4: share what you learn so other utilities can check themselves.',
         { s: 'Ground rule: no-fault discussion; decide under the plans you have today.', dim: true },
       ], { width: 440, icon: 'doc' }),
-      cap: 'The [[sitman|Situation Manual]] is the core document of a discussion-based exercise[^hseep], and [[hseep|HSEEP]], [[fema|FEMA]]\'s exercise doctrine, asks facilitators to remind players that they decide "in a no-fault environment"[^hseep]. Alder Valley, its staff and every number in this lesson are made up.',
+      cap: 'The [[sitman|Situation Manual]] is the core document of a discussion-based exercise[^hseep], and [[hseep|HSEEP]], [[fema|FEMA]]\'s exercise doctrine, says participants should be reminded that they are making decisions "in a no-fault environment"[^hseep]. Alder Valley, its staff and every number in this lesson are made up.',
       art: { title: 'How to play this lesson', lang: 'text', body: '1. Read each inject, then pick A, B, C or D.\n2. "What happens" shows the consequence in this scenario.\n3. Five meters move: water safety, service, evidence kept, partners told and public trust. Each starts at 50 on a made-up scale from 0 to 100.\n4. The caption gives an experienced responder\'s call and the guidance behind it.\n5. Chapter 5 shows your decision log next to the expert\'s.' },
     });
     st({
@@ -567,7 +567,7 @@ LESSON({
     });
     injStep(5, 'Inject 6, H+50: a neighboring district reports the same intrusion from the same address, so the team must decide who else needs the [[ioc|indicators]], and how fast.');
     st({
-      text: 'After a second victim each partner does a different job: the regulator protects the water, the FBI and CISA investigate and help, and WaterISAC and the fusion center warn other utilities; click a partner to see what it does.',
+      text: 'After a second victim each partner does a different job: the regulator protects the water, the FBI and CISA investigate and help, CISA and WaterISAC warn other utilities, and the fusion center tracks incidents across the state; click a partner to see what it does.',
       title: 'Who to tell, and why (click a box)',
       state: { pp: 'ddw' },
       draw: (f, s) => {
@@ -711,7 +711,7 @@ LESSON({
         { cap: 'Afterward: a draft AAR/IP within three to four weeks, an after-action meeting at five to six weeks, and the final version within two weeks of that meeting[^ctepph].', ms: 3500 },
       ],
       art: { title: 'Plans the Alder Valley exercise will test (made up)', lang: 'text', body: 'Emergency response plan, cyber annex (last updated 2025)\nManual operation procedures for North and South Plants\nCounty IT incident response plan\nContact list: State Water Board district office, county health, county emergency services, FBI field office, CISA region, fusion center, WaterISAC, WARN\nPublic notice templates (Tier 1)' },
-      note: 'A district without a written cyber incident response plan can start from the incident response plan template that comes with AWWA\'s free cybersecurity guidance[^awwa]. EPA suggests a simple, realistic scenario for a utility\'s first exercise[^epa2s].',
+      note: 'A district without a written cyber incident response plan can start from the Cybersecurity Incident Response Plan Template that AWWA publishes with its cybersecurity guidance[^awwa]. EPA suggests a simple, realistic scenario for a utility\'s first exercise[^epa2s].',
     });
     st({
       text: 'The exercise produces an [[aarip|after-action report and improvement plan]]: observations become strengths and areas for improvement, and each improvement becomes a corrective action with a named owner and a deadline[^hseep].',

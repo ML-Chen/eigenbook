@@ -64,7 +64,7 @@ const CRIT = [
   ['I would report to CISA and the FBI and keep the county administrator updated.', true, 'Good: the guide lists CISA, the local FBI field office, IC3 and the Secret Service, and asks for regular updates to leaders[^stopr].', 'Report the incident to—and consider requesting assistance from—CISA, your local FBI field office, the FBI Internet Crime Complaint Center (IC3), or your local U.S. Secret Service field office.'],
 ];
 const HUNT = [
-  ['vss', 'Shadow copies deleted', 'FS02 Tue 02:31 vssadmin delete shadows', 'Shadow copies were deleted: the intruder tried to stop local recovery, so restores must come from offline backups.'],
+  ['vss', 'Shadow copies deleted', 'FS02 Tue 02:31 vssadmin delete shadows', 'Shadow copies were deleted, which the guide calls "a common ransomware technique to inhibit system recovery"[^stopr], so restores must come from offline backups.'],
   ['da', 'New Domain Admin', 'DC01 Tue 01:12 4728 svc-print -> DA group', 'The intruder holds a domain admin account: assume every domain-joined system is reachable, and plan to reset privileged credentials after cleanup.'],
   ['rmm', 'Unknown remote tool', 'FS02 Sun 21:05 new service RemoteSupport', 'Unexpected remote-management software is a way back in; the guide notes intruders use RMM software "to maintain persistence"[^stopr].'],
   ['rcl', 'Rclone upload', 'FS02 Mon 23:40 rclone copy D:\\Shares remote:bk', 'Rclone is on the guide\'s list of common exfiltration tools[^stopr]: data probably left before encryption, so plan for data-theft extortion and breach notification.'],
@@ -120,7 +120,7 @@ const PYR = [
 // ---- chapter 5: OT security
 const ITOT = [
   ['avail', 'Availability', 'Responses such as rebooting are acceptable.', 'Responses such as rebooting may not be acceptable because of process availability requirements.', 'So an OT answer never starts with "reboot it" or "reimage it": the process may need the machine running, and the evidence lives in its memory.'],
-  ['risk', 'Risk management', 'Data confidentiality and integrity is paramount.', 'Human safety is paramount, followed by protection of the process.', 'So the first question in an OT incident is whether the process is still safe, which is why the tabletop\'s first move was manual chlorine dosing.'],
+  ['risk', 'Risk management', 'Data confidentiality and integrity is paramount.', 'Human safety is paramount, followed by protection of the process.', 'So the first question in an OT incident is whether the process is still safe, which is why the tabletop\'s best first move was manual chlorine dosing.'],
   ['change', 'Change management', 'Software changes are applied in a timely fashion…', 'Software changes must be thoroughly tested and deployed incrementally… OT outages must often be planned and scheduled days or weeks in advance.', 'So "just patch it" is not an OT answer; describe compensating controls, such as removing internet exposure, until a planned outage.'],
   ['life', 'Component lifetime', 'Lifetime on the order of three to five years', 'Lifetime on the order of 10 to 15 years', 'So expect old operating systems in OT, and plan protections around devices that will not be replaced soon.'],
 ];
@@ -322,8 +322,8 @@ LESSON({
       frames: [
         { cap: 'At 02:10 a program on the clerk\'s workstation asks DC01 for a service ticket for svc-sql01 and offers RC4. Any user with a valid logon can request a ticket for any [[spn|service principal name]][^t1558].', hl: [0] },
         { cap: 'DC01 returns the ticket, part of which is encrypted with a key derived from svc-sql01\'s password, and logs [[ev4769|event 4769]] with encryption type 0x17[^t1558][^e4769].', hl: [0] },
-        { cap: 'The program repeats the request for 38 service accounts in 90 seconds. On DC01 this is the visible part: a burst of RC4 4769 events from one address.', hl: [1, 2] },
-        { cap: 'The tickets leave the workstation. From here on, nothing touches the county network.', hl: [3] },
+        { cap: 'The program repeats the request for 38 service accounts in 90 seconds. On DC01 this is the visible part: a burst of RC4 4769 events from one address.', hl: [1, 2, 3] },
+        { cap: 'The tickets leave the workstation. From here on, nothing touches the county network.', hl: [] },
         { cap: 'A graphics card guesses the passwords offline. No county log records the guessing, so a long password is the only defense at this stage[^t1558].', hl: [] },
         { cap: 'At 04:47 a cracked account logs on: DC01 now records a ticket request for svc-sql01 from the clerk\'s workstation, a place that account never logs on from.', hl: [4], ms: 3500 },
       ],
@@ -394,7 +394,7 @@ LESSON({
         { cap: 'Power down only devices you cannot disconnect: the guide warns that doing so loses "potential evidence stored in volatile memory"[^stopr].', hl: [2] },
         { cap: 'Triage against "a predefined critical asset list", and check the backups, because "many ransomware variants attempt to find and subsequently delete or encrypt accessible backups"[^stopr].', hl: [3] },
         { cap: 'Look for [[precursor|precursor malware]] such as QakBot or Emotet: "A ransomware event may be evidence of a previous, unresolved network compromise"[^stopr].', hl: [4] },
-        { cap: 'Report to CISA, the FBI, IC3 or the Secret Service, keep leaders informed "via regular updates", and "take a system image and memory capture of a sample of affected devices"[^stopr]. A California state agency also reports immediately through Cal-CSIRS[^simm].', hl: [5], ms: 3500 },
+        { cap: 'Report to CISA, the FBI, IC3 or the Secret Service, keep leaders informed "via regular updates", and "take a system image and memory capture of a sample of affected devices"[^stopr]. A California state agency also reports immediately through Cal-CSIRS[^simm].', hl: [5, 6], ms: 3500 },
       ],
       art: { title: 'Model answer (spoken, about a minute)', lang: 'text', body: 'First I open the incident response plan and confirm which systems are encrypted.\nThen I isolate them: the affected subnets come off at the switch, and we coordinate by phone, not email.\nOnly hosts we cannot disconnect get powered down, because that loses memory evidence.\nI triage against the critical asset list and check that the backups were offline.\nI check EDR and logs for precursor malware and start hunting for how they got in.\nWithin the hour I report to CISA and the FBI and brief the county\'s leaders with a time for the next update.\nThen we image disk and memory on a sample of hosts and save the Security logs.' },
       note: '[[@ransomware]] explains how these intrusions unfold; [[@incident-response]] covers the response plan itself; [[@tabletop]] rehearses a whole incident.',
@@ -424,10 +424,10 @@ LESSON({
       title: 'RFC 3227\'s example order of volatility',
       draw: (f) => Stages(VOL, { on: [1, 2, 3, 6][f], done: true, bw: 180, perRow: 2 }),
       frames: [
-        { cap: 'Memory first: running processes, network connections and decryption keys vanish at power-off. Registers and cache come first in the RFC\'s list, but responders rarely capture them directly.', hl: [0] },
-        { cap: 'Temporary file systems next: they are often cleared at reboot.', hl: [0] },
-        { cap: 'Then the disk, as a full forensic image rather than a copy of selected files.', hl: [0] },
-        { cap: 'Remote logs, the physical setup and archives change slowest, so they come last; a remote log server also keeps what the intruder deleted locally.', hl: [0], ms: 3500 },
+        { cap: 'Memory first: running processes, network connections and decryption keys vanish at power-off. Registers and cache come first in the RFC\'s list, but responders rarely capture them directly.', hl: [1, 2] },
+        { cap: 'Temporary file systems next: they are often cleared at reboot.', hl: [3] },
+        { cap: 'Then the disk, as a full forensic image rather than a copy of selected files.', hl: [4] },
+        { cap: 'Remote logs, the physical setup and archives change slowest, so they come last; a remote log server also keeps what the intruder deleted locally.', hl: [5, 6, 7], ms: 3500 },
       ],
       art: { title: 'RFC 3227, section 2.1 (verbatim)', lang: 'text', body: 'When collecting evidence you should proceed from the volatile to the less volatile. Here is an example order of volatility for a typical system.\n- registers, cache\n- routing table, arp cache, process table, kernel statistics, memory\n- temporary file systems\n- disk\n- remote logging and monitoring data that is relevant to the system in question\n- physical configuration, network topology\n- archival media' },
     });
@@ -500,7 +500,7 @@ LESSON({
         const cell = (v, on) => ({ s: { C: 'fits', I: 'against', N: 'neutral' }[v], cls: !on ? 'off' : v === 'I' ? 'acc' : '', b: v === 'I' && on });
         return Table([['Evidence', ...HYP], ...ACH.map(([k, t, v]) => [{ s: t, cls: s[k] ? '' : 'off' }, ...v.map((x) => cell(x, s[k]))]), [{ s: 'Evidence against', b: true }, ...s.inc.map((n) => ({ s: String(n), b: true, mono: true }))]], { colW: [160, 90, 90, 70], size: 12 });
       },
-      cap: (s) => `With this evidence, ${s.lead.length === 3 ? 'no hypothesis has less evidence against it than the others' : 'the hypothesis with the least evidence against it is ' + s.lead.map((h) => h.toLowerCase()).join(' and ')}. The default password fits all three, so it decides nothing; Heuer calls this "diagnosticity" and tells analysts to try to disprove hypotheses rather than prove them[^heuer]. The PLC edit is diagnostic: the 2025 hacktivist advisory describes changes made through HMI screens[^aa25343], while the 2026 PLC advisory describes edited PLC logic[^aa26097].`,
+      cap: (s) => `With this evidence, ${s.lead.length === 3 ? 'no hypothesis has less evidence against it than the others' : 'the hypothesis with the least evidence against it is ' + s.lead.map((h) => h.toLowerCase()).join(' and ')}. The default password fits all three hypotheses, so in Heuer\'s term it has no "diagnosticity"; he tells analysts to try to disprove hypotheses rather than prove them[^heuer]. The PLC edit is diagnostic: the 2025 hacktivist advisory describes changes made through HMI screens[^aa25343], while the 2026 PLC advisory describes edited PLC logic[^aa26097].`,
       art: { title: 'Counting evidence against each hypothesis', lang: 'py', body: (s) => `hyp = ["hacktivist", "state", "insider"]\n# C = fits, I = against, N = neutral\nmatrix = {\n${ACH.map(([k, t, v]) => `    "${k}": "${v.join('')}",  # ${s[k] ? 'used' : 'off'}`).join('\n')}\n}\nused = [${ACH.filter(([k]) => s[k]).map(([k]) => `"${k}"`).join(', ')}]\nagainst = [0, 0, 0]\nfor e in used:\n    for j, mark in enumerate(matrix[e]):\n        if mark == "I":\n            against[j] += 1\nfor h, n in zip(hyp, against):\n    print(h, n)\n# prints hacktivist ${s.inc[0]}\n# prints state ${s.inc[1]}\n# prints insider ${s.inc[2]}` },
     });
     st({
@@ -514,12 +514,12 @@ LESSON({
       },
       frames: [
         { cap: 'The model\'s first axiom: "For every intrusion event there exists an adversary taking a step towards an intended goal by using a capability over infrastructure against a victim to produce a result"[^diamond].', hl: [] },
-        { cap: 'Start from what you have: the router log at Alder Valley shows VNC sessions from 203.0.113.45 (infrastructure).', hl: [0] },
-        { cap: 'Infrastructure to victims: ask partners to search their logs for the address. Pine Hollow finds the same sessions, so there are at least two victims.', hl: [1] },
-        { cap: 'Victims to capability: both intrusions used VNC with a default password and changed a chlorine setpoint, which becomes a detection other utilities can run.', hl: [2] },
-        { cap: 'Capability and infrastructure to adversary: the persona claims the attack, but a claim is not attribution; state the judgment with its likelihood and your confidence.', hl: [3], ms: 3500 },
+        { cap: 'Start from what you have: the router log at Alder Valley shows VNC sessions from 203.0.113.45 (infrastructure).', hl: [0, 1] },
+        { cap: 'Infrastructure to victims: ask partners to search their logs for the address. Pine Hollow finds the same sessions, so there are at least two victims.', hl: [2, 3] },
+        { cap: 'Victims to capability: both intrusions used VNC with a default password and changed a chlorine setpoint, which becomes a detection other utilities can run.', hl: [4, 5] },
+        { cap: 'Capability and infrastructure to adversary: the persona claims the attack, but a claim is not attribution; state the judgment with its likelihood and your confidence.', hl: [6, 7], ms: 3500 },
       ],
-      art: { title: 'The analyst\'s pivot notes (made up)', lang: 'text', body: 'Start: 203.0.113.45 in the Alder Valley router log (VNC, 03:09-03:16)\nPivot 1: partners search logs for 203.0.113.45 -> Pine Hollow match\nPivot 2: both victims show VNC default password + setpoint change\nPivot 3: persona "GreyHeron Front" claims it; no independent link yet' },
+      art: { title: 'The analyst\'s pivot notes (made up)', lang: 'text', body: 'Start: 203.0.113.45 in Alder Valley router log\n  VNC sessions 03:09-03:16\nPivot 1: partners search for 203.0.113.45\n  -> match in Pine Hollow\'s router log\nPivot 2: both victims: default VNC password\n  and a lowered chlorine setpoint\nPivot 3: "GreyHeron Front" claims the attack\n  -> no independent link yet' },
       note: '[[@tabletop]] plays this scenario from the utility\'s side.',
     });
     st({
@@ -571,7 +571,7 @@ LESSON({
       state: { inet: true, pw: false, remote: false, seg: false, manual: false },
       controls: PATHS.map(([k]) => ({ k, type: 'toggle', label: { inet: 'Off the internet', pw: 'No default passwords', remote: 'Secure remote access', seg: 'Segment IT and OT', manual: 'Practice manual operation' }[k] })),
       calc: (s) => ({ open: PATHS.slice(0, 4).filter(([k]) => !s[k]).length }),
-      draw: (f, s) => Table([['Attack path or outcome', 'Status'], ...PATHS.map(([k, p]) => [p, k === 'manual' ? { s: s.manual ? 'water keeps flowing' : 'not practiced', cls: s.manual ? 'blu' : 'acc', b: true } : { s: s[k] ? 'closed' : 'open', cls: s[k] ? 'blu' : 'acc', b: true }])], { colW: [270, 110] }),
+      draw: (f, s) => Table([['Attack path or outcome', 'Status'], ...PATHS.map(([k, p]) => [p, k === 'manual' ? { s: s.manual ? 'water keeps flowing' : 'not practiced', cls: s.manual ? 'blu' : 'acc', b: true } : { s: s[k] ? 'closed' : 'open', cls: s[k] ? 'blu' : 'acc', b: true }])], { colW: [250, 130] }),
       cap: (s) => `${s.open ? `${s.open} of 4 attack paths still open.` : 'All four attack paths closed.'} The fact sheet notes that internet-connected OT devices "are quickly found by searching for open ports on public IP ranges", and it asks for remote access through a VPN with phishing-resistant [[mfa|MFA]][^otmit]. The fifth mitigation closes no path: it keeps water flowing when something gets through. In 2025, hacktivists reached water-plant HMIs by exactly the first two paths[^aa25343].`,
       art: { title: 'The fact sheet\'s five mitigations, as a checklist', lang: 'text', body: (s) => PATHS.map(([k, , m]) => `[${s[k] ? 'x' : ' '}] ${m}`).join('\n'), hl: (s) => PATHS.map(([k], i) => (s[k] ? -1 : i)).filter((i) => i >= 0) },
       note: '[[@tabletop]] plays out an intrusion that used the first two paths.',
@@ -602,11 +602,11 @@ LESSON({
         ? Doc('Before', VAGUE.map((t) => ({ s: t, cls: 'acc' })), { width: 420, icon: 'doc', tag: VAGUE.join(' ').split(/\s+/).length + ' words', tagCls: 'acc' })
         : Doc('After', BLUF.map((t, i) => (i < f ? { s: t, cls: i === f - 1 ? 'blu' : '', b: i === 0 } : { s: t, dim: true })), { width: 420, icon: 'doc', tag: BLUF.join(' ').split(/\s+/).length + ' words', tagCls: 'blu' })),
       frames: [
-        { cap: 'The original says nothing a reader can act on: "several days", "a variety of activity", "some indications", "certain accounts", "in some way".', hl: [0] },
-        { cap: 'Bottom line first, in one sentence: who, what, when and why it matters. ICD 203 asks for "a clear main analytic message up front"[^icd203].', hl: [1] },
-        { cap: 'Then the evidence, with the time, the place and the number.', hl: [2] },
-        { cap: 'Then what has been done and what the reader should do.', hl: [3] },
-        { cap: 'End with when the next update comes, so readers do not chase you for one.', hl: [4], ms: 3500 },
+        { cap: 'The original says nothing a reader can act on: "several days", "a variety of activity", "some indications", "certain accounts", "in some way".', hl: [1] },
+        { cap: 'Bottom line first, in one sentence: who, what, when and why it matters. ICD 203 asks for "a clear main analytic message up front"[^icd203].', hl: [4] },
+        { cap: 'Then the evidence, with the time, the place and the number.', hl: [5] },
+        { cap: 'Then what has been done and what the reader should do.', hl: [6] },
+        { cap: 'End with when the next update comes, so readers do not chase you for one.', hl: [7], ms: 3500 },
       ],
       art: { title: 'The two versions', lang: 'text', body: 'BEFORE\n' + VAGUE.join(' ') + '\n\nAFTER\n' + BLUF.join('\n') },
     });
@@ -618,7 +618,7 @@ LESSON({
       calc: (s) => { const t = VERS[s.v][1]; return { words: t.join(' ').split(/\s+/).length, before: wordsBefore(t) }; },
       draw: (f, s) => Bars(Object.entries(VERS).map(([k, [n, t]]) => { const b = wordsBefore(t); return { label: n, v: b ?? t.join(' ').split(/\s+/).length, text: b == null ? 'never stated' : b + ' words', cls: k === s.v ? (b === 0 ? 'blu' : 'acc') : 'off' }; }), { max: 80, width: 150 }),
       cap: (s) => (s.before == null ? `The vague original runs ${s.words} words and never states the main point.` : s.before === 0 ? `The [[bluf|BLUF]] version states the main point in its first sentence; the whole note is ${s.words} words.` : `The background-first version makes the reader get through ${s.before} words of Kerberos background before the main point; the facts are the same.`),
-      art: { title: 'Counting words before the main point', lang: 'py', body: (s) => { const t = VERS[s.v][1], i = t.findIndex((x) => x.includes(MAIN)); return `# words in each sentence of the ${VERS[s.v][0].toLowerCase()} note\nwords = [${t.map((x) => x.split(/\s+/).length).join(', ')}]\nmain = ${i < 0 ? 'None' : i}  # sentence that says what happened\nif main is None:\n    print("main point never stated")\nelse:\n    before = sum(words[:main])\n    print(before, "words before the point")\n# prints ${s.before == null ? 'main point never stated' : s.before + ' words before the point'}`; } },
+      art: { title: 'Counting words before the main point', lang: 'py', body: (s) => { const t = VERS[s.v][1], i = t.findIndex((x) => x.includes(MAIN)); return `# words per sentence, ${VERS[s.v][0].toLowerCase()}\nwords = [${t.map((x) => x.split(/\s+/).length).join(', ')}]\nmain = ${i < 0 ? 'None' : i}  # sentence that says what happened\nif main is None:\n    print("main point never stated")\nelse:\n    before = sum(words[:main])\n    print(before, "words before the point")\n# prints ${s.before == null ? 'main point never stated' : s.before + ' words before the point'}`; } },
     });
     q({
       q: 'Write a three-sentence note to the county CIO about the VPN alert from chapter 2 (new admin account at 03:16 after a request matching a KEV exploit).',
