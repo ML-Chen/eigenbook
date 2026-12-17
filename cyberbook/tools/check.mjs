@@ -74,8 +74,21 @@ for (const id of Object.keys(LESSONS)) {
       for (const v of vals) states.push({ ...(it.state || {}), [c.k]: c.type === 'range' ? +(Math.round((v - c.min) / (c.step || 1)) * (c.step || 1) + c.min).toFixed(6) : v });
       if (c.type === 'button' && c.set) states.push({ ...(it.state || {}), ...c.set });
     }
-    // also flip every clickable target once
+    // also click every clickable target in the first picture once (data-set / data-tog), so text revealed by clicks is checked too
     const nf = it.frames ? it.frames.length : 1;
+    if (it.draw || it.view) {
+      const s0 = states[0]; let out0 = '';
+      try { const S0 = { ...s0, ...(it.calc ? it.calc(s0) : {}) }; out0 = it.view ? it.view(0, S0) : svg(it.draw(0, S0)); } catch {}
+      const unesc = (v) => v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      const seen = new Set();
+      for (const mm of String(out0).matchAll(/data-set="([^"]+)"\s+data-v="([^"]*)"|data-tog="([^"]+)"/g)) {
+        if (seen.size >= 80) break;
+        let next;
+        if (mm[3]) next = { ...s0, [mm[3]]: !s0[mm[3]] };
+        else { let v; try { v = JSON.parse(unesc(mm[2])); } catch { err(id, `${w}: data-v="${mm[2]}" is not JSON (write data-v='"text"' or use the kit's set: [key, value])`); continue; } next = { ...s0, [mm[1]]: v }; }
+        const key = JSON.stringify(next); if (seen.has(key)) continue; seen.add(key); states.push(next);
+      }
+    }
     let first = true;
     for (const s0 of states) {
       let S;
@@ -93,7 +106,7 @@ for (const id of Object.keys(LESSONS)) {
           try { out = it.view ? it.view(f, S) : svg(it.draw(f, S)); } catch (e) { err(id, `${w} frame ${f + 1} state ${JSON.stringify(s0)}: draw threw: ${e.message}`); continue; }
           if (/NaN|undefined|\[object Object\]/.test(out)) err(id, `${w} frame ${f + 1}: output contains NaN/undefined/[object Object] for state ${JSON.stringify(s0)}`);
           if (!it.view && /\[\^[\w-]+\]|\[\[[^\]]+\]\]|\^\{/.test(out) && first) err(id, `${w}: an SVG picture contains [^source], [[term]] or ^{} markup, which only works in text, captions and HTML views; move citations to the caption`);
-          if (it.view && first) { for (const mm of out.matchAll(/\[\^([\w-]+)\]/g)) { cited.add(mm[1]); if (!SRC[mm[1]]) err(id, `${w}: view cites unknown source [^${mm[1]}]`); } for (const mm of out.matchAll(/\[\[([\w-]+)(?:\|[^\]]+)?\]\]/g)) if (!DEF[mm[1]]) err(id, `${w}: view uses unknown term [[${mm[1]}]]`); }
+          if (it.view) { for (const mm of out.matchAll(/\[\^([\w-]+)\]/g)) { cited.add(mm[1]); if (!SRC[mm[1]]) err(id, `${w}: view cites unknown source [^${mm[1]}]`); } for (const mm of out.matchAll(/\[\[([\w-]+)(?:\|[^\]]+)?\]\]/g)) if (!DEF[mm[1]]) err(id, `${w}: view uses unknown term [[${mm[1]}]]`); }
           const m = out.match(/^<svg viewBox="0 0 (\d+) (\d+)"/); if (m) maxW = Math.max(maxW, +m[1]);
           if (m && +m[1] > 760 && !it.wide && first) warn(id, `${w}: picture is ${m[1]}px wide; it shrinks on phones (keep under 700, or set wide: true to scroll)`);
           if (first) for (const mm of out.matchAll(/data-(?:set|tog)="([^"]+)"/g)) if (!it.state || !(mm[1] in it.state)) err(id, `${w}: clickable sets ${mm[1]}, which is not in state`);
