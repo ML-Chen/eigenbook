@@ -1,4 +1,6 @@
 // ------------------------------------------------------------------ engine: pages, interactive steps, tooltips, routing
+// adjacent citations read in number order: [^b][^a] shows 3,8 not 8,3
+const sortRefs = (h) => h.replace(/(?:\[\^[\w-]+\]){2,}/g, (run) => { const ks = run.match(/\[\^[\w-]+\]/g).map((m) => m.slice(2, -1)); ks.forEach(refNum); return ks.sort((a, b) => refNum(a) - refNum(b)).map((k) => `[^${k}]`).join(''); });
 // keep citation numbers on one line with the word before them and the punctuation after them ("word¹²;" never wraps apart)
 const glueRefs = (h) => h.replace(/([^\s<>]{1,40})?((?:<button class="ref"[^>]*>[^<]*<\/button>(?:<span class="rs">,<\/span>)?)+)([.,;:!?)\u201d\u2019"]*)/g, (m, pre, refs, post) => `<span class="nw">${pre || ''}${refs}${post}</span>`);
 const app = document.getElementById('app'), tip = document.getElementById('tip');
@@ -27,7 +29,7 @@ function rich(s, ctx) {
   h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
   h = h.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');   // 2^{128}
   h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  h = h.replace(/\[\^([\w-]+)\]/g, (_, k) => `<button class="ref" type="button" data-src="${k}" aria-label="source ${refNum(k)}">${refNum(k)}</button>`);
+  h = sortRefs(h).replace(/\[\^([\w-]+)\]/g, (_, k) => `<button class="ref" type="button" data-src="${k}" aria-label="source ${refNum(k)}">${refNum(k)}</button>`);
   h = h.replace(/<\/button>(?=<button class="ref")/g, '</button><span class="rs">,</span>');   // [^a][^b] reads 1,2
   h = glueRefs(h);
   if (ctx) h = h.replace(/\{([A-Za-z_]\w*)\}/g, (m, k) => {
@@ -47,7 +49,7 @@ function viewMarkup(h) {
   h = h.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, k, shown) => { const d = DEF[k]; return `<span class="t${d ? '' : ' missing'}" data-k="${k}" tabindex="0">${shown || (d ? esc(d[0]) : k)}</span>`; });
   h = h.replace(/\*\*([^*<]+)\*\*/g, '<strong>$1</strong>');
   h = h.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
-  h = h.replace(/\[\^([\w-]+)\]/g, (_, k) => `<button class="ref" type="button" data-src="${k}" aria-label="source ${refNum(k)}">${refNum(k)}</button>`);
+  h = sortRefs(h).replace(/\[\^([\w-]+)\]/g, (_, k) => `<button class="ref" type="button" data-src="${k}" aria-label="source ${refNum(k)}">${refNum(k)}</button>`);
   return glueRefs(h.replace(/<\/button>(?=<button class="ref")/g, '</button><span class="rs">,</span>'));
 }
 
