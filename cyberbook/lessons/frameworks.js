@@ -111,7 +111,7 @@ LESSON({
         r: ['Not bound: covers state entities only', 'Optional', 'Required by the grant', 'Required by the grant', 'Basis of the required NCSR', 'Optional', 'Optional'] },
       g25: { l: 'County, FY 2025 SLCGP award', law: 'CISA, FY 2025 SLCGP FAQs:\n"For FY 2025 SLCGP awards, recipients and subrecipients are not required to complete the NCSR."',
         r: ['Not bound: covers state entities only', 'Optional', 'Not required for FY 2025', 'Required by the grant', 'Optional', 'Optional', 'Optional'] },
-      none: { l: 'City, no federal cyber grant', law: 'CIS, Implementation Groups:\n"Every enterprise should start with IG1."',
+      none: { l: 'City without a federal cyber grant', law: 'CIS, Implementation Groups:\n"Every enterprise should start with IG1."',
         r: ['Not bound: covers state entities only', 'Optional', 'Optional', 'Optional', 'Optional', 'Optional', 'Optional'] },
     };
     const BOUND = ['SAM 5300 and SIMM', 'NIST SP 800-53', 'NCSR self-assessment', 'CISA vulnerability scanning', 'NIST CSF 2.0', 'MITRE ATT&CK', 'CIS Controls'];
@@ -127,7 +127,7 @@ LESSON({
       cap: (s) => s.org === 'state' ? 'A state department must follow SAM 5300 and the SIMM standards, which make NIST SP 800-53 the minimum controls and require ATT&CK-aligned detection rules[^sam53005][^simm5335b].'
         : s.org === 'g24' ? 'A county funded by an FY 2022, 2023 or 2024 SLCGP grant had to complete the NCSR, a self-assessment based on the NIST CSF, and use CISA\'s vulnerability scanning[^slcgp25].'
           : s.org === 'g25' ? 'For FY 2025 awards the NCSR is no longer required, but CISA\'s vulnerability scanning still is[^slcgp25].'
-            : 'With no grant terms and no SAM obligation, every framework here is a choice; CIS recommends starting with its Implementation Group 1[^cisig].',
+            : 'Without grant terms or a SAM obligation, every framework here is a choice; CIS recommends starting with its Implementation Group 1[^cisig].',
       art: { title: 'The governing text', lang: 'text', body: (s) => ORG[s.org].law },
     });
     q({
@@ -215,7 +215,7 @@ LESSON({
       art: {
         title: 'Gap analysis (Python)',
         lang: 'py',
-        body: (s) => `current = {\n${PROF.map((p) => `    '${p[0]}': '${s.cur[p[0]]}',`).join('\n')}\n}\ntarget = dict.fromkeys(current, 'yes')\n# order of the county's risks (made up)\npriority = ['PR.AA-03', 'PR.DS-11', 'RS.MI-01', 'PR.PS-04', 'DE.CM-01', 'DE.AE-03']\nplan = [k for k in priority if current[k] != target[k]]\nprint(f'{len(plan)} of 6 outcomes below target')  # ${s.plan.length} of 6 outcomes below target\nprint(', '.join(plan) or 'no gaps')  # ${s.plan.join(', ') || 'no gaps'}`,
+        body: (s) => `current = {\n${PROF.map((p) => `    '${p[0]}': '${s.cur[p[0]]}',`).join('\n')}\n}\ntarget = dict.fromkeys(current, 'yes')\n# order of the county's risks (made up)\npriority = ['PR.AA-03', 'PR.DS-11', 'RS.MI-01',\n            'PR.PS-04', 'DE.CM-01', 'DE.AE-03']\nplan = [k for k in priority\n        if current[k] != target[k]]\nprint(len(plan), 'below target')  # ${s.plan.length} below target\nprint(', '.join(plan) or 'no gaps')\n# ${s.plan.join(', ') || 'no gaps'}`,
         hl: (s) => PROF.map((p, i) => (s.cur[p[0]] !== 'yes' ? i + 1 : -1)).filter((i) => i >= 0),
       },
       note: 'NIST also suggests scoped profiles, for example one for "countering ransomware threats and handling ransomware incidents" in an organization\'s financial systems, and Community Profiles that a sector shares as a starting Target Profile[^csf2].',
@@ -274,13 +274,13 @@ LESSON({
       title: 'Techniques per tactic in ATT&CK v20 (vermilion: tactics in Microsoft\'s mapping); click a tactic',
       state: { tac: 9 },
       draw: (f, s) => Bars(TAC.map((t, i) => ({ label: t[1], v: t[3], text: t[4].length ? `${t[3]} · ${t[4].length} used` : String(t[3]), cls: i === s.tac ? 'ink' : t[4].length ? 'acc' : '', set: ['tac', i] })), { max: 34, width: 170, rh: 23 }),
-      cap: (s) => { const t = TAC[s.tac]; return `${t[1]} (${t[0]}): "The adversary is trying to ${t[2]}." ${t[3]} techniques serve this tactic in v20` + (t[4].length ? `; Microsoft maps ${t[4].length} of the campaign's techniques here[^ms0909].` : '; Microsoft maps none of the campaign\'s techniques here[^ms0909].'); },
+      cap: (s) => { const t = TAC[s.tac]; return `${t[1]} (${t[0]}): "The adversary is trying to ${t[2]}." ${t[3]} techniques serve this tactic in v20` + (t[4].length ? `; Microsoft maps ${t[4].length} of the campaign's techniques here[^ms0909].` : '; Microsoft does not map any of the campaign\'s techniques here[^ms0909].'); },
       art: {
         title: 'Microsoft\'s mapping for the campaign, in the chosen tactic',
         lang: 'text',
         body: (s) => `${TAC[s.tac][0]} ${TAC[s.tac][1]}\n` + (TAC[s.tac][4].length ? TAC[s.tac][4].map((id) => `${id.padEnd(10)} ${TN[id]}`).join('\n') : '(none of the 12 techniques)'),
       },
-      note: 'One technique can serve several tactics, so the 15 counts add up to 259, more than the 227 techniques[^stixdata]. [[@intrusion]] maps a made-up ransomware case onto the same 15 tactics.',
+      note: 'One technique can serve several tactics, so the 15 counts add up to 259, more than the 227 techniques[^stixdata]. [[@intrusion|The intrusion lesson]] maps a made-up ransomware case onto the same 15 tactics.',
     });
 
     const TECH = {
@@ -307,6 +307,7 @@ LESSON({
         lang: 'json',
         body: (s) => { const t = TECH[s.tid]; return `{\n  "type": "attack-pattern",\n  "id": "${t.id}",\n  "name": "${t.sub ? t.sub[1] : t.parent[1]}",\n  "external_references": [\n    { "source_name": "mitre-attack", "external_id": "${s.tid}",\n      "url": "${t.url}" }\n  ],\n  "kill_chain_phases": [\n${t.ph.map((p) => `    { "kill_chain_name": "mitre-attack", "phase_name": "${p}" }`).join(',\n')}\n  ],\n  "x_mitre_is_subtechnique": ${t.sub ? 'true' : 'false'},\n  "x_mitre_platforms": ${JSON.stringify(t.plat)}\n}`; },
         hl: (s) => [5, ...TECH[s.tid].ph.map((p, i) => 9 + i)],
+        wrap: true,
       },
       note: 'Microsoft lists T1556.006 under Persistence only, which is one of its three v20 tactics[^ms0909][^t1556006]. A report that names the ID, not only the tactic, cannot be misread.',
     });
@@ -334,7 +335,7 @@ LESSON({
       art: {
         title: 'Update the ATT&CK tags of an old detection rule (Python)',
         lang: 'py',
-        body: "REVOKED_BY = {  # from the v20 STIX data\n    'T1562.001': 'T1685',\n    'T1562.002': 'T1685.001',\n    'T1562.008': 'T1685.002',\n    'T1070.001': 'T1685.005',\n}\nrule_tags = ['T1070.001', 'T1562.002', 'T1059.001']\nprint([REVOKED_BY.get(t, t) for t in rule_tags])  # ['T1685.005', 'T1685.001', 'T1059.001']",
+        body: "REVOKED_BY = {  # from the v20 STIX data\n    'T1562.001': 'T1685',\n    'T1562.002': 'T1685.001',\n    'T1562.008': 'T1685.002',\n    'T1070.001': 'T1685.005',\n}\nrule_tags = ['T1070.001', 'T1562.002', 'T1059.001']\nprint([REVOKED_BY.get(t, t) for t in rule_tags])\n# ['T1685.005', 'T1685.001', 'T1059.001']",
       },
       note: 'T1059.001 (PowerShell, under Execution) was not revoked, so the script keeps it. MITRE publishes a changelog with each release that lists revoked and new IDs[^attackv19].',
     });
@@ -361,12 +362,12 @@ LESSON({
         ['Technique', 'Tactic', 'Logs in v20 analytics', 'Seen?'],
         ...COV.map((c, i) => [{ s: c[0], mono: true }, c[1], c[5], { s: s.cov[i] ? 'yes' : 'no', cls: s.cov[i] ? 'blu' : 'acc', b: true }]),
       ], { colW: [92, 96, 196, 56], size: 12 }),
-      cap: (s) => `With these logs, ${s.n} of 12 techniques (${s.pct}%) have an ATT&CK analytic that could see them. Four happen before the attacker touches the tenant, and the analytics for T1213 cover only Confluence and Slack, so no Microsoft log reaches those 5[^stixdata].`,
+      cap: (s) => `With these logs, ${s.n} of 12 techniques (${s.pct}%) have an ATT&CK analytic that could see them. Four happen before the attacker touches the tenant, and the analytics for T1213 cover only Confluence and Slack, so Microsoft's logs do not reach those 5[^stixdata].`,
       art: {
         title: 'Coverage of the campaign\'s techniques (Python)',
         lang: 'py',
-        body: (s) => { const set = (a) => (a.length ? `{${a.join(', ')}}` : 'set()'); return `# Microsoft log groups named in each technique's ATT&CK v20 analytics\nNEEDS = {\n${COV.map((c) => `    '${c[0]}': ${set([c[2] && "'signin'", c[3] && "'m365audit'", c[4] && "'entra_graph'"].filter(Boolean))},`).join('\n')}\n}\nhave = ${set([s.si && "'signin'", s.ual && "'m365audit'", s.eg && "'entra_graph'"].filter(Boolean))}\nseen = [t for t, logs in NEEDS.items() if logs & have]\nprint(len(seen), 'of', len(NEEDS))  # ${s.n} of 12\nprint(f'{len(seen) / len(NEEDS):.0%}')  # ${s.pct}%`; },
-        hl: [15],
+        body: (s) => { const set = (a) => (a.length ? `{${a.join(', ')}}` : 'set()'); return `# Microsoft log groups named in each\n# technique's ATT&CK v20 analytics\nNEEDS = {\n${COV.map((c) => `    '${c[0]}': ${set([c[2] && "'signin'", c[3] && "'m365audit'", c[4] && "'entra_graph'"].filter(Boolean))},`).join('\n')}\n}\nhave = ${set([s.si && "'signin'", s.ual && "'m365audit'", s.eg && "'entra_graph'"].filter(Boolean))}\nseen = [t for t in NEEDS if NEEDS[t] & have]\nprint(len(seen), 'of', len(NEEDS))  # ${s.n} of 12\nprint(f'{len(seen) / len(NEEDS):.0%}')  # ${s.pct}%`; },
+        hl: [16],
       },
       note: 'A count like this measures what the catalog says could be seen, not what your rules catch. Reconnaissance and resource development, such as registering lookalike domains, are watched through outside sources such as new-domain feeds, not tenant logs.',
     });
@@ -394,14 +395,15 @@ LESSON({
         lang: 'json',
         body: (s) => { const a = ANL[s.an]; return `{\n  "type": "x-mitre-analytic",\n  "external_references": [\n    { "source_name": "mitre-attack", "external_id": "${a.id}",\n      "url": "https://attack.mitre.org/detectionstrategies/DET0190#${a.id}" }\n  ],\n  "x_mitre_platforms": ["${a.p}"],\n  "x_mitre_log_source_references": [\n${a.ls.map((l) => `    { "name": "${l[0]}", "channel": "${l[1]}" }`).join(',\n')}\n  ]\n}`; },
         hl: (s) => ANL[s.an].ls.map((l, i) => 8 + i),
+        wrap: true,
       },
       note: 'ATT&CK v20 holds 703 detection strategies and 1,770 analytics[^attackv20]. The "channel" names the events to look for; in Entra the matching audit activity is "User registered security info"[^entraaudit].',
     });
     q({
       q: 'Microsoft maps T1591, Gather Victim Org Information, to the campaign. Which Alder County log would show the attacker doing it?',
-      choices: ['Entra sign-in logs', 'The Unified Audit Log', 'None: the attacker researches the county in public sources, and ATT&CK v20 lists no analytics for T1591'],
+      choices: ['Entra sign-in logs', 'The Unified Audit Log', 'None: the attacker researches the county in public sources, and ATT&CK v20 does not list analytics for T1591'],
       a: 2,
-      why: 'Reconnaissance happens outside the victim\'s systems. DET0890, the detection strategy for T1591, has no analytics[^stixdata]. Defenders limit what is public and watch outside sources, such as new domains that contain the county\'s name.',
+      why: 'Reconnaissance happens outside the victim\'s systems. DET0890, the detection strategy for T1591, does not list any analytics[^stixdata]. Defenders limit what is public and watch outside sources, such as new domains that contain the county\'s name.',
       hints: ['Sign-in logs record sign-ins to the county\'s tenant; researching the county does not need one.', 'The UAL records actions inside Microsoft 365, which reconnaissance does not touch.', ''],
     });
 
@@ -468,12 +470,12 @@ LESSON({
       controls: [{ k: 'chg', type: 'choice', label: 'The attacker changes', options: [['none', 'Nothing'], ['ip', 'IP addresses'], ['domain', 'Domains'], ['ua', 'User agent'], ['ttp', 'Method']] }],
       calc: (s) => { const ok = DETS.map((d) => d[1] !== s.chg); return { ok, n: ok.filter(Boolean).length }; },
       draw: (f, s) => Table([['Detection', 'Still fires?'], ...DETS.map((d, i) => [d[0], { s: s.ok[i] ? 'yes' : 'no', cls: s.ok[i] ? 'blu' : 'acc', b: true }])], { colW: [370, 90] }),
-      cap: (s) => s.chg === 'none' ? 'All 4 detections fire while the attacker changes nothing.' : `Changing ${CHG[s.chg][0]} costs the attacker: ${CHG[s.chg][1]}. ${s.n} of 4 detections still fire[^pyramid].` + (s.chg === 'ttp' ? ' This change costs the attacker the most, and the defender then needs a rule for the new behavior.' : ''),
+      cap: (s) => s.chg === 'none' ? 'All 4 detections fire while the attacker does not change anything.' : `Changing ${CHG[s.chg][0]} costs the attacker: ${CHG[s.chg][1]}. ${s.n} of 4 detections still fire[^pyramid].` + (s.chg === 'ttp' ? ' This change costs the attacker the most, and the defender then needs a rule for the new behavior.' : ''),
       art: {
         title: 'The behavior rule (KQL for Microsoft Sentinel; example)',
         lang: 'kql',
-        body: 'SigninLogs\n| where ResultType == "0"\n| where tostring(DeviceDetail.isManaged) != "true"\n| project SigninTime = TimeGenerated, UserPrincipalName, IPAddress\n| join kind=inner (\n    AuditLogs\n    | where OperationName == "User registered security info"\n    | extend UserPrincipalName = tostring(TargetResources[0].userPrincipalName)\n    | project RegTime = TimeGenerated, UserPrincipalName\n  ) on UserPrincipalName\n| where RegTime between (SigninTime .. (SigninTime + 30m))',
-        hl: (s) => (s.chg === 'ttp' ? [6] : [2, 6, 10]),
+        body: 'SigninLogs\n| where ResultType == "0"\n| where tostring(DeviceDetail.isManaged) != "true"\n| project SigninTime = TimeGenerated,\n    UserPrincipalName, IPAddress\n| join kind=inner (\n    AuditLogs\n    | where OperationName ==\n        "User registered security info"\n    | extend UserPrincipalName =\n      tostring(TargetResources[0].userPrincipalName)\n    | project RegTime = TimeGenerated,\n        UserPrincipalName\n  ) on UserPrincipalName\n| where RegTime between\n    (SigninTime .. (SigninTime + 30m))',
+        hl: (s) => (s.chg === 'ttp' ? [7, 8] : [2, 7, 8, 14, 15]),
       },
       note: '"User registered security info" is the Entra audit activity written when a user adds an MFA method[^entraaudit]. Sign-ins from managed but compromised devices would slip past this example rule, so real rules combine several signals.',
     });
@@ -523,7 +525,7 @@ LESSON({
       { fit: 'fits', c: 'Mail and file collection through Graph, SharePoint and OneDrive, then exfiltration.', a: 'T1530, T1114, T1567' },
     ];
     st({
-      text: 'The kill chain was built for malware intrusions, so a cloud identity attack fits it only loosely: in the passkey-lure campaign there is no payload file, no installed backdoor and no beacon, and four of the seven phases fit loosely or not at all (this lesson\'s mapping)[^lmkc][^ms0909].',
+      text: 'The kill chain was built for malware intrusions, so a cloud identity attack fits it only loosely: the passkey-lure campaign does not use a payload file, an installed backdoor or a beacon, and four of the seven phases fit loosely or not at all (this lesson\'s mapping)[^lmkc][^ms0909].',
       title: 'The passkey-lure campaign on the kill chain; click a phase',
       state: { ph: 4 },
       draw: (f, s) => Stages(KC.map((k, i) => ({ s: k[0], set: ['ph', i], cls: i === s.ph ? 'acc' : KCP[i].fit === 'fits' ? 'blu' : KCP[i].fit === 'none' ? 'ghost' : '' })), { bw: 100, perRow: 4, gap: 22 }),
@@ -597,12 +599,12 @@ LESSON({
       controls: [{ k: 'ig', type: 'choice', label: 'Implementation Group', options: [[1, 'IG1'], [2, 'IG2'], [3, 'IG3']] }],
       calc: (s) => { const per = CSHORT.map((n, i) => { const v = cisNew(i + 1); return { n, inG: v.slice(0, s.ig).reduce((a, b) => a + b, 0), tot: v[0] + v[1] + v[2] }; }); const total = per.reduce((a, p) => a + p.inG, 0); const zero = per.map((p, i) => (p.inG === 0 ? i + 1 : 0)).filter(Boolean); return { per, total, zero }; },
       draw: (f, s) => Bars(s.per.map((p, i) => ({ label: `${i + 1} ${p.n}`, v: p.inG, text: `${p.inG} of ${p.tot}`, cls: p.inG === p.tot ? 'blu' : p.inG === 0 ? 'acc' : '' })), { max: 14, width: 170, rh: 22 }),
-      cap: (s) => `IG${s.ig}: ${s.total} of 153 safeguards. ` + (s.zero.length ? `Controls ${s.zero.slice(0, -1).join(', ')} and ${s.zero[s.zero.length - 1]} (network monitoring, application security, penetration testing) have no safeguards in IG1[^cisnav].` : 'Every control now has at least one safeguard in scope[^cisnav].'),
+      cap: (s) => `IG${s.ig}: ${s.total} of 153 safeguards. ` + (s.zero.length ? `Controls ${s.zero.slice(0, -1).join(', ')} and ${s.zero[s.zero.length - 1]} (network monitoring, application security, penetration testing) do not have any safeguards in IG1[^cisnav].` : 'Every control now has at least one safeguard in scope[^cisnav].'),
       art: {
         title: 'Count the safeguards in scope (Python)',
         lang: 'py',
-        body: (s) => `# CIS Controls v8.1: new safeguards per control in IG1, IG2, IG3\nNEW = {\n${CSHORT.map((n, i) => `    ${i + 1}: ${JSON.stringify(cisNew(i + 1)).replace(/,/g, ', ')},`).join('\n')}\n}\nig = ${s.ig}\nprint(sum(sum(v[:ig]) for v in NEW.values()))  # ${s.total}\nprint([c for c, v in NEW.items() if sum(v[:ig]) == 0] or 'none')  # ${s.zero.length ? '[' + s.zero.join(', ') + ']' : 'none'}`,
-        hl: [21],
+        body: (s) => `# CIS v8.1 safeguards added per control by\n# IG1, IG2 and IG3\nNEW = {\n${CSHORT.map((n, i) => `    ${i + 1}: ${JSON.stringify(cisNew(i + 1)).replace(/,/g, ', ')},`).join('\n')}\n}\nig = ${s.ig}\nprint(sum(sum(v[:ig]) for v in NEW.values()))  # ${s.total}\nempty = [c for c in NEW if sum(NEW[c][:ig]) == 0]\nprint(empty or 'none')  # ${s.zero.length ? '[' + s.zero.join(', ') + ']' : 'none'}`,
+        hl: [22],
       },
       note: 'Blue bars: every safeguard of the control is in scope. The groups nest: an organization at IG2 does all 56 IG1 safeguards plus 74 more[^cisig].',
     });
@@ -627,7 +629,7 @@ LESSON({
       choices: ['All 153 safeguards, in control-number order', 'The 56 IG1 safeguards first, such as MFA for remote access (6.4) and an isolated copy of recovery data (11.4)', 'Control 18, penetration testing, to find out what is weak first'],
       a: 1,
       why: 'CIS says every enterprise should start with IG1, its "essential cyber hygiene"[^cisig]. Safeguards 6.4 and 11.4 are both IG1[^cisnav].',
-      hints: ['All 153 safeguards is IG3, meant for organizations with specialist staff.', '', 'Control 18 has no IG1 safeguards at all.'],
+      hints: ['All 153 safeguards is IG3, meant for organizations with specialist staff.', '', 'Control 18 does not have any IG1 safeguards.'],
     });
 
     // ================================================================ 7
@@ -719,7 +721,7 @@ LESSON({
       art: {
         title: 'Count what the plan lists (Python)',
         lang: 'py',
-        body: "priorities = {'People': 3, 'Process': 4, 'Technology': 3}\ninitiatives = {'People': 5, 'Process': 6, 'Technology': 7}\nprint(sum(priorities.values()))  # 10\nprint(sum(initiatives.values()))  # 18",
+        body: "priorities = {'People': 3, 'Process': 4,\n              'Technology': 3}\ninitiatives = {'People': 5, 'Process': 6,\n               'Technology': 7}\nprint(sum(priorities.values()))  # 10\nprint(sum(initiatives.values()))  # 18",
       },
       note: 'The plan\'s overview speaks of "ten key priorities and fifteen forward-looking initiatives", but its three component pages list 10 priorities and 18 initiatives. Its toolkit adds Organizational Profiles "rooted in NIST CSF 2.0 concepts" and a Maturity Matrix[^calsecure2].',
     });
@@ -727,8 +729,8 @@ LESSON({
       q: 'An analyst at a state department needs to know how long the department must keep its SIEM logs. Which document gives the number?',
       choices: ['SAM 5335.2, which sets the policy on auditable events', 'SIMM 5335-B, the standard that turns the policy into requirements: 6 months', 'NIST SP 800-53 AU-11, which sets one period for every organization'],
       a: 1,
-      why: 'SAM 5335.2 says events must be kept to "support after-the-fact investigations" but sets no period[^sam53352]; SIMM 5335-B, AU-04, says "Logs must have 6 months of retention"[^simm5335b].',
-      hints: ['The SAM section states the duty but sets no period.', '', 'AU-11 says to retain records for an organization-defined time period; California sets its values in SIMM documents[^sp80053][^sam53005].'],
+      why: 'SAM 5335.2 says events must be kept to "support after-the-fact investigations" but does not set a period[^sam53352]; SIMM 5335-B, AU-04, says "Logs must have 6 months of retention"[^simm5335b].',
+      hints: ['The SAM section states the duty but does not set a period.', '', 'AU-11 says to retain records for an organization-defined time period; California sets its values in SIMM documents[^sp80053][^sam53005].'],
     });
 
     // ================================================================ 8 (detail)
@@ -778,7 +780,7 @@ LESSON({
     });
     q({
       q: 'A deputy director asks: "Our new SIEM claims 80% ATT&CK coverage. Are we covered against attacks like the 2026 passkey-lure campaign?" How do you answer?',
-      a: 'Not yet known. A coverage figure counts techniques for which the SIEM has some rule; it does not show whether the logs those rules need are collected or kept long enough. For the passkey-lure campaign, ask whether Entra sign-in logs and Microsoft 365 audit logs reach the SIEM and are kept 6 months (SIMM 5335-B, for state entities), and whether a rule fires on a new MFA method after a risky sign-in. Then test it: simulate the steps and see what fires. Expect gaps that no SIEM closes, such as the 4 techniques that happen before the attacker touches the tenant. Report the result as CSF gaps (DE.CM, DE.AE) with a plan of action, not as one percentage.',
+      a: 'Not yet known. A coverage figure counts techniques for which the SIEM has some rule; it does not show whether the logs those rules need are collected or kept long enough. For the passkey-lure campaign, ask whether Entra sign-in logs and Microsoft 365 audit logs reach the SIEM and are kept 6 months (SIMM 5335-B, for state entities), and whether a rule fires on a new MFA method after a risky sign-in. Then test it: simulate the steps and see what fires. Expect gaps that a SIEM cannot close, such as the 4 techniques that happen before the attacker touches the tenant. Report the result as CSF gaps (DE.CM, DE.AE) with a plan of action, not as one percentage.',
       why: 'The ATT&CK analytics for the campaign need specific Microsoft logs, and even all of them together reach 7 of Microsoft\'s 12 techniques[^stixdata][^ms0909].',
     });
   },

@@ -8,7 +8,7 @@ LESSON({
   summary: 'How Active Directory and Kerberos work, how attackers go from one PC to the whole domain (LSASS dumps, pass-the-hash, Kerberoasting, DCSync, golden tickets, Group Policy), and the defenses and logs that stop or reveal each step.',
   keyPoints: [
     'Whoever controls [[ad]] controls every account and computer in the domain, so [[ransomware]] groups such as LockBit and Qilin take it over first and then push the encryptor to every machine through Group Policy[^t1484001].',
-    'Windows keeps reusable credentials in [[lsass]] memory after interactive and Remote Desktop logons; an attacker with admin rights on that machine copies them and logs in elsewhere with the hash alone, no password needed[^logontypes][^t1550002].',
+    'Windows keeps reusable credentials in [[lsass]] memory after interactive and Remote Desktop logons; an attacker with admin rights on that machine copies them and logs in elsewhere with the hash alone, without the password[^logontypes][^t1550002].',
     'Any domain user can request a service ticket encrypted with a service account\'s password and guess it offline ([[kerberoasting]]); a 240-byte random [[gmsa]] password makes that hopeless[^t1558003][^gmsa].',
     'With domain admin rights an attacker copies every password hash ([[dcsync]]) and can forge tickets with the [[krbtgt]] key; only resetting krbtgt twice, at least 10 hours apart, ends those forgeries[^t1003006][^krbtgt].',
     'Keep admin logons off ordinary PCs, give every PC its own admin password ([[laps]]), and collect events 4768, 4769, 4776 and 4662 from [[dc|domain controllers]] and 4624 and 4688 from servers and PCs: most attacks in this lesson leave a trace in one of them[^eam][^laps][^ev4769][^ev4662].',
@@ -169,7 +169,7 @@ LESSON({
     const KEYS = [
       { k: 'user', name: 'jlee\'s key (or NT hash)', rows: [1, 2], out: 'request TGTs as jlee and act as her until her password changes. Where RC4 is allowed, her NT hash is her Kerberos key, so a hash from LSASS is enough ("overpass-the-hash")[^rfc4757].' },
       { k: 'tgt', name: 'a TGT from memory', rows: [], out: 'replay it from another machine (pass-the-ticket) until it expires: 10 hours, renewable for 7 days by default[^krbtgt][^renew].' },
-      { k: 'svc', name: 'svc-sql\'s password', rows: [3], out: 'log in as svc-sql, and forge service tickets to SQL01 for any user (a "silver ticket"). The DC never sees forged service tickets, so it logs no 4769 for them[^t1558002].' },
+      { k: 'svc', name: 'svc-sql\'s password', rows: [3], out: 'log in as svc-sql, and forge service tickets to SQL01 for any user (a "silver ticket"). The DC never sees forged service tickets, so it does not log a 4769 for them[^t1558002].' },
       { k: 'krbtgt', name: 'the krbtgt key', rows: [0], out: 'forge a TGT for any user, with any groups and any lifetime (a [[goldenticket|golden ticket]]). Every DC accepts it, because it decrypts correctly[^t1558001].' },
     ];
     st({
@@ -249,7 +249,7 @@ LESSON({
       title: 'Dumping LSASS on a compromised PC (example)',
       state: { ppl: false, cg: false },
       controls: [{ k: 'ppl', type: 'toggle', label: 'LSA protection (RunAsPPL)' }, { k: 'cg', type: 'toggle', label: 'Credential Guard' }],
-      calc: (s) => ({ res: s.ppl ? 'the dump is refused: the attacker\'s process is not protected' : s.cg ? 'the dump works but holds no usable hashes or TGTs' : 'the dump holds every logged-on user\'s NT hash and Kerberos tickets' }),
+      calc: (s) => ({ res: s.ppl ? 'the dump is refused: the attacker\'s process is not protected' : s.cg ? 'the dump works but does not hold usable hashes or TGTs' : 'the dump holds every logged-on user\'s NT hash and Kerberos tickets' }),
       cap: 'Result: **{res}**.',
       draw: (f, s) => {
         const blocked = s.ppl, empty = s.cg && !s.ppl;
@@ -336,7 +336,7 @@ LESSON({
       frames: [
         { cap: 'The attacker, logged in as any employee, asks the directory which user accounts have an SPN. Service accounts with old, human-chosen passwords stand out.' },
         { cap: 'For each one they request a service ticket. The DC issues it like any other and logs an ordinary 4769[^ev4769].' },
-        { cap: 'On their own computer they try passwords until one decrypts the ticket. The domain sees none of this.' },
+        { cap: 'On their own computer they try passwords until one decrypts the ticket. The domain does not see these guesses.' },
         { cap: 'The correct guess is the account\'s password. Service accounts often have more rights than they need, sometimes Domain Admin[^t1558003].' },
       ],
       draw: (f) => Stages(ROAST, { on: f, done: true, bw: 170, perRow: 2 }),
@@ -452,7 +452,7 @@ print(sorted(a for a, svcs in services.items() if len(svcs) >= THRESHOLD))  # ${
       q: 'Which change makes Kerberoasting a service account useless?',
       choices: ['Requiring MFA for every user', 'Running the service under a group managed service account', 'Changing the service account\'s password to a 10-character one with symbols'],
       a: 1,
-      why: 'A gMSA password is 240 random bytes that Windows changes every 30 days, so no offline guessing can find it. MFA does not apply to service tickets, and a password a person chose can be guessed offline with no limit on attempts.',
+      why: 'A gMSA password is 240 random bytes that Windows changes every 30 days, so offline guessing cannot find it. MFA does not apply to service tickets, and a password a person chose can be guessed offline without a limit on attempts.',
       hints: ['Service tickets are issued to any logged-in user without a second factor.', '', 'People pick passwords that are in wordlists, and offline guessing never locks the account.'],
     });
 
@@ -575,12 +575,12 @@ print(is_dcsync(event))  # ${REQ[s.r].alert ? 'True' : 'False'}`,
     // ---------------------------------------------------------------- chapter 6
     ch('Defenses that hold');
     const TIER = [
-      { name: 'Only on DCs and admin workstations', t2: false, t1: false, res: 'A compromised PC or server holds no Domain Admin credentials. The attacker must find another way into [[tier0|Tier 0]].' },
+      { name: 'Only on DCs and admin workstations', t2: false, t1: false, res: 'A compromised PC or server does not hold Domain Admin credentials. The attacker must find another way into [[tier0|Tier 0]].' },
       { name: 'Also on servers, by Remote Desktop', t2: false, t1: true, res: 'Any attacker with admin rights on one of those servers can lift Domain Admin credentials from LSASS.' },
       { name: 'Also on staff PCs, for help desk', t2: true, t1: true, res: 'Every phished PC an admin ever touched may hold Domain Admin credentials: the shortest path in the timeline at the top.' },
     ];
     st({
-      text: 'Tiered administration keeps the accounts that control identity ([[tier0|Tier 0]]) from ever logging on to servers or PCs, so a compromised PC holds nothing that controls the domain; Microsoft\'s enterprise access model calls Tier 0 the control plane[^eam][^logontypes]; pick where Domain Admins sign in.',
+      text: 'Tiered administration keeps the accounts that control identity ([[tier0|Tier 0]]) from ever logging on to servers or PCs, so a compromised PC does not hold anything that controls the domain; Microsoft\'s enterprise access model calls Tier 0 the control plane[^eam][^logontypes]; pick where Domain Admins sign in.',
       title: 'Where Domain Admin credentials can be stolen (example)',
       state: { p: 2 },
       controls: [{ k: 'p', type: 'choice', label: 'Domain Admins sign in', options: TIER.map((x, i) => [i, x.name]) }],
@@ -601,7 +601,7 @@ print(is_dcsync(event))  # ${REQ[s.r].alert ? 'True' : 'False'}`,
       { name: 'Pass-the-hash', stop: 'LAPS (unique local admin passwords); Protected Users (no NTLM); tiering', see: '4624 logon type 3 with NTLM from an unusual workstation; 4776 on DCs', ref: 'T1550.002' },
       { name: 'Kerberoasting', stop: 'gMSAs or passwords of 25+ characters; AES only; least privilege for service accounts', see: '4769 with encryption type 0x17, many services from one account', ref: 'T1558.003' },
       { name: 'DCSync', stop: 'Few holders of replication rights; tiering for those who have them', see: '4662, access mask 0x100, replication GUID, not a DC', ref: 'T1003.006' },
-      { name: 'Golden ticket', stop: 'Keep the krbtgt key in Tier 0; after a compromise reset krbtgt twice, at least 10 hours apart', see: 'Hard to see: a forged TGT never passes through the DC\'s login exchange, so no 4768 records it; watch for the key theft (4662) instead', ref: 'T1558.001' },
+      { name: 'Golden ticket', stop: 'Keep the krbtgt key in Tier 0; after a compromise reset krbtgt twice, at least 10 hours apart', see: 'Hard to see: a forged TGT never passes through the DC\'s login exchange, so the DC does not log a 4768 for it; watch for the key theft (4662) instead', ref: 'T1558.001' },
       { name: 'Group Policy ransomware', stop: 'Few people with GPO edit rights; tiering; offline backups', see: '5136 on a groupPolicyContainer; new scheduled tasks in SYSVOL', ref: 'T1484.001' },
     ];
     st({
@@ -641,7 +641,7 @@ print(is_dcsync(event))  # ${REQ[s.r].alert ? 'True' : 'False'}`,
       q: 'Which single change most reduces the chance that phishing one employee leads to domain admin?',
       choices: ['Longer password expiry for admins', 'Never letting Domain Admin accounts log on to staff PCs or ordinary servers', 'Renaming the Administrator account'],
       a: 1,
-      why: 'Phishing lands on a PC. If no Tier 0 credential ever touches a PC, dumping its memory yields nothing that controls the domain, and the attacker must find a much harder path.',
+      why: 'Phishing lands on a PC. If no Tier 0 credential ever touches a PC, dumping its memory does not yield anything that controls the domain, and the attacker must find a much harder path.',
       hints: ['Where does phishing land?', '', 'Attackers find renamed accounts by their well-known identifiers.'],
     });
 

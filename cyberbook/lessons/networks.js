@@ -195,7 +195,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
         rec: { protocol: 'TELNET', banner: 'User Access Verification\r\nUsername: ' } },
       { p: 443, n: 'VPN portal', why: 'Must be open; its flaws are exploited fast', cap: 'A [[vpn]] portal has to be reachable, so the defense is MFA and patching within hours, not closing the port (chapter 3).',
         rec: { protocol: 'HTTP', http: { title: 'Remote Access Login' }, cert: { subject_cn: 'vpn.alder-county.example' } } },
-      { p: 502, n: 'Modbus', why: 'No authentication: anyone can change values', cap: '[[modbus]] has no login: a connection to port 502 can read and write a controller\'s values. Iranian-affiliated actors targeted PLCs on 502, 102, 44818 and 2222 in 2026[^plc26].',
+      { p: 502, n: 'Modbus', why: 'No authentication: anyone can change values', cap: '[[modbus]] does not ask for a login: a connection to port 502 can read and write a controller\'s values. Iranian-affiliated actors targeted PLCs on 502, 102, 44818 and 2222 in 2026[^plc26].',
         rec: { protocol: 'MODBUS', modbus: { unit_id: 1, vendor: 'Schneider Electric', product_code: 'BMX P34 2020' } } },
       { p: 44818, n: 'EtherNet/IP', why: 'Rockwell controllers; targeted in 2026', cap: 'EtherNet/IP on 44818 answers with the controller\'s model and firmware. The 2026 FBI and CISA advisory names Rockwell CompactLogix and Micro850 PLCs reached this way[^plc26].',
         rec: { protocol: 'ETHERNET_IP', ethernet_ip: { vendor: 'Rockwell Automation/Allen-Bradley', product_name: '1769-L33ER/A LOGIX5333ER' } } },
@@ -209,7 +209,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       cap: (s) => EXPOSED[s.e].cap,
       draw: (f, s) => Table([['Port', 'Service', 'Why attackers look for it'], ...EXPOSED.map((x, i) => [{ s: String(x.p), mono: true, set: ['e', i] }, { s: x.n, set: ['e', i] }, { s: x.why, set: ['e', i] }])], { colW: [56, 104, 250], hi: { [s.e + 1]: 'acc' } }),
       art: {
-        title: 'Scanner record, modeled on a Censys host record (made-up host)', lang: 'json',
+        title: 'Scanner record, modeled on a Censys host record (made-up host)', lang: 'json', wrap: true,
         body: (s) => JSON.stringify({ ip: '198.51.100.23', services: [{ port: EXPOSED[s.e].p, ...EXPOSED[s.e].rec, scan_time: '2026-12-10T14:02:11Z' }] }, null, 2),
       },
       note: 'Each of these ports has a history: WannaCry spread over SMB on 445[^wannacry], the Mirai botnet logged in over Telnet with default passwords[^mirai], and Akira ransomware actors used RDP and SSH[^akira].',
@@ -228,7 +228,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
         { cap: 'Tuesday 09:00: the port is opened. Nothing has happened yet.', hl: [] },
         { cap: 'Scanners list the server. Censys scans the most common ports across all of IPv4 continually and rechecks known services daily; Shodan\'s crawl is designed to cover the internet once a week.', hl: [] },
         { cap: 'Automated password guessing begins. The firewall logs every attempt it lets through.', hl: [0, 1, 2] },
-        { cap: 'A guess succeeds. Nobody was watching the log, and RDP had no second factor.', hl: [3] },
+        { cap: 'A guess succeeds. Nobody was watching the log, and RDP did not ask for a second factor.', hl: [3] },
       ],
       draw: (f) => Timeline(SCAN, { upto: f, on: f, width: 380 }),
       art: {
@@ -333,7 +333,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       note: 'policyid=1 is the vendor rule; 5 is the final deny. The same address, 203.0.113.77, was denied at 08:41 on December 8, before the vendor rule was added at 09:00, and allowed at 02:10 the next night.',
     });
     st({
-      text: 'A stateful [[firewall]] records each connection it allows and lets the replies back in, so malware that connects out from inside to its [[c2]] server needs no inbound rule; only outbound (egress) rules can stop it.',
+      text: 'A stateful [[firewall]] records each connection it allows and lets the replies back in, so malware that connects out from inside to its [[c2]] server does not need an inbound rule; only outbound (egress) rules can stop it.',
       title: 'Malware calling out (example)',
       state: { egress: false },
       controls: [{ k: 'egress', type: 'toggle', label: 'Egress rule: only the web proxy may connect out' }],
@@ -361,7 +361,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
     });
     q({
       q: 'With the rules above (no vendor rule), the clerk laptop 10.20.4.118 tries to reach the backup server 10.20.2.20 on port 445. Which rule decides?',
-      choices: ['Rule 4, because the laptop is in 10.20.4.0/24', 'Rule 5, the final deny', 'No rule: the firewall allows traffic it has no rule for'],
+      choices: ['Rule 4, because the laptop is in 10.20.4.0/24', 'Rule 5, the final deny', 'No rule: the firewall allows traffic that does not match a rule'],
       a: 1,
       why: 'Rule 4 matches the source and port but its destination is only the DC (10.20.2.10/32), so the first full match is the final deny.',
       hints: ['Every field must match: rule 4\'s destination is the DC only.', '', 'The last rule denies everything else; a firewall without it would be dangerous.'],
@@ -386,7 +386,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       state: { mfa: false, patched: false },
       controls: [{ k: 'mfa', type: 'toggle', label: 'MFA required on the VPN' }, { k: 'patched', type: 'toggle', label: 'VPN appliance patched' }],
       calc: (s) => ({ outcome: !s.mfa && !s.patched ? 'both attackers get in' : !s.mfa ? 'the attacker with the password gets in' : !s.patched ? 'the attacker with the exploit gets in' : 'neither gets in' }),
-      cap: 'Result: **{outcome}**. MFA does nothing against a flaw that is exploited before the login page asks for anything.',
+      cap: 'Result: **{outcome}**. MFA does not help against a flaw that is exploited before the login page asks for anything.',
       draw: (f, s) => Net({
         nodes: {
           a1: { at: [0, 0], icon: 'attacker', label: 'Attacker A', sub: 'stolen password', cls: s.mfa ? 'off' : 'acc' },
