@@ -30,9 +30,22 @@ function rich(s, ctx) {
   if (ctx) h = h.replace(/\{([A-Za-z_]\w*)\}/g, (m, k) => {
     if (!(k in ctx.S)) return m;
     const sc = ctx.scrub[k];
-    return `<span class="live${sc ? ' scrub' : ''}" data-live="${k}"${sc ? ` tabindex="0" role="slider" aria-label="${esc(sc.label || k)}" aria-valuemin="${sc.min}" aria-valuemax="${sc.max}"` : ''}>${esc(ctx.fmt(k, ctx.S))}</span>`;
+    return `<span class="live${sc ? ' scrub' : ''}" data-live="${k}"${sc ? ` tabindex="0" role="slider" aria-label="${esc(sc.label || k)}" aria-valuemin="${sc.min}" aria-valuemax="${sc.max}"` : ''}>${liveHtml(ctx.fmt(k, ctx.S))}</span>`;
   });
   return h;
+}
+
+// a live value that is a sentence may carry markup ([^source], [[term]], **bold**)
+const liveHtml = (v) => (/\[\^|\[\[|\*\*|\^\{|`/.test(String(v)) ? rich(String(v)) : esc(v));
+// markup inside an HTML picture (already HTML, so nothing is escaped): citations, terms, lesson links, bold, superscripts
+function viewMarkup(h) {
+  h = String(h);
+  h = h.replace(/\[\[@([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, id, shown) => `<a href="#${id}">${shown || (LESSONS[id] ? esc(LESSONS[id].title) : id)}</a>`);
+  h = h.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, k, shown) => { const d = DEF[k]; return `<span class="t${d ? '' : ' missing'}" data-k="${k}" tabindex="0">${shown || (d ? esc(d[0]) : k)}</span>`; });
+  h = h.replace(/\*\*([^*<]+)\*\*/g, '<strong>$1</strong>');
+  h = h.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+  h = h.replace(/\[\^([\w-]+)\]/g, (_, k) => `<button class="ref" type="button" data-src="${k}" aria-label="source ${refNum(k)}">${refNum(k)}</button>`);
+  return h.replace(/<\/button>(?=<button class="ref")/g, '</button><span class="rs">,</span>');
 }
 
 // ---- top bar
@@ -103,7 +116,7 @@ function wireStep(card, it) {
     const SS = S();
     if (pic) {
       try {
-        if (it.view) pic.innerHTML = `<div class="html">${it.view(P.f, SS)}</div>`;
+        if (it.view) pic.innerHTML = `<div class="html">${viewMarkup(it.view(P.f, SS))}</div>`;
         else pic.innerHTML = svg(it.draw(P.f, SS));
       } catch (err) { pic.innerHTML = `<p class="note">Picture failed to draw: ${esc(err.message)}</p>`; console.error('draw', card.id, err); }
     }
@@ -111,7 +124,7 @@ function wireStep(card, it) {
       const c = it.frames ? it.frames[P.f].cap : typeof it.cap === 'function' ? it.cap(SS) : it.cap;
       cap.innerHTML = c ? rich(c, { S: SS, scrub: {}, fmt }) : '';
     }
-    card.querySelectorAll('.st-text .live').forEach((el) => { el.textContent = fmt(el.dataset.live, SS); if (el.classList.contains('scrub')) el.setAttribute('aria-valuenow', SS[el.dataset.live]); });
+    card.querySelectorAll('.st-text .live').forEach((el) => { el.innerHTML = liveHtml(fmt(el.dataset.live, SS)); if (el.classList.contains('scrub')) el.setAttribute('aria-valuenow', SS[el.dataset.live]); });
     if (pre) {
       const body = typeof it.art.body === 'function' ? it.art.body(SS) : it.art.body;
       const hl = it.frames && it.frames[P.f].hl ? it.frames[P.f].hl : typeof it.art.hl === 'function' ? it.art.hl(SS) : it.art.hl;

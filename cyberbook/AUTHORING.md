@@ -71,7 +71,7 @@ LESSON({
 | `` `code` `` | inline code |
 | `**bold**` | bold |
 | `{{text}}` | a chip, for literal values such as `{{TLP:AMBER}}` or a file name |
-| `2^{128}` | superscript, for exponents |
+| `2^{128}` | superscript, for exponents. SVG pictures cannot use markup: write Unicode superscripts there (2⁶⁴, 2¹²⁸) and put citations in the caption. |
 | `{name}` | a live value from the step's state or calc (see below); if `name` is a `range` control, the reader can drag it sideways |
 
 ### A step

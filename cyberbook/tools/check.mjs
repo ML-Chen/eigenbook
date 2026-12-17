@@ -80,6 +80,8 @@ for (const id of Object.keys(LESSONS)) {
     for (const s0 of states) {
       let S;
       try { S = { ...s0, ...(it.calc ? it.calc(s0) : {}) }; } catch (e) { err(id, `${w}: calc threw for ${JSON.stringify(s0)}: ${e.message}`); continue; }
+      // sentences computed in calc may carry markup; check their citations and terms too
+      for (const [k, v] of Object.entries(S)) if (typeof v === 'string' && /\[\^|\[\[/.test(v)) markup(`${w} calc ${k}`, v);
       if (first) {
         markup(`${w} text`, it.text, S); markup(`${w} title`, it.title); markup(`${w} note`, it.note);
         (it.frames || []).forEach((f, i) => { markup(`${w} frame ${i + 1}`, f.cap, S); if (!f.cap) warn(id, `${w} frame ${i + 1}: no caption`); });
@@ -90,6 +92,8 @@ for (const id of Object.keys(LESSONS)) {
           let out;
           try { out = it.view ? it.view(f, S) : svg(it.draw(f, S)); } catch (e) { err(id, `${w} frame ${f + 1} state ${JSON.stringify(s0)}: draw threw: ${e.message}`); continue; }
           if (/NaN|undefined|\[object Object\]/.test(out)) err(id, `${w} frame ${f + 1}: output contains NaN/undefined/[object Object] for state ${JSON.stringify(s0)}`);
+          if (!it.view && /\[\^[\w-]+\]|\[\[[^\]]+\]\]|\^\{/.test(out) && first) err(id, `${w}: an SVG picture contains [^source], [[term]] or ^{} markup, which only works in text, captions and HTML views; move citations to the caption`);
+          if (it.view && first) { for (const mm of out.matchAll(/\[\^([\w-]+)\]/g)) { cited.add(mm[1]); if (!SRC[mm[1]]) err(id, `${w}: view cites unknown source [^${mm[1]}]`); } for (const mm of out.matchAll(/\[\[([\w-]+)(?:\|[^\]]+)?\]\]/g)) if (!DEF[mm[1]]) err(id, `${w}: view uses unknown term [[${mm[1]}]]`); }
           const m = out.match(/^<svg viewBox="0 0 (\d+) (\d+)"/); if (m) maxW = Math.max(maxW, +m[1]);
           if (m && +m[1] > 760 && !it.wide && first) warn(id, `${w}: picture is ${m[1]}px wide; it shrinks on phones (keep under 700, or set wide: true to scroll)`);
           if (first) for (const mm of out.matchAll(/data-(?:set|tog)="([^"]+)"/g)) if (!it.state || !(mm[1] in it.state)) err(id, `${w}: clickable sets ${mm[1]}, which is not in state`);
