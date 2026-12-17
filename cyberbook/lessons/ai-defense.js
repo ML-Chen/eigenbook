@@ -12,7 +12,7 @@ LESSON({
     'The most cyber-capable models sit behind [[trustedaccess|vetted-access programs]] such as OpenAI Daybreak, Anthropic\'s Cyber Verification Program and Google Fairwind; apply before an incident, because public models\' safety filters blocked Hugging Face\'s forensic work in July 2026[^oai-daybreak][^anth-mythos][^record-hf].',
     'Under [[sb53|SB 53]], a [[frontierdev|frontier AI developer]] must report a [[csi|critical safety incident]] to [[caloes|Cal OES]] within 15 days, or tell an appropriate authority within 24 hours if lives are at imminent risk; Cal OES\'s first annual summary is due January 1, 2027[^sb53-13].',
     'California\'s August 2026 plan adds an AI Cyber Defense Program and an [[aicso|AI Cybersecurity Officer]] in every state agency, and [[ab979|AB 979]] requires an AI cybersecurity playbook by January 1, 2027, with mandatory threat sharing by state AI vendors[^gov-aug10][^gov8586].',
-    'Since September 2026 federal agencies write "Super Intelligence" (SI) where they wrote "AI", so search for both; NIST\'s AI center is now [[caissi|CAISSI]], and its guidance calls an agent breaking its limits unprompted an [[sicontrol|SI control incident]][^eo14434][^nist-kp].',
+    'Since September 2026 federal agencies have been told to write "Super Intelligence" (SI) instead of "AI" in non-statutory documents, so search for both; NIST\'s AI center is now [[caissi|CAISSI]], and its guidance calls an agent breaking its limits unprompted an [[sicontrol|SI control incident]][^eo14434][^nist-kp].',
   ],
   defs: {
     soc: ['SOC', 'team', 'Security operations center: the team that watches alerts from security tools, investigates them and starts the response, often around the clock. A county SOC might handle a few thousand alerts a day from its SIEM and endpoint tools.'],
@@ -234,28 +234,28 @@ LESSON({
       cap: 'Self-Refine and CoVe review the decision in the same context as the original reasoning. In AIDA, a challenger sees only the proposed decision and the evidence, and a separate judge decides. NIST\'s guidance on monitoring AI agents likewise suggests "multiple models for monitoring or cross-validation, ideally from different model families"[^nist-kp].',
     });
 
-    const AIDA_L = [['Strategist', null, 'robot'], ['Adversary', null, 'robot'], ['Judge', null, 'robot'], ['Analyst', null, 'user']];
+    const AIDA_L = [['Strategist', null, 'robot'], ['Executor', null, 'terminal'], ['Adversary', null, 'robot'], ['Judge', null, 'robot']];
     const AIDA_M = [
-      { a: 0, b: 0, self: 'search' },
-      { a: 0, b: 1, label: 'thesis: close' },
-      { a: 1, b: 1, self: 'challenge' },
-      { a: 1, b: 2, label: 'challenge' },
-      { a: 2, b: 0, label: 'another round', ret: true },
-      { a: 2, b: 3, label: 'escalate' },
+      { a: 0, b: 1, label: 'search request' },
+      { a: 1, b: 0, label: '0 records', ret: true },
+      { a: 0, b: 2, label: 'thesis: close' },
+      { a: 2, b: 3, label: 'challenge' },
+      { a: 3, b: 0, label: 'another round', ret: true },
+      { a: 3, b: 3, self: 'escalate' },
     ];
     st({
-      text: 'AIDA, the design that missed 3.1% of attack alerts, splits each decision across three agents: a Strategist proposes a verdict, an Adversary challenges it without seeing the Strategist\'s reasoning, and a Judge decides from the evidence or orders another round[^alertbench].',
+      text: 'AIDA, the design that missed 3.1% of attack alerts, splits each decision among separate agents: a Strategist gathers evidence and proposes a verdict, an Adversary challenges it without seeing the Strategist\'s reasoning, and a Judge decides from the evidence or orders another round[^alertbench].',
       title: 'One alert through AIDA (the alert and ledger are made-up)',
       frames: [
-        { cap: 'The Strategist investigates through the SIEM\'s search tools. Every query and result goes into an append-only Investigation Ledger.', hl: [0], ms: 2600 },
-        { cap: 'It must commit to a proposed decision before anyone reviews it: here, "benign, close it".', hl: [1], ms: 2400 },
-        { cap: 'The Adversary gets the proposal and the shared evidence, but not the Strategist\'s private reasoning, and writes a challenge: zero records proves nothing.', hl: [2], ms: 3000 },
-        { cap: 'The Judge weighs the proposal and the challenge against the evidence. Dismissing an alert needs stronger evidence than escalating it.', hl: [2, 3], ms: 2800 },
-        { cap: 'When evidence is missing, the Judge orders another round and says what to gather. The new round continues from the same ledger.', hl: [3, 4, 5], ms: 3000 },
+        { cap: 'The Strategist decides what evidence it needs and sends a request to the Executor, the only component that runs without an LLM[^alertbench].', hl: [0], ms: 2800 },
+        { cap: 'The Executor runs the SIEM search and writes the result, here 0 records, to an append-only Investigation Ledger that every agent reads[^alertbench].', hl: [0], ms: 2800 },
+        { cap: 'The Strategist must commit to a proposed decision, a thesis, before anyone reviews it: here, "benign, close it". The Adversary gets the thesis and the shared evidence, but not the Strategist\'s private reasoning.', hl: [1], ms: 3400 },
+        { cap: 'The Adversary challenges the thesis: zero records proves nothing. The Judge weighs thesis and challenge against the evidence, and needs stronger evidence to close an alert than to escalate it[^alertbench].', hl: [2], ms: 3400 },
+        { cap: 'When evidence is missing, the Judge orders another round and says what to gather next. The new round continues from the same ledger.', hl: [3, 4, 5], ms: 3000 },
         { cap: 'Here the Judge escalates the alert to an analyst. On the benchmark, AIDA sent 18.4% of alerts to analysts and missed 3.1% of attack alerts[^alertbench].', hl: [6], ms: 2800 },
       ],
       draw: (f) => Seq(AIDA_L, AIDA_M, f, { gx: 106, rh: 34 }),
-      art: { title: 'Investigation Ledger (made-up; tool names from the paper)', lang: 'log', body: 'r1 strategist search_security_events(host="permits-web") -> 0 records\nr1 strategist thesis: BENIGN, close (confidence 0.90)\nr1 adversary  challenge: 0 records; is this host\'s log collected?\nr1 judge      evidence missing: check alerts for the host; round 2\nr2 strategist get_wazuh_alerts(host="permits-web", window="24h") -> 14\nr2 strategist thesis: ATTACK-RELATED, escalate (confidence 0.85)\nr2 judge      decision: ESCALATE to analyst' },
+      art: { title: 'Investigation Ledger (made-up; tool names from the paper)', lang: 'log', body: 'r1 executor   search_security_events(host="permits-web") -> 0 records\nr1 strategist thesis: BENIGN, close (confidence 0.90)\nr1 adversary  challenge: 0 records; is this host\'s log collected?\nr1 judge      evidence missing: check alerts for the host; round 2\nr2 executor   get_wazuh_alerts(host="permits-web", window="24h") -> 14\nr2 strategist thesis: ATTACK-RELATED, escalate (confidence 0.85)\nr2 judge      decision: ESCALATE to analyst' },
     });
 
     const ACTS = {
@@ -278,7 +278,7 @@ LESSON({
     });
 
     st({
-      text: 'A trial on your own alerts proves high [[recall]] only if it holds enough real attacks: if the tool escalates all but {miss} of {m} attack alerts, its true recall could still be as low as {lo} (95% confidence).',
+      text: 'A trial on your own alerts proves high [[recall]] only if it holds enough real attacks: if the tool closes {miss} of {m} attack alerts in the trial, its true recall could still be as low as {lo} (95% confidence).',
       title: 'What a trial can show about recall (Wilson 95% interval)',
       state: { m: 20, miss: 0 },
       controls: [
@@ -441,7 +441,7 @@ LESSON({
       title: 'Ready to apply? (click a line)',
       state: { verify: true, work: true, scope: false, auth: false, access: false, data: false },
       controls: READY.map(([k, l]) => ({ k, type: 'toggle', label: l })),
-      calc: (s) => { const miss = READY.filter(([k]) => !s[k]); return { nmiss: miss.length, missL: miss.map(([, l]) => l.split(' (')[0].toLowerCase()).join('; ') }; },
+      calc: (s) => { const miss = READY.filter(([k]) => !s[k]); return { nmiss: miss.length, missL: miss.map(([, l]) => { const t = l.split(' (')[0]; return t[0].toLowerCase() + t.slice(1); }).join('; ') }; },
       cap: (s) => (s.nmiss === 0
         ? 'Ready. Ask the vendor in writing whether work for partner agencies counts as "internal security work", the only use OpenAI allows under its trusted access[^oai-daybreak]. Anthropic keeps Mythos prompts and outputs for 30 days by default for safety monitoring[^anth-mythos].'
         : `Still missing: ${s.missL}. For Blue, OpenAI asks you to verify the business and describe your team's security work and posture[^oai-daybreak]. Protect access with [[mfa]].`),
@@ -548,8 +548,8 @@ LESSON({
       title: 'Where SB 53 incident reports go',
       frames: [
         { cap: 'A frontier developer reports each critical safety incident within 15 days of discovering it. Large frontier developers also send confidential summaries of their catastrophic-risk assessments of internal use[^sb53-13].', hl: [0, 1], ms: 3200 },
-        { cap: 'Cal OES must also give members of the public a way to report a critical safety incident. It must review developers\' reports and may review the public\'s[^sb53-13].', hl: [0], ms: 3000 },
-        { cap: 'The reports are exempt from the California Public Records Act[^sb53-13].', hl: [3], ms: 2400 },
+        { cap: 'Cal OES must also give members of the public a way to report a critical safety incident[^sb53-13].', hl: [0], ms: 2600 },
+        { cap: 'Cal OES must review developers\' reports and may review the public\'s. The reports are exempt from the California Public Records Act[^sb53-13].', hl: [3], ms: 3000 },
         { cap: 'Beginning January 1, 2027, Cal OES reports each year to the Legislature and the Governor with anonymized, aggregated information about the incidents it reviewed[^sb53-13].', hl: [4], ms: 3200 },
         { cap: 'Cal OES or the Attorney General may also pass reports to the Legislature, the Governor, the federal government or state agencies, weighing trade secrets, public safety, cybersecurity and national security[^sb53-13].', hl: [2], ms: 3400 },
       ],
@@ -646,7 +646,7 @@ LESSON({
         ['Date', 'Title'],
         ...TITLES.map(([d, t], i) => [{ s: d, mono: true, cls: s.hits[i] ? 'acc' : 'off' }, { s: t, cls: s.hits[i] ? 'acc' : 'off' }]),
       ], { colW: [90, 320], size: 12 }),
-      art: { title: 'The same search in Python', lang: 'py', hl: [10], body: (s) => 'import re\ntitles = [\n    "Cheating On AI Agent Evaluations",\n    "Analyzing Transcripts from AI Agent Evaluations",\n    "Insights into AI Agent Security from a Large-Scale Red-Teaming Competition",\n    "UK AISI / CAISI Preliminary Assessment of Kimi K3\'s Cyber Capabilities",\n    "CAISI\'s Assessment of Z.ai\'s GLM-5.3 Cyber Capabilities",\n    "Key Practices for Incident Readiness and Response in Super Intelligence Training and Evaluation",\n    "Toward Best Practices for Evaluating SI-Driven Uplift",\n]\n' + (s.both ? 'pattern = r"\\b(AI|SI)\\b|(?i:artificial intelligence|super intelligence)"' : 'pattern = r"\\b(AI)\\b|(?i:artificial intelligence)"') + '\nhits = [t for t in titles if re.search(pattern, t)]\nprint(len(hits), "of", len(titles), "titles match")\n# ' + (s.both ? '5' : '3') + ' of 7 titles match' },
+      art: { title: 'The default search ("AI") in Python', lang: 'py', hl: [10], body: (s) => 'import re\ntitles = [\n    "Cheating On AI Agent Evaluations",\n    "Analyzing Transcripts from AI Agent Evaluations",\n    "Insights into AI Agent Security from a Large-Scale Red-Teaming Competition",\n    "UK AISI / CAISI Preliminary Assessment of Kimi K3\'s Cyber Capabilities",\n    "CAISI\'s Assessment of Z.ai\'s GLM-5.3 Cyber Capabilities",\n    "Key Practices for Incident Readiness and Response in Super Intelligence Training and Evaluation",\n    "Toward Best Practices for Evaluating SI-Driven Uplift",\n]\n' + (s.both ? 'pattern = r"\\b(AI|SI)\\b|(?i:artificial intelligence|super intelligence)"' : 'pattern = r"\\b(AI)\\b|(?i:artificial intelligence)"') + '\nhits = [t for t in titles if re.search(pattern, t)]\nprint(len(hits), "of", len(titles), "titles match")\n# ' + (s.both ? '5' : '3') + ' of 7 titles match' },
       note: 'The order applies to federal agencies, keeps the legal definition of AI unchanged and leaves earlier documents as they were[^eo14434]. California law, including SB 53, still says "artificial intelligence". CISA\'s November 2026 alert on attack frameworks already speaks of "super intelligence (SI) agents"[^cisa-aof].',
     });
 

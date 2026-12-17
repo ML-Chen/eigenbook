@@ -12,7 +12,7 @@ LESSON({
     'A message passes [[dmarc]] only if [[spf]] or [[dkim]] passes for a domain [[alignment|aligned]] with the From domain the reader sees; the domain owner\'s policy (none, quarantine or reject) then tells receivers what it wants done with failures[^rfc9989].',
     'DMARC stops only forged use of the real domain: mail from a [[lookalike|lookalike domain]], or from the vendor\'s taken-over mailbox, passes every check, so a bank-account change needs a [[callback]] to a phone number already on file[^fbibec][^aitm].',
     'Cloned voices and deepfaked video calls make a familiar voice or face weak proof: a Hong Kong employee paid out $25 million after a deepfaked video call, and Fideuram sent €95 million abroad after fake messages and a cloned voice[^arup][^fideuram].',
-    'In early December 2026, attacks or disruptions hit unemployment or payment systems in at least 17 states, and one official told AP of changed email and bank details and claims in dead people\'s names; per-account counts catch fraud rings but also block families[^statescoop][^cbsui].',
+    'In early December 2026, an official told AP that attacks had hit the unemployment systems of at least 17 states, with spikes in claims from dead people and unusual changes to claimants\' email and bank details; per-account counts catch fraud rings but also block families[^cbsui][^statescoop].',
     'Lookalike domains and QR codes hide where a link goes: аlder-county.example with a Cyrillic а is really `xn--lder-county-xij.example`, so analysts decode the hostname that a link or code actually opens[^rfc3492][^fbiqr].',
   ],
   defs: {
@@ -165,7 +165,7 @@ LESSON({
       ca: { name: 'California', all: [116414, 3674716305], bec: [3444, 430680583] },
     };
     st({
-      text: 'In the FBI\'s 2025 figures, [[bec|business email compromise]] was 2.5% of internet-crime complaints but 15% of the losses, $3.05 billion, because each BEC victim lost about $123,000 on average[^ic3].',
+      text: 'In the FBI\'s 2025 figures, [[bec|business email compromise]] was 2.5% of internet-crime complaints but 15% of the losses, $3.05 billion, because each BEC complaint reported about $123,000 in losses on average[^ic3].',
       title: 'Complaints to the FBI\'s IC3 in 2025',
       state: { scope: 'us', m: 'per' },
       controls: [
@@ -177,15 +177,15 @@ LESSON({
         return { d, perAll, perBec, ratio: (perBec / perAll).toFixed(1) };
       },
       cap: (s) => (s.scope === 'ca'
-        ? `California led all states, with ${IC3.ca.all[0].toLocaleString('en-US')} complaints and ${fmtUSD(IC3.ca.all[1])} in losses; its ${IC3.ca.bec[0].toLocaleString('en-US')} BEC victims lost ${fmtUSD(IC3.ca.bec[1])}[^ic3ca]. A BEC victim lost ${s.ratio} times as much as the average victim.`
+        ? `California led all states, with ${IC3.ca.all[0].toLocaleString('en-US')} complaints and ${fmtUSD(IC3.ca.all[1])} in losses[^ic3]; its ${IC3.ca.bec[0].toLocaleString('en-US')} BEC victims lost ${fmtUSD(IC3.ca.bec[1])}[^ic3ca]. That is about ${s.ratio} times the average loss per California complaint.`
         : `A BEC complaint cost ${s.ratio} times as much as the average complaint[^ic3].`),
       draw: (f, s) => {
         const d = s.d;
         if (s.m === 'count') return Bars([{ label: 'All complaints', v: d.all[0], text: d.all[0].toLocaleString('en-US') }, { label: 'BEC', v: d.bec[0], text: d.bec[0].toLocaleString('en-US'), cls: 'acc' }], { width: 230 });
         if (s.m === 'loss') return Bars([{ label: 'All complaints', v: d.all[1], text: '$' + (d.all[1] / 1e9).toFixed(2) + ' billion' }, { label: 'BEC', v: d.bec[1], text: '$' + (d.bec[1] / 1e9).toFixed(2) + ' billion', cls: 'acc' }], { width: 200 });
-        return Bars([{ label: 'Average complaint', v: s.perAll, text: fmtUSD(s.perAll) }, { label: 'Average BEC complaint', v: s.perBec, text: fmtUSD(s.perBec), cls: 'acc' }], { width: 200 });
+        return Bars([{ label: 'Average complaint', v: s.perAll, text: fmtUSD(s.perAll) }, { label: s.scope === 'ca' ? 'Average BEC victim' : 'Average BEC complaint', v: s.perBec, text: fmtUSD(s.perBec), cls: 'acc' }], { width: 200 });
       },
-      art: { title: 'Python: loss per complaint', lang: 'py', body: (s) => `# ${IC3[s.scope].name}, 2025: all complaints, then BEC\ncomplaints, losses = ${IC3[s.scope].all[0]}, ${IC3[s.scope].all[1].toFixed(0)}\nbec_complaints, bec_losses = ${IC3[s.scope].bec[0]}, ${IC3[s.scope].bec[1]}\n\nprint(round(losses / complaints))           # ${Math.round(s.perAll)}\nprint(round(bec_losses / bec_complaints))   # ${Math.round(s.perBec)}` },
+      art: { title: 'Python: loss per complaint', lang: 'py', body: (s) => `# ${IC3[s.scope].name}, 2025: all complaints, then BEC\ncomplaints, losses = ${IC3[s.scope].all[0]}, ${IC3[s.scope].all[1].toFixed(0)}\n${s.scope === 'ca' ? 'bec_victims' : 'bec_complaints'}, bec_losses = ${IC3[s.scope].bec[0]}, ${IC3[s.scope].bec[1]}\n\nprint(round(losses / complaints))\n# ${Math.round(s.perAll)}\nprint(round(bec_losses / ${s.scope === 'ca' ? 'bec_victims' : 'bec_complaints'}))\n# ${Math.round(s.perBec)}` },
       note: 'The California page counts BEC victims; the national report counts complaints[^ic3ca][^ic3]. Investment fraud caused the largest losses in 2025, $8.65 billion[^ic3]. From October 2013 to December 2023 the FBI counted $55.5 billion in exposed BEC losses worldwide[^fbibec].',
     });
 
@@ -965,17 +965,17 @@ LESSON({
 
     const UI26 = [
       { t: 'Dec 2', s: 'New Jersey takes benefit systems offline', d: 'New Jersey\'s labor department took its unemployment, disability, family leave and workers\' compensation systems offline after the state\'s homeland security office detected unusual activity on its single sign-on servers[^nj].' },
-      { t: 'Dec 10', s: 'Attacks or disruptions in at least 17 states', d: 'Attacks or disruptions hit the unemployment systems of at least 17 states, and at least seven initially took their portals offline. One official in an affected state told AP of spikes in claims from deceased people and an unusual number of changes to claimants\' email and banking information[^statescoop][^cbsui].' },
+      { t: 'Dec 9', s: 'Official tells AP: at least 17 states hit', d: 'A government official told AP that attacks had hit the unemployment systems of at least 17 states over the previous six days and that at least seven had taken their portals offline. The official also described spikes in claims from deceased people and an unusual number of changes to claimants\' email and banking information[^cbsui][^statescoop].' },
       { t: 'Dec 10', s: 'New Jersey: 112 people\'s data compromised', d: 'New Jersey said the personal information of 112 people was compromised, no bank information was exposed, and more than a dozen state labor departments had been targeted[^nj].' },
-      { t: 'Dec 11', s: 'Maryland declares a state of emergency', d: 'Maryland\'s governor declared a state of emergency, citing "AI-driven cybersecurity incidents", and the state took its unemployment portal offline[^record].' },
-      { t: 'Dec 12', s: 'Social Security suspends links to state systems', d: 'The Social Security Administration said it was "temporarily suspending connections with state unemployment insurance systems" to protect its data, while restoring links to states confirmed secure[^record].' },
+      { t: 'Dec 11', s: 'Maryland declares a state of emergency', d: 'Maryland\'s governor declared a state of emergency, citing "AI-driven cybersecurity incidents"; the state\'s unemployment portal, BEACON, had been offline since at least December 9[^record][^cbsui].' },
+      { t: 'Dec 12', s: 'Social Security suspends links to state systems', d: 'The Social Security Administration said it was "temporarily suspending connections with state unemployment insurance systems" and was working to restore connections to state systems that were not affected or had been confirmed secure[^record].' },
     ];
     st({
-      text: 'In early December 2026, attacks or disruptions hit unemployment or payment systems in at least 17 states within days, and one official told AP that claimants\' email and bank details were being changed; click an event[^statescoop][^cbsui][^record].',
+      text: 'In early December 2026, an official told AP that attacks had hit the unemployment systems of at least 17 states in six days, and that claimants\' email and bank details were being changed; click an event[^cbsui][^statescoop][^record].',
       state: { ev: 1 },
       cap: (s) => UI26[s.ev].d,
       draw: (f, s) => Timeline(UI26.map((e, i) => ({ t: e.t, s: e.s, set: ['ev', i] })), { on: s.ev, width: 440 }),
-      art: { title: 'Fraud signals one state official described to AP', lang: 'text', body: '- an unusual number of changes to claimants\' email and banking information\n- spikes in claims from deceased people' },
+      art: { title: 'Fraud signals an official described to AP', lang: 'text', body: '- an unusual number of changes to claimants\' email and banking information\n- spikes in claims from deceased people' },
       note: 'Press reports called the attacks AI-driven; the official\'s account quoted here describes the fraud signals, not the tools[^cbsui][^record]. New Jersey\'s statements are the source for its events[^nj].',
     });
 
@@ -1036,11 +1036,11 @@ LESSON({
     });
 
     const SIG = [
-      ['Same SSN in several states', '$3.5 billion; 226,829 SSNs; one SSN filed in 40 states', 'claims c JOIN claims_other_states o ON o.ssn = c.ssn', 'Claims filed with one Social Security number in two or more states drew $3.5 billion; one number was used in 40 states and collected $222,532 from 29[^oig21].'],
-      ['SSN of a dead person', '$58.7 million; over 91,000 SSNs', 'claims c JOIN death_records d ON d.ssn = c.ssn\nWHERE c.filed_on > d.date_of_death', 'Claims filed after the date of death of the SSN\'s owner drew $58.7 million; the OIG found over 91,000 such numbers[^oig21].'],
-      ['SSN of a federal prisoner', '$98 million; 13,446 prisoners', 'claims c JOIN federal_inmates p ON p.ssn = c.ssn', 'The SSNs of 13,446 potentially ineligible federal prisoners were used for claims that paid more than $98 million[^oig21].'],
-      ['Anonymous email providers', '$2.03 billion; 276,194 addresses', 'claims c WHERE c.email_domain IN\n  (SELECT domain FROM anonymous_mail)', '276,194 suspicious email addresses, from services that hide the user\'s identity, were used to file for $2.03 billion[^oig21].'],
-      ['Email, then bank, changed', 'December 2026 wave', 'changes e JOIN changes b ON b.claimant = e.claimant\nWHERE e.field = \'email\' AND b.field = \'bank\'\n  AND b.at BETWEEN e.at AND e.at + 1 day', 'In December 2026 an official in one affected state told AP of an unusual number of changes to claimants\' email and banking information[^cbsui].'],
+      ['Same SSN in several states', '$3.5 billion; 226,829 SSNs; one SSN filed in 40 states', 'SELECT c.claim_id, c.ssn, c.filed_on\nFROM claims c JOIN claims_other_states o ON o.ssn = c.ssn;', 'Claims filed with one Social Security number in two or more states drew $3.5 billion; one number was used in 40 states and collected $222,532 from 29[^oig21].'],
+      ['SSN of a dead person', '$58.7 million; over 91,000 SSNs', 'SELECT c.claim_id, c.ssn, c.filed_on\nFROM claims c JOIN death_records d ON d.ssn = c.ssn\nWHERE c.filed_on > d.date_of_death;', 'Claims filed after the date of death of the SSN\'s owner drew $58.7 million; in all, over 91,000 deceased people\'s Social Security numbers were used to file claims[^oig21].'],
+      ['SSN of a federal prisoner', '$98 million; 13,446 prisoners', 'SELECT c.claim_id, c.ssn, c.filed_on\nFROM claims c JOIN federal_inmates p ON p.ssn = c.ssn;', 'The SSNs of 13,446 potentially ineligible federal prisoners were used for claims that paid more than $98 million[^oig21].'],
+      ['Anonymous email providers', '$2.03 billion; 276,194 addresses', 'SELECT c.claim_id, c.ssn, c.filed_on\nFROM claims c WHERE c.email_domain IN\n  (SELECT domain FROM anonymous_mail);', '276,194 suspicious email addresses, from services that hide the user\'s identity, were used to file for $2.03 billion[^oig21].'],
+      ['Email, then bank, changed', 'December 2026 wave', 'SELECT e.claimant, e.at AS email_changed,\n       b.at AS bank_changed\nFROM changes e JOIN changes b ON b.claimant = e.claimant\nWHERE e.field = \'email\' AND b.field = \'bank\'\n  AND b.at BETWEEN e.at AND datetime(e.at, \'+1 day\');', 'In December 2026 a government official told AP of an unusual number of changes to claimants\' email and banking information[^cbsui].'],
     ];
     st({
       text: 'The DOL Inspector General found $5.4 billion of potentially fraudulent 2020 payments by matching claims against other data, such as the same Social Security number in several states or the number of someone who has died; click a signal[^oig21].',
@@ -1048,7 +1048,7 @@ LESSON({
       state: { sig: 1 },
       cap: (s) => SIG[s.sig][3],
       draw: (f, s) => Table([['Signal (click)', 'What the OIG found, Mar–Oct 2020'], ...SIG.map(([lab, num], i) => [{ s: lab, set: ['sig', i], cls: i === s.sig ? 'acc' : '', b: i === s.sig }, { s: num, set: ['sig', i] }])], { colW: [190, 262], size: 12.5 }),
-      art: { title: 'SQL: the matching query (example tables)', lang: 'sql', body: (s) => `SELECT c.claim_id, c.ssn, c.filed_on\nFROM ${SIG[s.sig][2]};` },
+      art: { title: 'SQLite: the matching query (example tables)', lang: 'sql', body: (s) => SIG[s.sig][2] },
       note: 'The OIG figures cover March to October 2020; the last row comes from December 2026 press reports, not the OIG[^oig21][^cbsui].',
     });
     q({
