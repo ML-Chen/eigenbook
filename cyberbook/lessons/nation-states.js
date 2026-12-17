@@ -8,9 +8,9 @@ LESSON({
   summary: 'The goals, named groups, methods and 2026 operations of the four states behind the government-backed attacks in this course, what they mean for California, and how to read an attribution.',
   keyPoints: [
     'China prepares to disrupt US infrastructure, not only to spy on it: US agencies assess with high confidence that Volt Typhoon [[prepos|pre-positions]] in infrastructure networks[^aa24038a], and Lumen found its 2023–2026 relay operations concentrated on Hawaii, California and Texas[^lumen].',
-    'Iran attacks whatever is exposed and then claims more than it did: [[irgc|IRGC]]-linked actors rewrote logic on internet-exposed [[plc|PLCs]] at US water and energy sites in 2026[^aa26097a], while [[persona|personas]] run by Iran\'s intelligence ministry, such as Handala, claimed access they did not have[^swCalWater][^dojHandala].',
+    'Iran attacks whatever is exposed and exaggerates: Iranian-affiliated actors rewrote logic on internet-exposed [[plc|PLCs]] at US water, energy and local government sites in 2026[^aa26097a], while Handala, a [[persona]] the Justice Department ties to Iran\'s intelligence ministry, claimed more access than investigators found[^swCalWater][^dojHandala].',
     'North Korea steals money by fooling people: the [[fbi|FBI]] attributed the theft of more than $6 billion from Binance to North Korea[^apBinance], and Binance traced the break-in to a fake job interview[^binance]; North Korean [[it|IT]] workers also get hired under stolen identities[^dojIT].',
-    'Russia\'s military intelligence spies on [[nato|NATO]] defense firms[^symantec] and attacked Polish energy sites in December 2025[^certpl]; in the US, pro-Russia [[hacktivist|hacktivists]] tamper with operator screens left open to the internet[^aa25343a].',
+    'APT28, which the US government calls a unit of Russia\'s military intelligence, spies on [[nato|NATO]] defense firms[^symantec]; Russian state hackers attacked Polish energy sites in December 2025, though investigators disagree on which group[^eset][^certpl]; pro-Russia [[hacktivist|hacktivists]] tamper with US operator screens reachable from the internet[^aa25343a].',
     'Before you repeat an [[attribution]], say who made it, on what evidence and with what [[confidence|confidence]]: a group\'s own claim, one company\'s assessment and a government court filing are different things, and each company uses its own names for the same group.',
   ],
   defs: {
@@ -25,20 +25,20 @@ LESSON({
     nato: ['NATO', 'alliance', 'The North Atlantic Treaty Organization, a military alliance of the US, Canada and most of Europe. Defense firms in its member countries are targets for Russian spies; APT28 broke into a naval shipbuilder in one of them in 2026.'],
     it: ['IT', 'kind of system', 'Information technology: the computers that handle data, such as email, file servers, laptops and the domain controller. Attackers usually get into the IT network first and move toward [[ot|OT]] from there.'],
     edge: ['edge device', 'device', 'A device at the border between an organization\'s network and the internet, such as a firewall, [[vpn|VPN]] gateway, router or [[sdwan|SD-WAN]] box. Edge devices can be reached from anywhere and rarely run [[edr|EDR]], so state groups such as Volt Typhoon exploit them to get in.'],
-    relay: ['relay network', 'infrastructure', 'A chain of hacked devices that an attacker sends traffic through, so the victim sees only the last device\'s address. Lumen calls Volt Typhoon\'s relay network "Silent Train".'],
+    relay: ['relay network', 'infrastructure', 'A chain of rented servers and hacked devices that an attacker sends traffic through, so the victim sees only the last device\'s address. Lumen calls Volt Typhoon\'s relay network "Silent Train".'],
     lotl: ['living off the land', 'technique', 'Attacking with tools already built into the system, such as `netsh`, `wmic` and `ntdsutil` on Windows, instead of bringing malware. Defenders cannot remove the tools, so they must notice unusual use of them.'],
     dc: ['domain controller', 'server', 'The Windows server that runs Active Directory: it checks every login in the organization and holds the password hashes of every account. An attacker who controls it controls every account.'],
     ntds: ['ntds.dit', 'file', 'The Active Directory database file on a domain controller. It holds the password hashes for every account in the domain, so an attacker who copies it can crack or reuse those passwords.'],
     sdwan: ['SD-WAN', 'system', 'Software-defined wide area network: a system that links an organization\'s sites over the internet and is run from one central controller. Whoever controls the controller controls the network paths of every site.'],
     rmm: ['RMM tool', 'software', 'Remote monitoring and management software that IT staff use to control many computers from one console, such as N-able N-central or AnyDesk. An attacker who takes over the console, or installs such a tool, gets the same remote control.'],
     vps: ['VPS', 'infrastructure', 'Virtual private server: a computer rented by the month from a hosting company. Attackers use them to scan and connect to victims; the 2026 Iranian [[plc|PLC]] campaign used servers leased from European hosting providers.'],
-    projfile: ['project file', 'file', 'The file that holds a PLC\'s program (its logic), settings and tag names. Engineers download it from the PLC and upload changed versions with the vendor\'s software, such as Rockwell\'s Studio 5000 Logix Designer.'],
+    projfile: ['project file', 'file', 'The file that holds a PLC\'s program (its logic), settings and tag names. Engineers upload it from the PLC to a workstation and download changed versions to the PLC with the vendor\'s software, such as Rockwell\'s Studio 5000 Logix Designer.'],
     vpn: ['VPN', 'remote access', 'A virtual private network gateway: the device that lets staff connect to the internal network from outside. Anyone with a valid password can log in through it too, unless it also requires [[mfa|MFA]].'],
     ipaddr: ['IP address', 'network', 'The number that identifies a device on a network, such as 198.51.100.23. Logs record the address that connected, which is the last relay in a chain, not necessarily the attacker.'],
     wiper: ['wiper', 'malware', 'Malware that destroys data or makes disks unreadable, with no offer of recovery. Example: DynoWiper, used against Polish energy companies in December 2025.'],
     ai: ['AI', 'technology', 'Artificial intelligence: software that learns patterns from data, such as large language models that write text and code from a prompt. Example: the AI coding tool a Binance engineer was installing when he downloaded a tampered installer.'],
     deepfake: ['deepfake', 'technique', 'A fake video or voice made with [[ai|AI]] to look and sound like a real person. North Korean hackers used deepfakes of well-known cryptocurrency figures in fake video meetings.'],
-    laptopfarm: ['laptop farm', 'fraud', 'A house where a paid helper keeps laptops that employers mailed to a "remote worker", so a worker abroad can log in to them and appear to work from the US. In October 2026 the FBI searched more than 40 suspected laptop farms in Texas.'],
+    laptopfarm: ['laptop farm', 'fraud', 'A house where a paid helper keeps laptops that employers mailed to a "remote worker", so a worker abroad can log in to them and appear to work from the US. In September 2026 the FBI searched more than 40 suspected laptop farms in Texas.'],
     hotwallet: ['hot wallet', 'cryptocurrency', 'A cryptocurrency wallet whose signing keys stay online so an exchange can pay out withdrawals quickly. In October 2026 the attackers made Binance\'s hot wallets send them funds.'],
     homebrew: ['Homebrew', 'software', 'A widely used package manager for macOS that installs developer tools from the command line. A tampered copy, found through a web search, infected a Binance engineer\'s computer in June 2026.'],
     ssh: ['SSH', 'protocol', 'Secure Shell: an encrypted protocol for logging in to a remote computer and running commands, usually on TCP port 22. It can also carry tunnels, which APT28 used to reach a victim\'s internal network.'],
@@ -61,6 +61,9 @@ LESSON({
     aa26097a: { t: 'Iranian-Affiliated Cyber Actors Exploit Programmable Logic Controllers Across US Critical Infrastructure (AA26-097A, updated July 22, 2026)', by: 'FBI, CISA, NSA, EPA, DOE, CNMF and Treasury', d: '2026-07-22', u: 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-097a' },
     unit42: { t: 'The Evolution of CyberAv3ngers Water and Wastewater Systems Targeting', by: 'Palo Alto Networks Unit 42', d: '2026-11-30', u: 'https://unit42.paloaltonetworks.com/cyberav3ngers-ics-attacks/' },
     mitreC0066: { t: '2026 U.S. Water Utilities Attacks, Campaign C0066', by: 'MITRE ATT&CK', d: '2026-10-13', u: 'https://attack.mitre.org/campaigns/C0066/' },
+    talos: { t: 'Russian state-sponsored espionage group Static Tundra compromises unpatched end-of-life network devices', by: 'Cisco Talos', d: '2025-08-20', u: 'https://blog.talosintelligence.com/static-tundra/' },
+    fbiFSB: { t: 'Russian Government Cyber Actors Targeting Networking Devices, Critical Infrastructure (PSA250820)', by: 'FBI', d: '2025-08-20', u: 'https://www.ic3.gov/PSA/2025/PSA250820' },
+    bleepingAA26: { t: 'US warns of Iranian hackers targeting critical infrastructure', by: 'BleepingComputer', d: '2026-04-07', u: 'https://www.bleepingcomputer.com/news/security/us-warns-of-iranian-hackers-targeting-critical-infrastructure/' },
     npr: { t: 'Hacks on water facilities more widespread than previously thought, new research finds', by: 'NPR', d: '2026-12-09', u: 'https://www.npr.org/2026/12/09/nx-s1-6069939/cyberattack-water-facilities-research' },
     recordFrance: { t: 'France blames Iran for fridge cyberattacks, says some caused fires', by: 'The Record', d: '2026-11-09', u: 'https://therecord.media/france-blames-iran-for-fridge-cyberattacks' },
     dojHandala: { t: 'Justice Department Disrupts Iranian Cyber Enabled Psychological Operations', by: 'US Department of Justice', d: '2026-03-19', u: 'https://www.justice.gov/opa/pr/justice-department-disrupts-iranian-cyber-enabled-psychological-operations' },
@@ -107,8 +110,8 @@ LESSON({
     const GOALS = [['spy', 'Spy'], ['pre', 'Prepare to disrupt'], ['dis', 'Disrupt now'], ['mon', 'Steal money'], ['fri', 'Frighten']];
     const CELL = {
       'cn-spy': { n: 'Salt Typhoon', st: 'China', goal: 'spy',
-        what: 'Salt Typhoon broke into US telecom carriers to steal call records and copy data about court-ordered wiretaps, and in February 2026 the FBI called the threat "still very, very much ongoing"', cite: '[^cisaSalt][^cyberscoopSalt]',
-        rec: ['what: stole call records; copied data about court-ordered wiretaps', 'when: made public in 2024; still ongoing in February 2026', 'attributed_by: FBI and CISA (US government)', 'wording: "PRC-affiliated actors"'] },
+        what: 'Salt Typhoon broke into US telecom carriers to steal call records and copy information about US law enforcement requests made under court orders, and in February 2026 the FBI called the threat "still very, very much ongoing"', cite: '[^cisaSalt][^cyberscoopSalt]',
+        rec: ['what: stole call records; copied data on court-ordered law enforcement requests', 'when: made public in 2024; still ongoing in February 2026', 'attributed_by: FBI and CISA (US government)', 'wording: "PRC-affiliated actors"'] },
       'cn-pre': { n: 'Volt Typhoon', st: 'China', goal: 'prepare to disrupt',
         what: 'Volt Typhoon\'s relay network, which Lumen calls Silent Train, targeted organizations most heavily in Hawaii, California and Texas', cite: '[^lumen]',
         rec: ['what: relay network "Silent Train"; targets concentrated in HI, CA, TX', 'when: November 2023 to July 2026', 'attributed_by: Lumen Black Lotus Labs (a company)', 'basis: watching the relay network from inside a large internet backbone'] },
@@ -116,8 +119,8 @@ LESSON({
         what: 'APT28 broke into a naval shipbuilder, a military aircraft engine maker and a law enforcement agency in two NATO countries', cite: '[^symantec]',
         rec: ['what: espionage at a shipbuilder, an engine maker and a police agency', 'when: July to September 2026', 'attributed_by: Symantec (a company), which calls the group Swallowtail', 'context: the US government says APT28 is a unit of Russia\'s GRU'] },
       'ru-dis': { n: 'Poland attack', st: 'Russia', goal: 'disrupt now',
-        what: 'destructive attacks hit more than 30 Polish wind and solar farms and a heat plant; investigators agree on Russia but not on the unit', cite: '[^certpl][^eset]',
-        rec: ['what: wipers against 30+ wind and solar farms, a manufacturer, a heat plant', 'when: 2025-12-29', 'attributed_by: ESET says Sandworm (medium confidence)', 'disputed_by: CERT Polska, whose evidence points to another Russian cluster'] },
+        what: 'destructive attacks hit at least 30 Polish wind and solar farms and a heat plant; ESET blames Sandworm, while CERT Polska\'s evidence points to a cluster that Cisco and the FBI tie to Russia\'s FSB', cite: '[^certpl][^eset][^talos][^fbiFSB]',
+        rec: ['what: wipers against at least 30 wind and solar farms, a manufacturer, a heat plant', 'when: 2025-12-29', 'attributed_by: ESET says Sandworm (medium confidence)', 'disputed_by: CERT Polska, whose evidence points to Static Tundra, a cluster tied to the FSB'] },
       'ir-dis': { n: 'CyberAv3ngers', st: 'Iran', goal: 'disrupt now',
         what: 'Iranian-affiliated actors rewrote the logic of internet-exposed PLCs at US water, energy and local government sites and disabled shutdown and alarm logic', cite: '[^aa26097a]',
         rec: ['what: changed PLC logic; disabled shutdown and alarm logic', 'when: since at least March 2026', 'attributed_by: FBI, CISA, NSA, EPA, DOE, Cyber Command, Treasury', 'wording: "Iranian-affiliated APT actors"; earlier similar activity by CyberAv3ngers'] },
@@ -125,7 +128,7 @@ LESSON({
         what: 'bomb threats appeared on inmate tablets in jails in Texas, Iowa and Oklahoma; Handala, a persona the Justice Department says Iran\'s MOIS runs, claimed access to the jails\' data', cite: '[^reutersJails][^dojHandala]',
         rec: ['what: bomb threats on inmate tablets; 130 GB of jail data given to Reuters', 'when: reported 2026-12-04', 'attributed_by: Handala\'s own claim, reported by Reuters', 'confirmed: officials in three states confirmed the threats, not who sent them'] },
       'kp-mon': { n: 'TraderTraitor', st: 'North Korea', goal: 'steal money',
-        what: 'North Korean hackers stole more than $6 billion from Binance, the largest cryptocurrency theft on record', cite: '[^apBinance][^recordBinance]',
+        what: 'North Korean hackers stole more than $6 billion from Binance, apparently the largest cryptocurrency theft on record', cite: '[^apBinance][^recordBinance]',
         rec: ['what: more than $6 billion taken from Binance hot wallets', 'when: 2026-10-29', 'attributed_by: FBI (statement on 2026-10-31)', 'aliases: Jade Sleet, PRESSURE CHOLLIMA, UNC4899'] },
     };
     st({
@@ -149,7 +152,7 @@ LESSON({
       ['2026-10-28', 'cn', ['def', 'tel'], 'Lumen: Volt Typhoon targeting concentrated in HI, CA, TX'],
       ['2026-02-19', 'cn', ['tel'], 'FBI: Salt Typhoon threat to telecoms still ongoing'],
       ['2026-10-08', 'cn', ['gov', 'law'], 'US advisory: Integrity Tech-enabled actors hit government, police, schools'],
-      ['2026-02-17', 'cn', ['water'], 'Dragos: VOLTZITE took pipeline alarm and shutdown data'],
+      ['2026-02-17', 'cn', ['water'], 'Dragos: VOLTZITE took alarm data to learn what triggers shutdowns'],
       ['2026-07-22', 'ir', ['water', 'gov'], 'US advisory: Iranian-affiliated actors rewrote PLC logic'],
       ['2026-06-25', 'ir', ['water'], 'Cal Water: Handala claim; investigators found no IT or OT access'],
       ['2026-05-26', 'ir', ['gov'], 'Gambit: LA Metro breach tied to an Iran MOIS-linked group'],
@@ -159,7 +162,7 @@ LESSON({
       ['2026-10-13', 'kp', ['tech'], 'Justice Dept.: North Korean IT workers at more than 70 US companies'],
       ['2026-11-12', 'kp', ['tech'], 'Justice Dept.: FaceStealer fake video calls stole over $400 million'],
       ['2026-10-20', 'ru', ['def', 'law'], 'Symantec: APT28 in a shipbuilder, engine maker, police agency'],
-      ['2025-12-29', 'ru', ['water'], 'Poland: destructive attacks on 30+ wind and solar farms, heat plant'],
+      ['2025-12-29', 'ru', ['water'], 'Poland: destructive attacks on at least 30 wind and solar farms, heat plant'],
       ['2025-12-09', 'ru', ['water'], 'US advisory: pro-Russia hacktivists change settings on exposed HMIs'],
     ];
     const match = (e, s) => (s.who === 'all' || e[1] === s.who) && (s.sec === 'all' || e[2].includes(s.sec));
@@ -183,8 +186,8 @@ LESSON({
       });
     };
     st({
-      text: 'Filter the 2026 events by state or by sector to see which states reached the kinds of organizations California has: water and energy utilities, telecoms, government and schools, police and jails, tech employers and defense firms.',
-      title: 'Which state reached which sector, 2026 (click a box to filter)',
+      text: 'Filter the events of December 2025 to December 2026 by state or by sector to see which states reached the kinds of organizations California has: water and energy utilities, telecoms, government and schools, police and jails, tech employers and defense firms.',
+      title: 'Which state reached which sector, Dec 2025 to Dec 2026 (click a box to filter)',
       state: { who: 'all', sec: 'all' },
       controls: [
         { k: 'who', type: 'choice', label: 'State', options: [['all', 'All'], ...ST4] },
@@ -223,7 +226,7 @@ LESSON({
         quote: 'SecurityWeek, describing the claim (2026-06-25): Handala "said it could have disrupted the water supply after gaining access to Cal Water systems but decided not to do so."\n\nCal Water, describing Mandiant\'s finding: "the threat actor activity was limited to unauthorized access to a small number of specific user accounts within two third-party service provider platforms."' },
       { s: 'One security company assesses it', sub: 'a vendor report or blog', say: 'Gambit Security assesses …',
         ex: 'Gambit Security, a Tel Aviv company, tied the LA Metro breach to Black Shadow, a group linked to Iran\'s MOIS; the FBI declined to comment and LA Metro would not speculate', cite: '[^reutersMetro][^gambit]',
-        quote: 'Gambit Security (2026-05-26): "Our investigation found that Ababil of Minab is unlikely to be a new, standalone hacktivist crew, as they claim."\n\nLA Metro (to Reuters): "Attribution is part of the investigation and we will not speculate."' },
+        quote: 'Gambit Security (2026-05-26): "Our investigation found that Ababil of Minab is unlikely to be a new, standalone hacktivist crew, as they claim."\n\nLA Metro (public statement, April 2026, quoted by Reuters): "Attribution is part of the investigation and we will not speculate."' },
       { s: 'A government agency assesses it', sub: 'a joint advisory or a national agency report', say: 'US agencies assess …',
         ex: 'Seven US agencies "assess" that Iranian-affiliated actors disrupted PLCs; the July 2026 attacks on Minnesota water utilities have not been formally attributed', cite: '[^aa26097a][^mitreC0066]',
         quote: 'AA26-097A (FBI, CISA, NSA, EPA, DOE, CNMF, Treasury): "The authoring agencies assess a group of Iranian-affiliated APT actors is conducting this activity to cause disruptive effects within the United States."' },
@@ -313,7 +316,7 @@ LESSON({
       frames: [
         { cap: 'It gets in by exploiting an [[edge|edge device]] such as a firewall or [[vpn|VPN]], connecting through a hacked home router[^aa24038a].', hl: [0] },
         { cap: 'It explores with Windows\' own commands ([[lotl|living off the land]]) and copies [[ntds|ntds.dit]], the password database, from the [[dc|domain controller]][^aa23144a].', hl: [1, 2, 3, 4, 5] },
-        { cap: 'It studies the [[ot|OT]] side: Dragos saw the matching group VOLTZITE take configuration files and alarm data to learn what would trigger a shutdown[^dragosYIR].', hl: [6] },
+        { cap: 'It studies the [[ot|OT]] side: Dragos saw VOLTZITE, a group that overlaps with Volt Typhoon, take configuration files and alarm data to learn what would trigger a shutdown[^dragosYIR].', hl: [6] },
         { cap: 'It keeps a quiet way back in, such as a port proxy, and waits; it does not disrupt anything yet[^aa23144a].', hl: [7] },
       ],
       draw: (f) => Net({
@@ -340,7 +343,7 @@ net group "Domain Admins" /dom
 Get-EventLog security -instanceid 4624
 cmd /c vssadmin create shadow /for=C: > C:\Windows\Temp\<filename>.tmp
 wmic process call create "cmd.exe /c ntdsutil \"ac i ntds\" ifm \"create full C:\Windows\Temp\Pro"
-# 3. OT study: configuration files, alarm data and network diagrams are copied out
+# 3. OT study (Dragos, VOLTZITE): configuration files and alarm data are copied out
 netsh interface portproxy add v4tov4 listenaddress=0.0.0.0 listenport=9999 connectaddress=<rfc1918 internal ip address> connectport=8443 protocol=tcp` },
     });
 
@@ -353,25 +356,25 @@ netsh interface portproxy add v4tov4 listenaddress=0.0.0.0 listenport=9999 conne
       ['tower', 'Hacked Cambium device', '198.51.100.23'],
     ];
     const Chain = (n) => {
-      const rows = [['attacker', 'Volt Typhoon operator', 'never seen by the victim', 'acc'], ...HOPS.slice(0, n).map(([ic, l, ip], i) => [ic, l, ip, i === n - 1 ? 'acc' : '']), ['firewall', 'Alder County firewall', 'logs only the last address', 'blu']];
+      const rows = [['attacker', 'Volt Typhoon operator', 'never seen by the victim', 'acc'], ['server', 'Rented server outside the US', 'leased, not hacked', ''], ...HOPS.slice(0, n).map(([ic, l, ip], i) => [ic, l, ip, i === n - 1 ? 'acc' : '']), ['firewall', 'Alder County firewall', 'logs only the last address', 'blu']];
       const rh = 44, W = 360;
       return Raw(W, rows.length * rh - 10, (x, y) => rows.map(([ic, l, ip, cls], i) => {
         const yy = y + i * rh;
         let o = Icon(ic, { size: 26, cls }).d(x, yy);
         o += `<text x="${x + 38}" y="${yy + 12}" font-size="12.5" class="bold ${cls === 'acc' ? 'accT' : cls === 'blu' ? 'bluT' : ''}">${esc(l)}</text>`;
-        o += `<text x="${x + 38}" y="${yy + 27}" font-size="11.5" class="${/^\d/.test(ip) ? 'mono' : ''} dim">${esc(ip)}${i === n && cls === 'acc' ? '  ← the address in your log' : ''}</text>`;
-        if (i < rows.length - 1) o += `<path d="M${x + 13} ${yy + 29} V${yy + rh - 2}" class="ln ${i === n ? 'acc' : ''}" marker-end="url(#${i === n ? 'cbA' : 'cbN'})"/>`;
+        o += `<text x="${x + 38}" y="${yy + 27}" font-size="11.5" class="${/^\d/.test(ip) ? 'mono' : ''} dim">${esc(ip)}${i === n + 1 && cls === 'acc' ? '  ← the address in your log' : ''}</text>`;
+        if (i < rows.length - 1) o += `<path d="M${x + 13} ${yy + 29} V${yy + rh - 2}" class="ln ${i === n + 1 ? 'acc' : ''}" marker-end="url(#${i === n + 1 ? 'cbA' : 'cbN'})"/>`;
         return o;
       }).join(''));
     };
     st({
-      text: 'Volt Typhoon reaches victims through a [[relay|relay network]] of {hops} hacked devices, so the [[ipaddr|IP address]] in the victim\'s log belongs to the last hacked device, not to anything in China[^lumen].',
+      text: 'Volt Typhoon reaches victims through a [[relay|relay network]]: a rented [[vps|server]], then {hops} hacked devices, so the [[ipaddr|IP address]] in the victim\'s log belongs to the last hacked device, often one in the US, not to anything in China[^lumen].',
       title: 'A relay chain (made-up example addresses)',
       state: { hops: 4 },
       controls: [{ k: 'hops', type: 'range', min: 1, max: 6, step: 1, label: 'Hacked devices in the chain' }],
       cap: 'Lumen saw chains of four to six hops, rebuilt in under two minutes, with access windows of about four hours on average[^lumen][^cyberscoopST][^nextgovST].',
       draw: (f, s) => Chain(s.hops),
-      art: { title: 'Alder County firewall admin log (example)', lang: 'log', hl: [1], body: (s) => `# what the victim sees\n2026-11-03T14:22:08Z fw01 admin-login user=admin src=${HOPS[s.hops - 1][2]} result=success\n# ${s.hops === 1 ? 'only the operator stands behind this address' : `the other ${s.hops - 1} hacked devices and the operator appear in none of your logs`}` },
+      art: { title: 'Alder County firewall admin log (example)', lang: 'log', hl: [1], body: (s) => `# what the victim sees\n2026-11-03T14:22:08Z fw01 admin-login user=admin src=${HOPS[s.hops - 1][2]} result=success\n# not in your logs: ${s.hops === 1 ? 'the operator and the rented server' : `the operator, the rented server\n# and the other ${s.hops - 1} hacked devices`}` },
     });
 
     const ZD = [
@@ -394,7 +397,7 @@ netsh interface portproxy add v4tov4 listenaddress=0.0.0.0 listenport=9999 conne
     });
 
     st({
-      text: 'Salt Typhoon, a different Chinese group, broke into US telecom carriers to steal call records, reach a few people\'s private communications and copy data about court-ordered wiretaps; in February 2026 the [[fbi|FBI]] called the threat "still very, very much ongoing"[^cisaSalt][^cyberscoopSalt].',
+      text: 'Salt Typhoon, a different Chinese group, broke into US telecom carriers to steal call records, reach a few people\'s private communications and copy information about US law enforcement requests made under court orders; in February 2026 the [[fbi|FBI]] called the threat "still very, very much ongoing"[^cisaSalt][^cyberscoopSalt].',
       title: 'What Salt Typhoon took from carriers',
       frames: [
         { cap: 'It gets in through carriers\' network equipment; an FBI official said basic, unpatched weaknesses were the way in, not zero-days[^cyberscoopSalt].', hl: [0] },
@@ -408,7 +411,7 @@ netsh interface portproxy add v4tov4 listenaddress=0.0.0.0 listenport=9999 conne
           edge: { at: [1, 0], icon: 'router', label: 'Carrier router', cls: 'acc' },
           cdr: { at: [2, 0], icon: 'db', label: 'Call records', cls: f >= 1 ? 'acc' : 'off' },
           comm: { at: [2, 1], icon: 'phone', label: 'Private calls and texts', cls: f >= 2 ? 'acc' : 'off' },
-          li: { at: [1, 1], icon: 'gov', label: 'Court-ordered wiretap data', cls: f >= 3 ? 'acc' : 'off' },
+          li: { at: [1, 1], icon: 'gov', label: 'Court-ordered request data', cls: f >= 3 ? 'acc' : 'off' },
         },
         links: [
           { a: 'st', b: 'edge', label: 'unpatched flaw', cls: 'acc', pkt: f === 0 ? 0.5 : null },
@@ -507,9 +510,9 @@ for when, device, user, src in logins:
       text: 'Since at least March 2026, Iranian-affiliated actors have connected to internet-exposed [[plc|PLCs]] at US water, energy and local government sites, copied their [[projfile|project files]] and changed the logic so that shutdown and alarm functions stopped working[^aa26097a].',
       title: 'The 2026 PLC attack path (example: a pump station)',
       frames: [
-        { cap: 'The actors find PLCs reachable from the internet, sometimes through a cellular modem, on ports 44818 and 2222 (Rockwell), 102 (Siemens) and 502 ([[modbus|Modbus]], used by Schneider)[^aa26097a][^mitreC0066].', hl: [0, 1] },
-        { cap: 'From a rented [[vps|server]] abroad, they use the vendor\'s own engineering software to download the PLC\'s project file[^aa26097a][^unit42].', hl: [2] },
-        { cap: 'They upload changed logic that overrides the instructions keeping the process within safe operating limits[^aa26097a].', hl: [3] },
+        { cap: 'The actors find PLCs reachable from the internet, sometimes through a cellular modem, on ports 44818 and 2222 (Rockwell), 102 (Siemens) and 502 ([[modbus|Modbus]], used by Schneider)[^aa26097a].', hl: [0, 1] },
+        { cap: 'From a rented [[vps|server]] abroad, they use the vendor\'s own engineering software to copy the PLC\'s project file to their server[^aa26097a][^unit42].', hl: [2] },
+        { cap: 'They send changed logic back to the PLC (a "download" in vendor terms) that overrides the instructions keeping the process within safe operating limits[^aa26097a].', hl: [3] },
         { cap: 'Values on the [[hmi|HMI]] are manipulated and alarms are disabled, so operators are not warned when the process becomes unsafe[^aa26097a].', hl: [4] },
       ],
       draw: (f) => Net({
@@ -585,18 +588,18 @@ else:
       { t: 'Feb 28', s: 'US–Iran conflict begins', sub: 'date as given by the Justice Department', who: 'Justice Department', cite: '[^dojHandala]' },
       { t: 'Mar 11', s: 'Handala claims a wiper attack on Stryker', sub: 'a claim; the persona is tied to MOIS', who: 'claim by Handala', cite: '[^techcrunch]' },
       { t: 'Mar 16', s: 'LA Metro detects a breach; Ababil of Minab later claims it', sub: 'one company ties it to MOIS', who: 'claim, then one company (Gambit)', cite: '[^reutersMetro]' },
-      { t: 'Apr 7', s: 'US advisory: Iranian-affiliated actors disrupting PLCs', sub: 'seven US agencies', who: 'US government assessment', cite: '[^aa26097a]' },
+      { t: 'Apr 7', s: 'US advisory: Iranian-affiliated actors disrupting PLCs', sub: 'six US agencies', who: 'US government assessment', cite: '[^aa26097a][^bleepingAA26]' },
       { t: 'Jun 25', s: 'Cal Water: Handala\'s claim far larger than what happened', sub: 'the victim\'s investigation', who: 'victim and Mandiant', cite: '[^swCalWater]' },
-      { t: 'Jul 22', s: 'Advisory update: Siemens and Schneider PLCs; safety logic overridden', sub: 'seven US agencies', who: 'US government assessment', cite: '[^aa26097a]' },
+      { t: 'Jul 22', s: 'Advisory update: Siemens and Schneider PLCs; safety logic overridden', sub: 'seven US agencies: Treasury joined', who: 'US government assessment', cite: '[^aa26097a][^bleepingAA26]' },
       { t: 'Jul 27', s: 'More than 30 Minnesota water utilities locked out of PLCs', sub: 'not formally attributed', who: 'nobody (not formally attributed)', cite: '[^mitreC0066][^npr]' },
       { t: 'Oct', s: 'Refrigeration sabotaged at about 700 French stores', sub: 'France names the IRGC unit Shahid Kaveh on Nov 9', who: 'French government', cite: '[^recordFrance]' },
       { t: 'Nov 30', s: 'Unit 42: CyberAv3ngers had servers ready since January 2024', sub: 'one company', who: 'one company (Unit 42)', cite: '[^unit42]' },
       { t: 'Dec 4', s: 'Bomb threats on jail tablets in Texas, Iowa and Oklahoma', sub: 'Handala claims; officials confirm the threats', who: 'claim by Handala', cite: '[^reutersJails]' },
-      { t: 'Dec 9', s: 'Dragos finds a second July wave with new malware, TURNTAG', sub: 'Dragos names the group STRUVITE', who: 'one company (Dragos)', cite: '[^npr]' },
+      { t: 'Dec 9', s: 'Dragos finds a second July wave with new malware, TURNTAG', sub: 'Dragos names the group STRUVITE; no clear link to CyberAv3ngers', who: 'nobody: Dragos links STRUVITE to no state', cite: '[^npr]' },
     ];
     st({
       text: 'Iran\'s operations against US targets followed the start of the US–Iran conflict on February 28, 2026, and spread from one company to water systems, transit, jails and French stores; drag the event number {upto} to step through the year.',
-      title: 'Iran-linked operations, 2026',
+      title: 'Iran-linked operations and unattributed PLC attacks, 2026',
       state: { upto: 6 },
       controls: [{ k: 'upto', type: 'range', min: 1, max: TL.length, step: 1, label: 'Events shown' }],
       cap: (s) => `**${TL[s.upto - 1].t}:** ${TL[s.upto - 1].s}. Attributed by: ${TL[s.upto - 1].who}${TL[s.upto - 1].cite}.`,
@@ -637,7 +640,7 @@ else:
     });
 
     st({
-      text: 'The same [[irgc|IRGC]] unit reached beyond water: France\'s Cyber Crisis Coordination Centre says Shahid Kaveh sabotaged refrigeration at about 700 French grocery stores in October 2026, causing food losses and at least 15 fires[^recordFrance].',
+      text: 'An [[irgc|IRGC]] unit tied to attacks on US water utilities reached beyond water: France\'s Cyber Crisis Coordination Centre says Shahid Kaveh, which US agencies call CyberAv3ngers, sabotaged refrigeration at about 700 French grocery stores in October 2026, causing food losses and at least 15 fires[^recordFrance][^aa26097a].',
       title: 'France\'s attribution report, November 9, 2026 (summary)',
       draw: () => Doc('Refrigeration sabotage, France', [
         { s: 'Who attributes: France\'s Cyber Crisis Coordination Centre (national cyber agency, military cyber command, two intelligence services)', b: true },
@@ -784,7 +787,7 @@ else:
       { s: 'Last seen Sept 24', sub: 'report Oct 20' },
     ];
     st({
-      text: 'APT28, a unit of Russia\'s [[gru|GRU]], spent from late July to late September 2026 inside a naval shipbuilder in a [[nato|NATO]] country, entering through a Word document with a [[macro]] and leaving an [[ssh|SSH]] tunnel into the internal network[^symantec][^thnAPT28].',
+      text: 'APT28, which the US government says is a unit of Russia\'s [[gru|GRU]], spent from late July to late September 2026 inside a naval shipbuilder in a [[nato|NATO]] country, entering through a Word document with a [[macro]] and leaving an [[ssh|SSH]] tunnel into the internal network[^symantec][^thnAPT28].',
       title: 'APT28 at the shipbuilder, from Symantec\'s report',
       frames: [
         { cap: 'A macro-enabled Word document installs HOOKEDGE, a [[backdoor]] written as a Windows batch script[^thnAPT28].', hl: [0] },
@@ -806,13 +809,13 @@ else:
     });
 
     st({
-      text: 'On December 29, 2025, destructive attacks hit more than 30 Polish wind and solar farms, a manufacturer and a heat plant serving almost half a million customers; power and heat kept flowing, and investigators still disagree on which Russian group did it[^certpl][^eset].',
+      text: 'On December 29, 2025, destructive attacks hit at least 30 Polish wind and solar farms, a manufacturer and a heat plant serving almost half a million customers; power and heat kept flowing, and investigators still disagree on which Russian group did it[^certpl][^eset][^talos].',
       title: 'Three investigators, three answers',
       frames: [
         { cap: 'ESET attributes the [[wiper]] to Sandworm with medium confidence, from overlap with earlier Sandworm wipers[^eset].', hl: [0] },
         { cap: 'Dragos reports that ELECTRUM, a group that overlaps with Sandworm, targeted Polish heat plants and renewable energy systems[^dragosYIR].', hl: [1] },
-        { cap: 'CERT Polska finds that the attack infrastructure overlaps a different Russian cluster, and says it cannot conclusively determine whether Sandworm took part[^certpl].', hl: [2] },
-        { cap: 'All three point to Russia. They disagree on the unit because they weigh different evidence: malware for ESET, infrastructure for CERT Polska. A brief should report both.', hl: [] },
+        { cap: 'CERT Polska finds that the attack infrastructure overlaps the Static Tundra cluster, and says it cannot conclusively determine whether Sandworm took part[^certpl].', hl: [2] },
+        { cap: 'Each answer leads to Russia by a different route: ESET calls Sandworm Russia-aligned, ELECTRUM overlaps Sandworm, and Cisco and the FBI tie Static Tundra to Russia\'s FSB[^eset][^dragosYIR][^talos][^fbiFSB]. They weigh different evidence, malware for ESET and infrastructure for CERT Polska, so a brief should report both.', hl: [] },
       ],
       draw: (f) => Table([
         ['Source', 'Names', 'Main evidence', 'Confidence'],
@@ -859,11 +862,11 @@ else:
       note: 'In the made-up log, the setpoint change shows the operator account, because VNC drives the screen of whoever is logged in.',
     });
     q({
-      q: 'ESET attributes the December 2025 Polish attacks to Sandworm with medium confidence; CERT Polska says the infrastructure matches a different Russian cluster and cannot confirm Sandworm. How should a brief for California utilities describe who did it?',
+      q: 'ESET attributes the December 2025 Polish attacks to Sandworm with medium confidence; CERT Polska says the infrastructure overlaps Static Tundra, a cluster that Cisco and the FBI tie to Russia\'s FSB, and cannot confirm Sandworm. How should a brief for California utilities describe who did it?',
       choices: ['Sandworm attacked Poland.', 'Investigators attribute the attacks to Russian state actors but disagree on the unit: ESET says Sandworm (medium confidence), CERT Polska points to the cluster known as Static Tundra.', 'Nobody knows who attacked Poland.', 'CERT Polska proved ESET wrong.'],
       a: 1,
-      why: 'The brief keeps what the sources agree on (Russia), names each source with its judgment and confidence, and leaves the disagreement visible[^eset][^certpl].',
-      hints: ['That drops the medium confidence and CERT Polska\'s disagreement.', '', 'All three sources point to Russia.', 'CERT Polska says it cannot conclusively determine Sandworm\'s role, which is not the same as disproving it.'],
+      why: 'The brief keeps what the sources point to (Russian state actors), names each source with its judgment and confidence, and leaves the disagreement visible[^eset][^certpl][^talos].',
+      hints: ['That drops the medium confidence and CERT Polska\'s disagreement.', '', 'Each source leads to a group tied to Russia.', 'CERT Polska says it cannot conclusively determine Sandworm\'s role, which is not the same as disproving it.'],
     });
 
     // ================================================================ 7. names (detail)

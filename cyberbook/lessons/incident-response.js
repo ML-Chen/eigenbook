@@ -7,10 +7,10 @@ LESSON({
   card: 'Respond to the Alder County ransomware attack hour by hour: isolate, close every way back in, scope, keep the evidence, notify, and rebuild.',
   summary: 'Monday 07:00: ransom notes on 42 county servers. Choose the containment actions, scope the damage, keep the evidence and decide who to tell, and see what each choice does to the attacker and to county services.',
   keyPoints: [
-    'In the first hour, cut infected machines off the network but leave them running, plan by phone rather than county email, and call the FBI and CISA: powering off destroys memory evidence, and an attacker who reads the plan can strike first[^srguide].',
+    'In the first hours, cut infected machines off the network but leave them running, plan by phone rather than county email, and call the FBI and CISA: powering off destroys memory evidence, and an attacker who reads the plan can strike first[^srguide].',
     'Containment must close every way back in at once: remote access, back doors such as AnyDesk, the accounts the attacker used and, after a [[dcsync|DCSync]], every password in the domain plus the [[krbtgt]] key, reset twice 10 hours apart[^krbtgt][^krbfaq].',
-    'Patching and restoring do not evict an attacker: stolen keys and passwords keep working after a patch, and a backup made after the break-in brings the attacker\'s accounts back with the data[^sophosn][^huntress].',
-    'Collect evidence from the most volatile first (memory, then disk, then logs that expire), record a [[sha256|SHA-256]] hash of each copy, and do not reimage before that; state agencies need approval first[^rfc3227][^simm].',
+    'Patching and restoring do not evict an attacker: stolen machine keys keep working after a patch and come back with a restore[^sophosn][^huntress], and a backup made after the break-in also brings back accounts the attacker added.',
+    'Collect evidence from the most volatile first (memory, then disk, then logs that expire), record a checksum such as a [[sha256|SHA-256]] hash of each copy, and do not reimage before that; state agencies need approval first[^rfc3227][^simm].',
     'California agencies, counties included, must tell residents whose personal information was taken "in the most expedient time possible and without unreasonable delay"; paying a ransom does not remove that duty and risks sanctions penalties[^civ][^ofac].',
   ],
   defs: {
@@ -50,7 +50,7 @@ LESSON({
     aar: ['after-action report', 'document', 'The written review made after an incident: what happened and when, what went well, what did not, and a list of fixes, each with an owner and a date.'],
     rmm: ['remote access tool', 'software', 'Software such as AnyDesk, TeamViewer or ScreenConnect that lets someone control a computer over the internet. IT staff use it for support; attackers install it as a back door. Also called RMM (remote monitoring and management) software.'],
     esf18: ['CA-ESF 18', 'state plan', 'The Cybersecurity Annex to California\'s State Emergency Plan (Cal OES, 2020). It sets how the state coordinates its response to cyber incidents and defines severity levels 0 to 5.'],
-    sp80061: ['SP 800-61 Rev. 3', 'NIST guideline', 'NIST\'s incident response guide, revised in April 2025. It replaced the old four-phase lifecycle with the six functions of the NIST Cybersecurity Framework 2.0.'],
+    sp80061: ['SP 800-61 Rev. 3', 'NIST guideline', 'NIST\'s incident response guide, revised in April 2025. It organizes its guidance around the six functions of the NIST Cybersecurity Framework 2.0 instead of the old four-phase lifecycle, though organizations may use any model that suits them.'],
     lsaprot: ['LSA protection', 'Windows setting', 'A Windows setting (RunAsPPL) that runs LSASS, the process holding signed-in users\' credentials, as a protected process, so other programs cannot read its memory.'],
   },
   sources: {
@@ -74,7 +74,7 @@ LESSON({
   },
   build(ch, st, q) {
     // ============================================================ chapter 1
-    ch('The first hour: isolate, preserve, call');
+    ch('The first hours: isolate, preserve, call');
 
     const R72 = [
       { t: 'Mon 07:00', s: 'Ransom notes on 42 county servers', sub: 'The help desk calls the IT director at home' },
@@ -84,7 +84,7 @@ LESSON({
       { t: 'Mon 10:05', s: 'Memory and logs collected', sub: 'From FS01, PKS-WS-114 and DC01, with a SHA-256 hash for each file' },
       { t: 'Tue 14:00', s: 'Scope found: itadmin, AnyDesk, DCSync', sub: 'Every password in the domain must be treated as stolen' },
       { t: 'Wed 04:00', s: 'Second krbtgt reset; password resets begin', sub: 'The first krbtgt reset was Tuesday at 18:00' },
-      { t: 'Thu 07:00', s: 'Hour 72: dispatch and email back', sub: 'Rebuilt from clean images and the December 5 offline copy; court e-filing still down' },
+      { t: 'Thu 07:00', s: 'Hour 72: dispatch and office email back', sub: 'Dispatch rebuilt from clean images and the December 5 offline copy; court e-filing still down' },
     ];
     st({
       text: 'The response to the [[alder]] [[ransomware]] attack traced in [[@intrusion|the intrusion lesson]] starts when staff find the ransom notes, and its first 72 hours decide whether the attacker is truly out and how much evidence survives.',
@@ -97,7 +97,7 @@ LESSON({
         { cap: '10:05: responders copy the memory and event logs of three key machines and record a SHA-256 hash of every file.', hl: [6], ms: 2600 },
         { cap: 'Tuesday 14:00: scoping finds the itadmin account, AnyDesk on FS01 and the DCSync, so every password in the domain counts as stolen.', hl: [7], ms: 3000 },
         { cap: 'Tuesday 18:00 and Wednesday 04:00: the krbtgt password is reset twice, 10 hours apart, and every other password reset begins.', hl: [8, 9], ms: 3000 },
-        { cap: 'Thursday 07:00, hour 72: dispatch and email run again on rebuilt servers. Full recovery will take weeks.', hl: [10], ms: 3000 },
+        { cap: 'Thursday 07:00, hour 72: dispatch runs again on rebuilt servers, and staff can reach email from county offices again. Full recovery will take weeks.', hl: [10], ms: 3000 },
       ],
       draw: (f) => Timeline(R72, { upto: f, on: f, width: 460 }),
       art: {
@@ -113,7 +113,7 @@ Mon 10:05  Memory images: FS01, PKS-WS-114, DC01; SHA-256 recorded for each
 Tue 14:00  Found: itadmin in Domain Admins, AnyDesk on FS01, 4662 replication by adm_rgarcia
 Tue 18:00  krbtgt reset 1
 Wed 04:00  krbtgt reset 2; password resets begin
-Thu 07:00  Dispatch (CAD) and email restored; court e-filing pending`,
+Thu 07:00  Dispatch (CAD) rebuilt; email reachable from offices; court e-filing pending`,
       },
     });
 
@@ -264,9 +264,10 @@ Thu 07:00  Dispatch (CAD) and email restored; court e-filing pending`,
         { a: 1, b: 0, label: 'rejected', ret: true, cls: 'blu' },
       ], f, { gx: 230, tw: 80 }),
       art: {
-        title: 'Checking the resets in PowerShell (example output)',
+        title: 'Checking the resets in PowerShell (example output of three runs)',
         lang: 'sh',
         body: String.raw`PS> Get-ADUser krbtgt -Properties PasswordLastSet | Select-Object Name, PasswordLastSet
+# run before the resets and after each one; the three results:
 
 Name   PasswordLastSet
 ----   ---------------
@@ -278,11 +279,11 @@ krbtgt 12/16/2026 4:01:30 AM      # after reset 2, 10 hours later`,
     });
 
     st({
-      text: 'Patching does not evict an attacker: in December 2026 attackers exploiting NemesIIS ([[cve|CVE]]-2026-142748) in ASP.NET stole servers\' [[machinekey|machine keys]], which let them run code again on servers patched afterward[^sophosn][^huntress].',
+      text: 'Patching does not evict an attacker: in December 2026 attackers exploiting NemesIIS ([[cve|CVE]]-2026-142748) in ASP.NET stole servers\' [[machinekey|machine keys]], which could let them run code again even on servers patched afterward[^sophosn][^huntress].',
       title: 'A county web server, web01, after a NemesIIS break-in (example)',
       state: { patch: false, rot: false },
       controls: [
-        { k: 'patch', type: 'toggle', label: 'Install the December 8 .NET update' },
+        { k: 'patch', type: 'toggle', label: 'Install the December 8 .NET update and restart' },
         { k: 'rot', type: 'toggle', label: 'Generate new machine keys' },
       ],
       cap: (s) => (!s.patch && !s.rot ? 'Both ways in work: the flaw is open and the attacker holds the server\'s keys.'
@@ -310,7 +311,7 @@ krbtgt 12/16/2026 4:01:30 AM      # after reset 2, 10 hours later`,
       { t: 'by Aug 8', s: 'The city shuts down its entire IT network', sub: 'To contain the threat and preserve evidence for a federal investigation' },
       { t: 'Aug 8', s: 'Dispatchers take calls through the Solano County dispatch center', sub: 'Police and fire keep responding; online city services are down' },
       { t: 'Aug 8', s: '11 a.m.: City Council declares a State of Emergency', sub: 'Under Government Code 8630, to get emergency support quickly and recover costs' },
-      { t: 'Aug 8', s: 'Emergency Operations Center activated', sub: 'Working with the FBI, DHS and Cal OES' },
+      { t: 'by Aug 8', s: 'Emergency Operations Center activated', sub: 'Working with the FBI, DHS and Cal OES' },
     ];
     st({
       text: 'A real California city made the same trade in August 2026: Suisun City shut down its entire IT network to contain malware and preserve evidence, moved 911 calls to the county dispatch center, and declared a local emergency[^suisun].',
@@ -404,8 +405,9 @@ for rnd in range(1, ROUNDS + 1):
 
 TimeCreated            Service  Path
 -----------            -------  ----
+12/13/2026 10:04:31 PM PSEXESVC %SystemRoot%\PSEXESVC.exe
 12/12/2026 5:15:41 AM  AnyDesk  "C:\ProgramData\AnyDesk\AnyDesk.exe"
-12/12/2026 12:04:22 AM PSEXESVC %SystemRoot%\PSEXESVC.exe`, 'AnyDesk and PsExec\'s PSEXESVC, both installed by the attacker early on Saturday ([[eventid|event]] 7045).'],
+12/12/2026 12:04:22 AM PSEXESVC %SystemRoot%\PSEXESVC.exe`, 'AnyDesk and PsExec\'s PSEXESVC, installed by the attacker early on Saturday, and PSEXESVC again at 22:04 on Sunday, when PsExec launched the encryptor ([[eventid|event]] 7045).'],
       ['Scheduled tasks not from Microsoft', 'FS01', String.raw`PS> Get-ScheduledTask | Where-Object TaskPath -notlike '\Microsoft\*' |
       Select-Object TaskName, TaskPath, State
 
@@ -537,11 +539,11 @@ C:\> wevtutil epl System E:\IR\FS01-System.evtx
 PS> Get-FileHash -Algorithm SHA256 E:\IR\*.evtx`],
       ['VPN gateway logs', 'when and from where each session came', 'Copy asa01\'s syslog files for December from the syslog server; they hold the 113039 and 722051 records that tie 10.20.250.14 to jlee.', '# copy asa01 syslog files for 2026-12-01 to 2026-12-14 from the syslog server to E:\\IR\\vpn\\'],
       ['Firewall logs', 'how much data left, and to where', 'Export now: in this example the firewall keeps only 7 days, so the logs from Friday disappear next Friday.', '# export fw01 logs for 2026-12-11 to 2026-12-14 to E:\\IR\\fw\\ today'],
-      ['The encryptor, a ransom note, some encrypted files', 'which ransomware family; whether a decryptor exists', 'Federal partners may know a decryptor for the family; CISA advises asking them even if you can restore[^srguide].', String.raw`PS> Get-FileHash -Algorithm SHA256 C:\Windows\svc64.exe, \\FS01\HR\README_ALDER.txt`],
+      ['The encryptor, a ransom note, some encrypted files', 'which ransomware family; whether a decryptor exists', 'Federal partners may know a decryptor for the family; CISA advises asking them even if mitigation actions are possible[^srguide].', String.raw`PS> Get-FileHash -Algorithm SHA256 C:\Windows\svc64.exe, \\FS01\HR\README_ALDER.txt`],
       ['SIEM and EDR records', 'events copied off machines before logs were cleared', 'Export the SIEM\'s copy for the affected machines, from before the first login to now.', 'SecurityEvent\n| where TimeGenerated > datetime(2026-12-11)\n| where Computer in ("FS01", "BK01", "DC01", "PKS-WS-114")'],
     ];
     st({
-      text: 'Each kind of evidence answers a different question; CISA asks for a system image and memory capture of a sample of affected machines, the relevant logs, and samples of the malware[^srguide].',
+      text: 'Each kind of evidence answers a different question; CISA asks for a system image and memory capture of a sample of affected machines, the relevant logs, and samples of any "precursor" malware that came before the ransomware[^srguide].',
       title: 'Click an item to see how it is collected (example)',
       state: { c: 0 },
       cap: (s) => COL[s.c][2],
@@ -561,7 +563,7 @@ PS> Get-FileHash -Algorithm SHA256 E:\IR\*.evtx`],
         const at = 61 + 24 * s.wait, pct = (h) => Math.round((Math.max(0, 52 - Math.max(0, at - h)) / 52) * 100);
         return { fwPct: pct(24 * s.fw), vpnPct: pct(24 * 90), dcPct: pct(24 * 4) };
       },
-      cap: 'Missing logs were the second most common contributing problem in Sophos\'s 2025 cases, and losses to short retention doubled from the year before, mostly at firewalls that kept 7 days of logs by default, or even 24 hours[^sophos]. CISA asks responders to preserve evidence that is "limited in retention" first[^srguide].',
+      cap: 'Missing logs were the second most common contributing problem in Sophos\'s 2025 cases, and retention problems doubled from the year before, a rise driven largely by firewalls that kept logs for 7 days by default, or even 24 hours[^sophos]. CISA asks responders to preserve evidence that is "highly volatile in nature—or limited in retention", such as data in firewall log buffers[^srguide].',
       draw: (f, s) => Bars([
         { label: 'Firewall', v: s.fwPct, text: s.fwPct + '%', cls: s.fwPct < 100 ? 'acc' : 'blu' },
         { label: 'VPN gateway (90 days)', v: s.vpnPct, text: s.vpnPct + '%', cls: 'blu' },
@@ -590,7 +592,7 @@ for name, hours in keeps.items():
     const H41 = 'cee5eccca3c8a8361071bfbe1957f647bc1b8985874892497af671cb7b301bea', H42 = '4082722c469ff096da035957bc516add9d3da60062cac98be5ed7c7f566a3ca8';
     const short = (h) => h.slice(0, 12) + '…' + h.slice(-4);
     st({
-      text: 'A [[custody|chain-of-custody]] record lists who collected each item, when, and who has held it since, with a [[sha256]] hash taken at collection; recomputing the hash later proves the copy is unchanged[^rfc3227].',
+      text: 'A [[custody|chain-of-custody]] record lists who collected each item, when, and who has held it since; RFC 3227 also advises a checksum at collection, such as a [[sha256]] hash, and recomputing it later shows the copy is unchanged[^rfc3227].',
       title: 'Chain-of-custody form (example)',
       state: { edit: false },
       controls: [{ k: 'edit', type: 'toggle', label: 'Someone changes one character in the file' }],
@@ -656,15 +658,14 @@ print(hashlib.sha256(image).hexdigest())
         : 'A state agency follows [[simm|SIMM 5340-A]]: a report outside Cal-CSIRS does not count, and [[ois|OIS]] reviews notices to residents before they go out[^simm].'),
       draw: (f, s) => Table([['Who', 'When', 'How'], ...NOTE[s.who]], { colW: [170, 140, 150], size: 12, hi: s.who === 'county' ? { 6: 'acc', 7: 'acc' } : { 1: 'acc', 2: 'acc', 3: 'acc' } }),
       art: {
-        title: 'Headings the breach notice must use, Civil Code 1798.29(d)',
+        title: 'Title and headings the breach notice must use, Civil Code 1798.29(d)(1)',
         lang: 'text',
-        body: `NOTICE OF DATA BREACH
-What Happened?
-What Information Was Involved?
-What We Are Doing.
-What You Can Do.
-Other Important Information.
-For More Information.`,
+        body: `Notice of Data Breach
+What Happened
+What Information Was Involved
+What We Are Doing
+What You Can Do
+For More Information`,
       },
     });
 
@@ -754,7 +755,7 @@ For More Information.`,
       { t: 'Sat Nov 21', lost: '22.9', back: [], d: '2026, 11, 21' },
       { t: 'Sat Nov 28', lost: '15.9', back: [], d: '2026, 11, 28' },
       { t: 'Sat Dec 5', lost: '8.9', back: [], d: '2026, 12, 5' },
-      { t: 'Sat Dec 12', lost: '1.9', back: ['the itadmin account (Domain Admin)', 'the PSEXESVC service on FS01'], d: '2026, 12, 12' },
+      { t: 'Sat Dec 12', lost: '1.9', back: ['the itadmin account (Domain Admin)'], d: '2026, 12, 12' },
     ];
     st({
       text: 'Choosing a [[restorepoint|restore point]] is a trade: the {cp} copy loses {lost} days of work and brings back {backs}; and restoring never changes a stolen password, so every password is reset after any restore.',
@@ -762,7 +763,7 @@ For More Information.`,
       state: { rp: 2 },
       controls: [{ k: 'rp', type: 'range', min: 0, max: 3, step: 1, label: 'Restore from', fmt: (v) => RP[v].t }],
       calc: (s) => ({ cp: RP[s.rp].t, lost: RP[s.rp].lost, backs: RP[s.rp].back.length ? list(RP[s.rp].back) : 'nothing the attacker added' }),
-      cap: (s) => (s.rp === 3 ? 'The newest copy was made 7 hours after the break-in, so restoring it brings back the attacker\'s own Domain Admin account.' : 'This copy predates the break-in on Friday, December 11, so it is clean of the attacker\'s additions, but every hash in it is one the attacker already holds.'),
+      cap: (s) => (s.rp === 3 ? 'The newest copy was made 7 hours after the break-in, so restoring it brings back the attacker\'s own Domain Admin account.' : 'This copy predates the break-in on Friday, December 11, so it is clean of the attacker\'s additions, but almost every hash in it is one the attacker already holds.'),
       draw: (f, s) => Table([['Offline copy', 'Work lost', 'Brings back'], ...RP.map((r, i) => [{ s: r.t, set: ['rp', i] }, { s: r.lost + ' days', set: ['rp', i] }, { s: r.back.length ? r.back.join('; ') : 'nothing the attacker added', set: ['rp', i] }])],
         { colW: [110, 90, 250], hi: { [s.rp + 1]: s.rp === 3 ? 'acc' : 'blu' } }),
       art: {
@@ -773,7 +774,6 @@ For More Information.`,
 encrypted = datetime(2026, 12, 13, 22, 4)        # Sunday 22:04 PST
 planted = {                                       # what the attacker added, and when (PST)
     "the itadmin account (Domain Admin)": datetime(2026, 12, 11, 23, 5),
-    "the PSEXESVC service on FS01": datetime(2026, 12, 12, 0, 4),
     "AnyDesk on FS01": datetime(2026, 12, 12, 5, 15),
 }
 restore_point = datetime(${RP[s.rp].d}, 1, 0)     # weekly offline copy, Saturday 01:00
@@ -785,12 +785,12 @@ for thing, when in planted.items():
         print("comes back with the copy:", thing)
 # prints:
 # work lost: ${RP[s.rp].lost} days${RP[s.rp].back.map((b) => '\n# comes back with the copy: ' + b).join('')}`,
-        hl: [8],
+        hl: [7],
       },
     });
 
     const IDN = [
-      ['krbtgt', '1', 'reset twice, 10 hours apart', 'tickets issued before a reset stop working, so users sign in again.', 'reset in Active Directory Users and Computers (View > Advanced Features > Users > krbtgt > Reset Password), wait 10 hours, reset again'],
+      ['krbtgt', '1', 'reset twice, 10 hours apart', 'little with the 10-hour wait, because tickets made before the first reset expire before the second; Microsoft\'s field team has seen some non-Windows clients unable to get new tickets until their old ones expire[^krbfaq].', 'reset in Active Directory Users and Computers (View > Advanced Features > Users > krbtgt > Reset Password), wait 10 hours, reset again'],
       ['Admin accounts', '9', 'new accounts made from a clean admin workstation; old ones disabled', 'admin tools and scripts, until they use the new accounts.', String.raw`PS> Disable-ADAccount -Identity adm_rgarcia`],
       ['Service accounts', '85', 'new random password, then update each program that uses the account', 'each program that uses the account, such as the backup job, until it has the new password.', String.raw`PS> Set-ADAccountPassword -Identity svc_backup -Reset -NewPassword (Read-Host -AsSecureString "New password")
 C:\> sc.exe config AlderBackup obj= "ALDER\svc_backup" password= "<new password>"`],
@@ -805,7 +805,7 @@ PS> Set-ADUser -Identity jlee -ChangePasswordAtLogon $true`],
       cap: (s) => `How to reset: ${IDN[s.k][2]}. What breaks: ${IDN[s.k][3]}`,
       draw: (f, s) => Table([['Account kind', 'How many'], ...IDN.map((r, i) => [{ s: r[0], set: ['k', i] }, { s: r[1], set: ['k', i], mono: true }])], { colW: [220, 110], hi: { [s.k + 1]: 'acc' } }),
       art: { title: 'Commands (example)', lang: 'sh', body: (s) => IDN[s.k][4] },
-      note: 'CISA advises issuing the password resets once the environment has been fully cleaned and rebuilt, so the attacker cannot collect the new passwords[^srguide].',
+      note: 'CISA advises issuing the password resets once the environment has been fully cleaned and rebuilt[^srguide]; Alder County starts them once every known way in is closed and the domain controllers are clean, so the attacker cannot collect the new passwords.',
     });
 
     const WCOL = [['Clean domain controllers'], ['krbtgt reset twice', 'Backup server'], ['Sheriff dispatch (CAD)', 'Payroll', 'Court e-filing', 'Email']];
@@ -871,7 +871,7 @@ while ts.is_active():
       ['Desktop users were local administrators', 'Remove local admin rights; turn on LSA protection', 'at hour 3.5, jlee\'s rights let the attacker copy LSASS memory.', 'Desktop team, 2027-02-28'],
       ['The help desk signed in to desktops as Domain Admins', 'Separate desktop-only admin accounts', 'at hour 3.5, a Domain Admin\'s hash was waiting in that memory.', 'IT security, 2027-01-31'],
       ['No alarm when Domain Admins changed', 'Alert on event 4728 for Domain Admins', 'at hour 5, itadmin joined Domain Admins unnoticed.', 'SIEM team, 2027-01-15'],
-      ['Command lines not logged; server logs not copied off', 'Command-line auditing; send server logs to the SIEM; keep firewall logs 90 days', 'from hour 26 to 40, which folders left and who cleared the logs had to be pieced together.', 'SIEM team, 2027-03-31'],
+      ['Command-line auditing and SIEM forwarding on only some servers; firewall logs kept 7 days', 'Command-line auditing on every server; send all server logs to the SIEM; keep firewall logs 90 days', 'from hour 26 to 40, the story could be rebuilt only from the servers that happened to forward their logs.', 'SIEM team, 2027-03-31'],
       ['Backups deletable with a domain account', 'Keep offline or immutable copies, managed outside the domain', 'at hour 40, the backups on BK01 were deleted; only the offline copies survived.', 'Infrastructure, 2027-03-31'],
     ];
     st({
@@ -892,7 +892,7 @@ while ts.is_active():
       q: 'The recovery lead wants to restore DC01 from the December 12 copy because it loses the least work. What else must happen?',
       choices: ['Nothing: a copy from before the encryption is clean', 'Remove itadmin, which the copy brings back, and reset every password including krbtgt twice, because the copy holds the stolen hashes', 'Use the November 21 copy instead, which makes the password resets unnecessary'],
       a: 1,
-      why: 'The December 12 copy was made after the attacker created itadmin, so it brings the account back. Every copy, old or new, holds the same password hashes the attacker took on Friday, so resets are needed whatever copy is used.',
+      why: 'The December 12 copy was made after the attacker created itadmin, so it brings the account back. Every copy holds the password hashes the attacker took on Friday, or older ones for the few passwords changed since, so resets are needed whatever copy is used.',
       hints: ['The encryption was Sunday, but the break-in was Friday.', '', 'An older copy avoids itadmin, but its passwords are still the ones the attacker stole.'],
     });
 
@@ -908,7 +908,7 @@ while ts.is_active():
       ['Recover (RC)', 'Containment, Eradication and Recovery', 'assets and operations affected by an incident are restored', 'the recovery waves'],
     ];
     st({
-      text: '[[sp80061]] retired the old four-phase incident response lifecycle and ties response to the six functions of the [[csf]]: Govern, Identify and Protect prepare, Detect, Respond and Recover handle the incident, and improvement runs through all of them[^nist].',
+      text: '[[sp80061]] builds its guidance on the six functions of the [[csf]] instead of the old four-phase lifecycle: Govern, Identify and Protect prepare, Detect, Respond and Recover handle the incident, and improvement runs through all of them; organizations may still use any model that suits them[^nist].',
       title: 'Click a CSF 2.0 function',
       state: { fn: 4 },
       cap: (s) => `${CSF[s.fn][0]}: ${CSF[s.fn][2]}. At Alder County: ${CSF[s.fn][3]}.`,
@@ -940,11 +940,11 @@ Post-Incident Activity                   -> Identify (Improvement)`,
 
     const PUB = 'public health or safety, national or economic security, foreign relations, civil liberties or public confidence';
     const SEV = [
-      ['0', 'Steady state', 'routine watch', 'routine watch and warning'],
+      ['0', 'Steady state', 'unsubstantiated or inconsequential', 'an unsubstantiated or inconsequential event; routine watch and warning'],
       ['1', 'Low', 'unlikely to affect the public', 'unlikely to affect ' + PUB],
       ['2', 'Medium', 'may affect the public', 'may affect ' + PUB],
       ['3', 'High', 'likely demonstrable effect', 'likely to have a demonstrable effect on ' + PUB + '; federal involvement possible'],
-      ['4', 'Severe', 'likely significant effect', 'likely to have a significant effect on ' + PUB],
+      ['4', 'Severe', 'likely significant effect', 'likely to have a significant effect on public health or safety, national or economic security, foreign relations or civil liberties'],
       ['5', 'Emergency', 'imminent threat', 'an imminent threat to wide-scale critical infrastructure services, state government security or the lives of Californians'],
     ];
     st({
@@ -957,7 +957,7 @@ Post-Incident Activity                   -> Identify (Improvement)`,
     });
 
     q({
-      q: 'Hour 30. A reporter asks the county\'s PIO: "Was residents\' personal data stolen?" The team knows 380 GiB went to a cloud storage account but has not yet listed the files. What should the PIO say?',
+      q: 'Tuesday 13:00, hour 30 of the response. A reporter asks the county\'s PIO: "Was residents\' personal data stolen?" The team knows 380 GiB went to a cloud storage account but has not yet listed the files. What should the PIO say?',
       a: 'Something like: "We know data was copied from one of our file servers. We are working with the FBI and CISA to identify exactly what was taken, and we will notify every person whose personal information was involved, as state law requires. The next update is at 5 p.m." It confirms what is known (data left), does not guess at what is not (whose data), does not deny, and commits to notification and a next update.',
       why: 'Denying too early ("no personal data was accessed") is the mistake most likely to have to be taken back; Civil Code 1798.29 requires notice once personal information is reasonably believed to have been taken.',
     });

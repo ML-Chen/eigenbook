@@ -9,8 +9,8 @@ LESSON({
   keyPoints: [
     'When attacks are rare, most alerts are false: a rule that catches 90% of attack events and wrongly flags 0.1% of normal ones, run on a million events holding 10 attack events, raises about 1,009 alerts, and 9 are real.',
     'Judge a detection, or an AI that triages alerts, by [[recall]] (share of attacks caught) and [[precision]] (share of alerts that are real), never by accuracy: a rule that never alerts is 99.999% accurate.',
-    'Each question needs its own log: sign-in records say who got in, process records say what ran, [[dns]] and [[proxy]] logs say where a machine reached out; by default Windows does not record which programs start[^mscmd].',
-    'A [[sigma]] rule states a detection once and compiles to each [[siem|SIEM]]\'s query language, such as [[kql]]; test it on known-bad and known-good records, and tune it narrowly, because every [[exclusion]] is a blind spot[^sigmaspec][^pysigmak].',
+    'Each question needs its own log: sign-in records say who got in, process records say what ran, [[dns]] and [[proxy]] logs say where a machine reached out; by default Windows writes no log event when a program starts[^mscmd][^auditrec].',
+    'A [[sigma]] rule states a detection once and compiles to many [[siem|SIEMs]]\' query languages, such as [[kql]]; test it on known-bad and known-good records, and tune it narrowly, because every [[exclusion]] is a blind spot[^sigmaspec][^pysigmak].',
     'An AI agent must not close alerts on its own: in one 2026 study, five common [[llm]] triage designs each missed at least 40.4% of attack-related alerts, more often after a search returned no records[^alertbench].',
   ],
   defs: {
@@ -29,7 +29,7 @@ LESSON({
     kql: ['KQL', 'query language', 'Kusto Query Language, used by Microsoft Sentinel, Defender XDR advanced hunting and Azure Monitor. A query names a table and pipes it through operators, for example SigninLogs | where ResultType == "50126".'],
     exclusion: ['exclusion', 'rule tuning', 'A condition added to a detection rule so it ignores known harmless activity, such as one scheduled job\'s exact command line. Every exclusion is also a place an attacker can hide.'],
     hunting: ['threat hunting', 'SOC task', 'Searching stored logs for signs of an intruder that no alert caught, usually starting from a new report, such as "did any of our IIS servers write a file with these NemesIIS hashes?"'],
-    w3wp: ['w3wp.exe', 'Windows process', 'The IIS worker process: the program that runs web applications on a Microsoft IIS server, one per application pool. Commands run by a web shell on IIS appear as children of w3wp.exe.'],
+    w3wp: ['w3wp.exe', 'Windows process', 'The IIS worker process: the program that runs web applications on a Microsoft IIS server, normally one per application pool. Commands run by a web shell on IIS appear as children of w3wp.exe.'],
     iis: ['IIS', 'software', 'Internet Information Services, Microsoft\'s web server for Windows. Many county and city websites and permit portals built with ASP.NET run on it.'],
     webshell: ['web shell', 'malware', 'A small script an attacker places on a web server so that later web requests can run commands on that server, for example an .aspx file that runs whatever command arrives in a form field.'],
     nemesiis: ['NemesIIS', 'vulnerability', 'Nickname for CVE-2026-142748, a December 2026 flaw in classic ASP.NET on Microsoft IIS that let attackers run code on a web server without logging in. It was exploited within a day of Microsoft\'s fix.'],
@@ -40,7 +40,7 @@ LESSON({
     entra: ['Entra ID', 'cloud identity service', 'Microsoft\'s cloud identity service, formerly Azure Active Directory, which signs users in to Microsoft 365 and other apps. Its sign-in logs record every attempt with a result code.'],
     json: ['JSON', 'data format', 'JavaScript Object Notation: a text format of named fields and lists, such as {"eventName": "ConsoleLogin"}. Most cloud logs use it.'],
     spray: ['password spraying', 'attack technique', 'Trying one or a few common passwords against many accounts, so that no single account fails often enough to lock (ATT&CK T1110.003).'],
-    alertbench: ['ALERT-BENCH', 'research benchmark', 'A test bed described in an October 2026 preprint: it replays four days of enterprise logs, including a multi-stage attack, through a live SIEM and scores LLM triage agents on 1,247 alerts.'],
+    alertbench: ['Alert-Bench', 'research benchmark', 'A test bed described in an October 2026 preprint: it replays four days of enterprise logs, including a multi-stage attack, through a live SIEM and scores LLM triage agents on 1,247 alerts.'],
   },
   sources: {
     alertbench: { t: 'From Investigation Failures to Reliable SOC Agents: Understanding and Improving LLM-Based Alert Triage (arXiv 2610.10608)', by: 'S. A. Tsegai, A. Kantchelian, D. Yao, P. Gao', d: '2026-10-07', u: 'https://arxiv.org/abs/2610.10608' },
@@ -60,6 +60,10 @@ LESSON({
     ms4732: { t: '4732(S): A member was added to a security-enabled local group', by: 'Microsoft Learn', u: 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4732' },
     ms4769: { t: '4769(S, F): A Kerberos service ticket was requested', by: 'Microsoft Learn', u: 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769' },
     ms1102: { t: '1102(S): The audit log was cleared', by: 'Microsoft Learn', u: 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1102' },
+    auditrec: { t: 'Audit Policy Recommendations', by: 'Microsoft Learn', d: '2025-06-13', u: 'https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/audit-policy-recommendations' },
+    gpaudit: { t: 'Configure audit policy (training module, Understand Active Directory security policies)', by: 'Microsoft Learn', d: '2026-07-01', u: 'https://learn.microsoft.com/en-us/training/modules/understand-active-directory-security-policies/5-configure-audit-policy' },
+    mdeevents: { t: 'DeviceEvents table in the advanced hunting schema', by: 'Microsoft Learn', d: '2025-06-11', u: 'https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceevents-table' },
+    melone: { t: 'Tracking Command and Control Communication', by: 'Michael Melone', d: '2021-01-27', u: 'https://melone.co/2021/01/27/tracking-command-and-control-communication/' },
     sysmon: { t: 'Sysmon v15.31', by: 'Microsoft Sysinternals', d: '2026-12-15', u: 'https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon' },
     dpe: { t: 'DeviceProcessEvents table in the advanced hunting schema', by: 'Microsoft Learn', u: 'https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table' },
     signin: { t: 'SigninLogs table reference (Azure Monitor)', by: 'Microsoft Learn', u: 'https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs' },
@@ -99,7 +103,7 @@ LESSON({
       return { N, r, tp, fn, fpN: fp, tn, alerts, prec, hours };
     };
     st({
-      text: 'When attacks are rare, an accurate rule still buries analysts: with {ev} events a day, {atk} of them from an attacker, a rule that flags {tpr} of attack events and {fp} of normal ones raises {nAl} alerts a day, and only {precT} of them are real (example).',
+      text: 'When attacks are rare, even an accurate rule can bury analysts: with {ev} events a day, {atk} of them from an attacker, a rule that flags {tpr} of attack events and {fp} of normal ones raises {nAl} alerts a day, and {precT} of them are real (example).',
       title: 'One day of alerts from one rule (example numbers); drag the numbers in the sentence',
       state: { ev: 6, atk: 10, tpr: 90, fp: 4, min: 10 },
       controls: [
@@ -321,8 +325,8 @@ InitiatingProcessFolderPath  ` + W3.toLowerCase(), [3, 5, 6]],
       frames: [
         { cap: 'w3wp.exe runs the county\'s permit application under the identity IIS APPPOOL\\PermitsPool.', hl: [0], ms: 2400 },
         { cap: 'ASP.NET compiles pages at run time, so w3wp.exe can start a compiler such as vbc.exe in normal use; NemesIIS abused that same "runtime VB.NET compilation behavior"[^cisarules].', hl: [1], ms: 3400 },
-        { cap: 'A web request makes w3wp.exe start cmd.exe: a web shell is running commands.', hl: [2], ms: 2800 },
-        { cap: 'cmd.exe starts whoami.exe /all, the intruder\'s first question: which account am I?', hl: [3], ms: 2800 },
+        { cap: 'A web request makes w3wp.exe start whoami.exe /all directly: a web shell is running commands, and its first question is which account it runs as.', hl: [2], ms: 3200 },
+        { cap: 'Next w3wp.exe starts powershell.exe, which looks up cdn.example.org and fetches a script from it.', hl: [3], ms: 3000 },
         { cap: 'A rule can test exactly this pattern: parent w3wp.exe, child a shell or a reconnaissance tool.', hl: [2, 3], ms: 3200 },
       ],
       draw: (f) => {
@@ -330,25 +334,25 @@ InitiatingProcessFolderPath  ` + W3.toLowerCase(), [3, 5, 6]],
         return V([
           Box([{ s: 'w3wp.exe', mono: true, cls: 'bold' }, { s: 'IIS worker, PermitsPool', size: 11.5, cls: 'dim' }], { w: 220, cls: f === 0 ? 'acc' : 'ink' }),
           H([
-            V([Hide(Arrow({ dir: 'down', len: 26 }), f < 1), Hide(Box([{ s: 'vbc.exe', mono: true }, { s: 'compiles a page: normal', size: 11.5, cls: 'dim' }], { w: 180, cls: f === 1 ? 'blu' : '' }), f < 1)], { gap: 2 }),
-            V([Hide(Arrow({ dir: 'down', len: 26, cls: f >= 2 ? 'acc' : '' }), f < 2), Hide(Box([{ s: 'cmd.exe /c', mono: true }, { s: 'a shell: suspicious', size: 11.5, cls: 'dim' }], { w: 180, cls: f >= 2 ? 'acc' : '' }), f < 2),
-              Hide(Arrow({ dir: 'down', len: 26, cls: 'acc' }), f < 3), Hide(Box([{ s: 'whoami.exe /all', mono: true }, { s: 'reconnaissance', size: 11.5, cls: 'dim' }], { w: 180, cls: f >= 3 ? 'acc' : '' }), f < 3)], { gap: 2 }),
-          ], { gap: 24, align: 'top' }),
-          Hide(Box('Rule: parent w3wp.exe AND child is a shell or whoami.exe', { w: 384, wrap: 360, cls: k(4) || 'ghost' }), f < 4),
+            V([Hide(Arrow({ dir: 'down', len: 26 }), f < 1), Hide(Box([{ s: 'vbc.exe', mono: true, size: 12.5 }, { s: 'page build: normal', size: 11.5, cls: 'dim' }], { w: 136, cls: f === 1 ? 'blu' : '' }), f < 1)], { gap: 2 }),
+            V([Hide(Arrow({ dir: 'down', len: 26, cls: 'acc' }), f < 2), Hide(Box([{ s: 'whoami.exe', mono: true, size: 12.5 }, { s: 'recon: who am I?', size: 11.5, cls: 'dim' }], { w: 136, cls: f >= 2 ? 'acc' : '' }), f < 2)], { gap: 2 }),
+            V([Hide(Arrow({ dir: 'down', len: 26, cls: 'acc' }), f < 3), Hide(Box([{ s: 'powershell.exe', mono: true, size: 12.5 }, { s: 'shell: gets a script', size: 11.5, cls: 'dim' }], { w: 136, cls: f >= 3 ? 'acc' : '' }), f < 3)], { gap: 2 }),
+          ], { gap: 10, align: 'top' }),
+          Hide(Box('Rule: parent w3wp.exe AND child is a shell or whoami.exe', { w: 428, wrap: 404, cls: k(4) || 'ghost' }), f < 4),
         ], { gap: 4 });
       },
-      art: { title: 'The same process tree, from Sysmon event 1 records (example)', lang: 'log', body: '03:36:12  w3wp.exe -ap "PermitsPool"        (IIS worker)\n03:36:59  └─ vbc.exe /noconfig @"...cmdline"  (page build)\n03:37:04  └─ cmd.exe /c whoami /all\n03:37:05     └─ whoami.exe /all' },
+      art: { title: 'The same process tree, from Sysmon event 1 records (example)', lang: 'log', body: '03:36:12  w3wp.exe -ap "PermitsPool"        (IIS worker)\n03:36:59  ├─ vbc.exe /noconfig @"...cmdline"  (page build)\n03:37:05  ├─ whoami.exe /all\n03:38:40  └─ powershell.exe                   (fetches u.ps1)' },
     });
 
     const QL = [
       ['Did w3wp.exe start a program?', (s) => s.aud || s.sym || s.edr],
       ['What command line did it run?', (s) => (s.aud && s.cmd) || s.sym || s.edr],
-      ['Which machine looked up cdn.example.org?', (s) => s.dns || s.sym],
-      ['Which program made that lookup?', (s) => s.sym],
+      ['Which machine looked up cdn.example.org?', (s) => s.dns || s.sym || s.edr],
+      ['Which program made that lookup?', (s) => s.sym || s.edr],
       ['Which URL did the machine fetch?', (s) => s.prx],
     ];
     st({
-      text: 'Windows does not record which programs start until an administrator turns it on: Audit Process Creation (event 4688) and the setting that adds each command line are both off by default, so a default server cannot show what a [[webshell]] ran[^mscmd][^ms4688]. Switch logs on to see which questions become answerable.',
+      text: 'Windows writes no event when a program starts until an administrator turns it on: Audit Process Creation (event 4688) and the setting that adds each command line are both off by default, so a default server\'s logs cannot show what a [[webshell]] ran[^mscmd][^ms4688]. Switch logs on to see which questions become answerable.',
       title: 'Questions about the AC-WEB02 intrusion, answerable or not',
       state: { aud: false, cmd: false, sym: false, edr: false, dns: false, prx: false },
       controls: [
@@ -365,10 +369,10 @@ InitiatingProcessFolderPath  ` + W3.toLowerCase(), [3, 5, 6]],
       cap: '{n} of 5 questions answerable. The command line needs both 4688 settings; a DNS server log names the machine but not the program.',
       art: {
         title: 'The two Windows settings (Microsoft Learn)', lang: 'text',
-        body: 'Audit Process Creation (writes event 4688)\nComputer Configuration > Policies > Windows Settings > Security Settings > Advanced Audit Configuration > Detailed Tracking\nDefault: Not configured\n\nInclude command line in process creation events\nAdministrative Templates\\System\\Audit Process Creation\nDefault: Not Configured (not enabled)',
+        body: 'Audit Process Creation (writes event 4688)\nComputer Configuration > Policies > Windows Settings > Security Settings > Advanced Audit Policy Configuration > Audit Policies > Detailed Tracking\nDefault: Not configured\n\nInclude command line in process creation events\nAdministrative Templates\\System\\Audit Process Creation\nDefault: Not Configured (not enabled)',
         hl: (s) => [...(s.aud ? [0, 1, 2] : []), ...(s.cmd ? [4, 5, 6] : [])],
       },
-      note: 'Microsoft warns that once command lines are logged, anyone who can read the Security log can read them, and command lines can contain passwords[^mscmd]. Sysmon\'s network-connection event is also off by default[^sysmon].',
+      note: 'Microsoft warns that once command lines are logged, anyone who can read the Security log can read them, and command lines can contain passwords[^mscmd]. Sysmon\'s network-connection event is also off by default[^sysmon]. In Group Policy, Detailed Tracking sits under Advanced Audit Policy Configuration > Audit Policies[^gpaudit]. Defender for Endpoint, this lesson\'s EDR, also records DNS lookups with the program that asked (DeviceEvents, ActionType DnsQueryResponse)[^melone][^mdeevents].',
     });
 
     const RET = [['Security log, on server', 4], ['DNS server', 7], ['Firewall', 14], ['Web proxy', 30], ['EDR', 30], ['VPN', 90], ['SIEM: sign-ins', 365]];
@@ -490,7 +494,7 @@ level: high`;
         Arrow({ dir: 'down', len: 22 }),
         Box([{ s: 'alert, level high', cls: 'bold' }, 'tags: attack.persistence, attack.t1505.003'], { w: 300, cls: f === 5 || f === 0 ? 'acc' : 'ink' }),
       ], { gap: 4 }),
-      art: { title: 'w3wp.yml (passes sigma check)', lang: 'sigma', body: RULE },
+      art: { title: 'w3wp.yml (sigma check: no errors)', lang: 'sigma', body: RULE },
       note: 'SigmaHQ\'s public rule set has a broader rule of the same kind, which also covers other web server processes and reconnaissance commands[^sigmahq].',
     });
 
@@ -527,7 +531,7 @@ level: high`;
     const kids = (s) => [...CH0, ...(s.who ? ['whoami'] : []), ...(s.vbc ? ['vbc'] : [])];
     const fires = (s, smp) => smp[2].toLowerCase().endsWith('\\w3wp.exe') && kids(s).some((c) => smp[3].toLowerCase().endsWith('\\' + c + '.exe'));
     st({
-      text: 'Test a rule like code before it goes live: replay known-bad and known-good records through it. Take whoami.exe out of the list and the rule misses the web shell; add vbc.exe and it fires every time ASP.NET compiles a page.',
+      text: 'Test a rule like code before it goes live: replay known-bad and known-good records through it. Take whoami.exe out of the list and the rule misses the web shell; add vbc.exe and it fires every time ASP.NET compiles a VB.NET page.',
       title: 'Three test records and the rule\'s verdict',
       state: { who: true, vbc: false },
       controls: [
@@ -753,10 +757,10 @@ for name, expected, record in SAMPLES:
     });
 
     st({
-      text: 'One study, the [[alertbench]] preprint of October 2026, replayed a four-day attack through a live [[siem]]: each of five common designs for [[llm]] triage agents missed at least 40.4% of attack-related alerts, and a design by the same authors missed 3.1%[^alertbench].',
-      title: 'ALERT-BENCH results as reported by its authors (1,247 alerts)',
+      text: 'One study, the [[alertbench]] preprint of October 2026, replayed four days of logs containing a multi-stage attack through a live [[siem]]: each of five common designs for [[llm]] triage agents missed at least 40.4% of attack-related alerts, and a design by the same authors missed 3.1%[^alertbench].',
+      title: 'Alert-Bench results as reported by its authors (1,247 alerts)',
       frames: [
-        { cap: 'Every one of five approaches, from single-pass tool use to self-review, missed at least 40.4% of attack-related alerts[^alertbench].', hl: [0], ms: 3400 },
+        { cap: 'Every one of five approaches, from single-pass tool use to explicit verification, missed at least 40.4% of attack-related alerts[^alertbench].', hl: [0], ms: 3400 },
         { cap: 'According to the paper[^alertbench], their F1 scores ranged from 0.371 to 0.744, and the authors\' own design, AIDA, scored 0.958.', hl: [2], ms: 3400 },
         { cap: 'AIDA demands stronger evidence before it dismisses an alert, and it sent 18.4% of all alerts to analysts[^alertbench].', hl: [2], ms: 3400 },
       ],
@@ -782,11 +786,11 @@ for name, expected, record in SAMPLES:
       ],
       calc: (s) => ({ out: s.logs ? 'Escalated: an analyst investigates' : s.auto ? 'Closed by the agent: the attack goes unseen' : 'Analyst reviews the proposed closure' }),
       draw: (f, s) => V([
-        Box('Alert: w3wp.exe started cmd.exe on AC-WEB02', { w: 340, wrap: 316, cls: 'ink' }),
+        Box('Alert from the web log: exploit pattern in a request to AC-WEB02', { w: 340, wrap: 316, cls: 'ink' }),
         Arrow({ dir: 'down', len: 22 }),
-        Box('Agent searches for programs cmd.exe started next', { w: 340, wrap: 316 }),
+        Box('Agent searches for programs w3wp.exe started next', { w: 340, wrap: 316 }),
         Arrow({ dir: 'down', len: 22 }),
-        Box(s.logs ? 'Result: 3 records (whoami.exe, powershell.exe, a download)' : 'Result: 0 records, because nobody collects process records there', { w: 340, wrap: 316, cls: s.logs ? 'acc' : 'ghost' }),
+        Box(s.logs ? 'Result: 3 records (vbc.exe, whoami.exe, powershell.exe)' : 'Result: 0 records, because nobody collects process records there', { w: 340, wrap: 316, cls: s.logs ? 'acc' : 'ghost' }),
         Arrow({ dir: 'down', len: 22 }),
         Box(s.logs ? 'Agent proposes: escalate, likely attack' : 'Agent proposes: close, "no follow-on activity"', { w: 340, wrap: 316, cls: s.logs ? 'acc' : '' }),
         Arrow({ dir: 'down', len: 22 }),
@@ -795,7 +799,7 @@ for name, expected, record in SAMPLES:
       cap: (s) => (!s.logs && s.auto ? 'With missing logs and the power to close, the agent closes a real intrusion.' : !s.logs ? 'The agent may propose closing, but a person decides, and can ask why the search came back empty.' : 'With the records collected, the evidence is visible and the agent escalates.'),
       art: {
         title: 'The agent\'s trace (example)', lang: 'log',
-        body: (s) => `alert   4821  "Shell started by IIS worker" on AC-WEB02, 03:37:04\nquery   DeviceProcessEvents | where DeviceName startswith "ac-web02" and InitiatingProcessFileName =~ "cmd.exe"\nresult  ${s.logs ? '3 rows: whoami.exe, powershell.exe, powershell.exe' : '0 rows'}\nagent   ${s.logs ? 'ESCALATE: recon and a download after the shell' : 'CLOSE: no follow-on activity found'}\npolicy  ${s.auto ? 'agent may close alerts' : 'closing needs an analyst\'s approval'}\noutcome ${s.out}`,
+        body: (s) => `alert   4821  "Exploit pattern in web request" on AC-WEB02, 03:36:58\nquery   DeviceProcessEvents | where DeviceName startswith "ac-web02" and InitiatingProcessFileName =~ "w3wp.exe"\nresult  ${s.logs ? '3 rows: vbc.exe, whoami.exe, powershell.exe' : '0 rows'}\nagent   ${s.logs ? 'ESCALATE: recon and a download after the request' : 'CLOSE: no follow-on activity found'}\npolicy  ${s.auto ? 'agent may close alerts' : 'closing needs an analyst\'s approval'}\noutcome ${s.out}`,
         hl: (s) => (s.logs ? [2, 3] : s.auto ? [2, 3, 5] : [2, 4, 5]),
       },
       note: '[[cdt|CDT]]\'s guide asks for "human oversight on high-impact actions" and says: "AI for defense is not AI instead of defense."[^cdtguide]',
@@ -810,7 +814,7 @@ for name, expected, record in SAMPLES:
 
     // ================================================================ 6
     ch('Reading the records', { detail: true });
-    const LT = [[0, 'System', 'Used only by the System account, for example at system startup.'], [2, 'Interactive', 'A user logged on to this computer.'], [3, 'Network', 'A user or computer logged on to this computer from the network.'], [4, 'Batch', 'Used by batch servers, where processes run on behalf of a user without their direct intervention.'], [5, 'Service', 'The Service Control Manager started a service.'], [7, 'Unlock', 'This workstation was unlocked.'], [8, 'NetworkCleartext', 'A network logon where the password reached the authentication package in unhashed form.'], [9, 'NewCredentials', 'A caller cloned its token and set new credentials for outbound connections.'], [10, 'RemoteInteractive', 'A user logged on remotely using Terminal Services or Remote Desktop.'], [11, 'CachedInteractive', 'A logon with credentials stored on the computer; no domain controller was contacted.'], [12, 'CachedRemoteInteractive', 'Same as RemoteInteractive; used for internal auditing.']];
+    const LT = [[0, 'System', 'Used only by the System account, for example at system startup.'], [2, 'Interactive', 'A user logged on to this computer.'], [3, 'Network', 'A user or computer logged on to this computer from the network.'], [4, 'Batch', 'Used by batch servers, where processes run on behalf of a user without their direct intervention.'], [5, 'Service', 'The Service Control Manager started a service.'], [7, 'Unlock', 'This workstation was unlocked.'], [8, 'NetworkCleartext', 'A network logon where the password reached the authentication package in unhashed form.'], [9, 'NewCredentials', 'A caller cloned its token and set new credentials for outbound connections.'], [10, 'RemoteInteractive', 'A user logged on remotely using Terminal Services or Remote Desktop.'], [11, 'CachedInteractive', 'A logon with credentials stored on the computer; no domain controller was contacted.'], [12, 'CachedRemoteInteractive', 'Same as RemoteInteractive; used for internal auditing.'], [13, 'CachedUnlock', 'Workstation logon.']];
     st({
       text: 'Event 4624 records each successful logon on the machine logged on to, and LogonType says how: 2 at the keyboard, 3 over the network, 10 by Remote Desktop; Microsoft suggests watching for mismatches, such as a domain administrator logging on as type 4 (batch) or 5 (service)[^ms4624].',
       title: 'Logon types in event 4624 (Microsoft\'s table)',
@@ -880,7 +884,7 @@ for name, expected, record in SAMPLES:
       ['Sysmon', '22', 'DNS query', 'dns_query'],
     ];
     st({
-      text: 'A short list of Windows event IDs answers most first questions in an investigation; Security log events need the matching audit policy turned on, and [[sysmon]] events need Sysmon installed with a configuration that keeps them[^sysmon][^sigmatax].',
+      text: 'A few Windows event IDs answer most first questions in an investigation; most Security log events depend on an audit policy (logons are audited by default, process creation is not, and 1102 is always written), and [[sysmon]] events need Sysmon installed with a configuration that keeps them[^auditrec][^ms1102][^sysmon].',
       title: 'Event IDs worth knowing by heart',
       state: { e: 6 },
       controls: [{ k: 'e', type: 'range', min: 0, max: EV.length - 1, step: 1, label: 'Event', fmt: (v) => EV[v][0] + ' ' + EV[v][1] }],

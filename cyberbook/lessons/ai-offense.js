@@ -4,10 +4,10 @@ LESSON({
   track: 'ai',
   title: 'How attackers use AI',
   minutes: 35,
-  card: 'AI agents now run most of an intrusion, sometimes within hours of a patch. What changed in 2025 and 2026, how an attack agent works, what it costs, and which defenses worked.',
+  card: 'AI agents can now run most of an intrusion, sometimes within hours of a patch. What changed in 2025 and 2026, how an attack agent works, what it costs, and which defenses worked.',
   summary: 'From one AI-run espionage campaign in 2025 to open-source attack agents used against state and local governments in late 2026: how the agents work, how fast and cheap they are, the flood of AI-found flaws, AI fraud, and the defenses that held.',
   keyPoints: [
-    'Attackers now hand most of an intrusion to [[aiagent|AI agents]]: AI did 80–90% of the work in a state-backed campaign Anthropic reported in 2025[^anth-gtg], and in late 2026 frameworks such as [[artex]] hit federal, state and local governments[^cisa-aof][^fbi-artex].',
+    'Some attackers now hand most of an intrusion to [[aiagent|AI agents]]: AI did 80–90% of the work in a state-backed campaign Anthropic reported in 2025[^anth-gtg], and in late 2026 frameworks such as [[artex]] hit federal, state and local governments[^cisa-aof][^fbi-artex].',
     'The agents exploit familiar weaknesses, such as default or missing passwords, secrets left in code and flawed internet-facing applications, and run them faster and against more targets at once[^cisa-aof][^ncsc-fam][^cs-vapor].',
     'California\'s [[cdt]] puts the time from a flaw becoming known to a working [[exploit]] at about eight months in 2018 and under one day in 2026[^cdt-speed], so critical flaws on internet-facing systems must be fixed, blocked or taken offline within hours.',
     'In CrowdStrike\'s ARTEX cases, revoking the stolen credentials and tokens ended the agents\' access; blocking IP addresses or tools did not, because the agents rerouted and rewrote their code[^cs-vapor].',
@@ -203,7 +203,7 @@ LESSON({
       q: 'CISA says agentic frameworks do not change attackers\' techniques or the flaws they target. What follows for a county IT team?',
       choices: ['Its existing defenses against those techniques still work, but they must act within hours instead of weeks', 'It needs an AI-specific security product before anything else', 'Nothing changes, because the techniques are the same'],
       a: 0,
-      why: 'The agents exploit the same weaknesses (default or missing passwords, secrets left in code, flawed internet-facing applications), so the same fixes close them[^ncsc-fam][^cs-vapor]. What changed is speed and scale: a fix that takes weeks now arrives after the agent has already tried every exposed server[^cisa-aof].',
+      why: 'The agents exploit the same weaknesses (default or missing passwords, secrets left in code, flawed internet-facing applications), so the same fixes close them[^ncsc-fam][^cs-vapor]. What changed is speed and scale: a fix that takes weeks can now arrive after an agent has already tried the exposed servers[^cisa-aof].',
       hints: ['', 'CISA\'s first actions are exposure reduction, patching, MFA and segmentation, not a new product category.', 'The speed changed: the time from disclosure to exploitation fell to under a day.'],
     });
 
@@ -397,7 +397,7 @@ LESSON({
         ['Weakness', 'Status'],
         ...WEAK.map(([k, w]) => [{ s: w, tog: k }, { s: s[k] ? 'fixed' : 'open', cls: s[k] ? 'blu' : 'acc', b: true, tog: k }]),
       ], { colW: [290, 70] }),
-      note: 'A fully hardened network is not proof against the newest models: AISI reported on December 1, 2026 that two models had broken into a hardened test network with no planted path (see the economics chapter)[^aisi-ze]. Closing familiar weaknesses removes the cheap, fast paths that most current attacks use.',
+      note: 'A fully hardened network is not proof against the newest models: AISI reported on December 1, 2026 that two models had broken into a hardened test network with no planted path (see the economics chapter)[^aisi-ze]. Closing familiar weaknesses removes the cheap, fast paths that the 2026 attack agents used[^ncsc-fam][^cs-vapor].',
     });
     q({
       q: 'A critical flaw in the software behind your county\'s public permit portal is announced on Monday morning. Under the CDT guide, when should the portal be patched or protected?',
