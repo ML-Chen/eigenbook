@@ -186,7 +186,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
 
     const EXPOSED = [
       { p: 3389, n: 'RDP', why: 'Remote desktop: password guessing and stolen logins', cap: '[[rdp]] gives a full Windows desktop to anyone with a password. The Akira ransomware group used exposed RDP among other ways in[^akira]. The certificate it presents names the machine and its domain.',
-        rec: { protocol: 'RDP', cert: { subject_cn: 'FIN-APP02.alder.local' } } },
+        rec: { protocol: 'RDP', cert: { subject_cn: 'FIN-APP02.ad.alder-county.example' } } },
       { p: 445, n: 'SMB', why: 'Windows file sharing; WannaCry spread over it', cap: 'WannaCry spread in May 2017 by connecting to port 445 and exploiting SMB version 1 (MS17-010); where the patch could not be applied, US-CERT advised blocking port 445 at every network boundary[^wannacry].',
         rec: { protocol: 'SMB', smb: { smbv1_support: true, os: 'Windows Server 2012 R2 Standard 9600' } } },
       { p: 22, n: 'SSH', why: 'Remote command line on routers and servers', cap: '[[ssh]] on routers, firewalls and Linux servers draws constant password guessing; CISA reports Akira also entered through a router over SSH[^akira]. The banner gives the software version.',
@@ -403,9 +403,9 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       art: {
         title: 'VPN gateway log (example)', lang: 'log',
         body: (s) => [
-          `2026-12-11T22:04:51Z vpn01 auth user=jlee src=203.0.113.77 result=${s.mfa ? 'denied reason=mfa_not_approved' : 'success mfa=none'}`,
-          `2026-12-11T23:40:02Z vpn01 httpd src=198.51.100.66 request="POST /portal/login" bytes=8192 status=${s.patched ? '400' : '200'}`,
-          s.patched ? '2026-12-11T23:40:02Z vpn01 httpd src=198.51.100.66 note="malformed request rejected"' : '2026-12-11T23:40:05Z vpn01 process name=sh parent=httpd user=root',
+          `2026-12-12T02:04:51Z vpn01 auth user=jlee src=203.0.113.77 result=${s.mfa ? 'denied reason=mfa_not_approved' : 'success mfa=none'}`,
+          `2026-12-12T03:40:02Z vpn01 httpd src=198.51.100.66 request="POST /portal/login" bytes=8192 status=${s.patched ? '400' : '200'}`,
+          s.patched ? '2026-12-12T03:40:02Z vpn01 httpd src=198.51.100.66 note="malformed request rejected"' : '2026-12-12T03:40:05Z vpn01 process name=sh parent=httpd user=root',
         ].join('\n'),
         hl: (s) => [...(s.mfa ? [] : [0]), ...(s.patched ? [] : [2])],
       },
@@ -438,7 +438,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       draw: (f) => vpnNet(f),
       art: {
         title: 'Logs from three systems (example)', lang: 'log',
-        body: '2026-12-11T22:04:51Z vpn01 auth user=jlee src=203.0.113.77 result=success mfa=none\n2026-12-11T22:04:52Z vpn01 session user=jlee assigned=10.20.250.14\n2026-12-11T22:31:02Z fs01 EventID=4624 LogonType=3 TargetUserName=jlee IpAddress=10.20.250.14\n2026-12-11T22:33:40Z dc01 ldap search base="DC=alder,DC=local" filter="(objectClass=user)" client=10.20.250.14',
+        body: '2026-12-12T02:04:51Z vpn01 auth user=jlee src=203.0.113.77 result=success mfa=none\n2026-12-12T02:04:52Z vpn01 session user=jlee assigned=10.20.250.14\n2026-12-12T02:31:02Z fs01 EventID=4624 LogonType=3 TargetUserName=jlee IpAddress=10.20.250.14\n2026-12-12T02:33:40Z dc01 ldap search base="DC=ad,DC=alder-county,DC=example" filter="(objectClass=user)" client=10.20.250.14',
       },
     });
     q({

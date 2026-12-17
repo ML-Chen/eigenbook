@@ -21,7 +21,8 @@ LESSON({
     tenant: ['tenant', 'cloud concept', 'One organization\'s own instance of a cloud service, with its own users, data and settings, kept apart from other customers on shared infrastructure. Example: Alder County\'s Microsoft 365 tenant.'],
     entra: ['Microsoft Entra ID', 'identity provider', 'Microsoft\'s cloud identity service, formerly Azure Active Directory. It signs users in to Microsoft 365, enforces MFA and Conditional Access, and issues the tokens that apps present to Microsoft Graph.'],
     graphapi: ['Microsoft Graph', 'API', 'The web API for Microsoft 365 data at graph.microsoft.com: mail, files, users, groups and settings. A request such as GET /v1.0/me/messages returns the signed-in user\'s mail to whoever presents a valid token.'],
-    accesstoken: ['access token', 'credential', 'A short-lived signed token (a JWT) that an app sends with each API request to prove what it may do. Microsoft\'s last 60 to 90 minutes by default; anyone holding a copy can use it until it expires.'],
+    accesstoken: ['access token', 'credential', 'A short-lived signed token (a JWT) that an app sends with each API request to prove what it may do. Microsoft\'s usually last 60 to 90 minutes, and up to 28 hours for apps that support Continuous Access Evaluation; anyone holding a copy can use it until it expires or is revoked.'],
+    cae: ['Continuous Access Evaluation', 'identity feature', 'A Microsoft Entra feature that lets services such as Exchange Online, SharePoint Online and Teams reject a token before it expires when a critical event happens, such as the account being disabled or its password reset; tokens in these sessions last up to 28 hours. Example: Outlook loses access to the mailbox within minutes of the account being disabled. Abbreviated CAE.'],
     delegated: ['delegated permission', 'cloud permission', 'A permission that an app uses on behalf of a signed-in user, also called a scope; the app can reach only what that user can. Example: Mail.Read lets an app read the signed-in user\'s mail.'],
     appperm: ['application permission', 'cloud permission', 'A permission that an app uses on its own, with no user signed in, also called an app role. It covers the whole tenant and only an administrator can grant it. Example: Files.Read.All as an application permission reads every file.'],
     aitm: ['adversary in the middle', 'attack technique', 'A phishing site that relays the real sign-in page, so the victim completes real MFA while the attacker keeps the session that the real site returns. Abbreviated AiTM.'],
@@ -30,6 +31,7 @@ LESSON({
     arn: ['ARN', 'identifier', 'Amazon Resource Name, the unique name of an AWS resource, used in policies and logs. Example: arn:aws:s3:::alder-county-records/scans/* means every object under scans/ in that bucket.'],
     s3: ['Amazon S3', 'cloud storage', 'Amazon Simple Storage Service: files ("objects") kept in named buckets and fetched over HTTPS. A bucket readable by anyone serves its files to any browser that knows the address.'],
     bpa: ['S3 Block Public Access', 'cloud setting', 'Four AWS settings, at the organization, account or bucket level, that reject or ignore any ACL or bucket policy that would make S3 data public. On by default for new buckets since April 2023.'],
+    s3acl: ['ACL', 'cloud setting', 'Access control list: the older S3 way to grant access to a bucket or object by listing grantees and permissions. A grant to the AllUsers group makes the item public. New buckets have had ACLs disabled since April 2023, so policies alone decide access.'],
     cloudtrail: ['AWS CloudTrail', 'log', 'The AWS service that records API calls in an account: who called what, when, from which IP address and with what result. The last 90 days of management events can be viewed free; keeping more needs a trail.'],
     dataevents: ['data events', 'log setting', 'CloudTrail records of operations on the data inside a resource, such as S3 GetObject and PutObject. They are high-volume, cost extra and are recorded only when turned on for a trail.'],
     infostealer: ['infostealer', 'malware', 'Malware that copies saved passwords, browser cookies and other credentials from an infected computer and sends them to its operator, who sells the "logs". Examples named by Mandiant: Vidar, RedLine, Lumma.'],
@@ -38,7 +40,8 @@ LESSON({
   sources: {
     msshared: { t: 'Shared responsibility in the cloud', by: 'Microsoft Learn', d: '2026-08-24', u: 'https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility' },
     ms0909: { t: 'Passkey-themed social engineering leads to identity and cloud compromise', by: 'Microsoft Security Research', d: '2026-09-09', u: 'https://www.microsoft.com/en-us/security/blog/2026/09/09/passkey-themed-social-engineering-leads-identity-cloud-compromise/' },
-    atlife: { t: 'Access tokens in the Microsoft identity platform', by: 'Microsoft Learn', d: '2025-05-14', u: 'https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens' },
+    atlife: { t: 'Access tokens in the Microsoft identity platform', by: 'Microsoft Learn', d: '2026-12-05', u: 'https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens' },
+    cae: { t: 'Continuous access evaluation in Microsoft Entra', by: 'Microsoft Learn', d: '2026-09-22', u: 'https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-continuous-access-evaluation' },
     perms: { t: 'Overview of permissions and consent in the Microsoft identity platform', by: 'Microsoft Learn', d: '2025-03-18', u: 'https://learn.microsoft.com/en-us/entra/identity-platform/permissions-consent-overview' },
     consentpol: { t: 'Manage app consent policies (Microsoft recommended current settings)', by: 'Microsoft Learn', d: '2026-06-17', u: 'https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-app-consent-policies' },
     consent: { t: 'Configure how users consent to applications', by: 'Microsoft Learn', d: '2025-06-24', u: 'https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent' },
@@ -61,6 +64,7 @@ LESSON({
     entraret: { t: 'Microsoft Entra data retention', by: 'Microsoft Learn', d: '2026-03-25', u: 'https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention' },
     mia: { t: 'Use MailItemsAccessed to investigate compromised accounts', by: 'Microsoft Learn', d: '2026-06-24', u: 'https://learn.microsoft.com/en-us/purview/audit-log-investigate-accounts' },
     aa23193a: { t: 'Enhanced Monitoring to Detect APT Activity Targeting Outlook Online (AA23-193A)', by: 'CISA and FBI', d: '2023-07-12', u: 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-193a' },
+    msrc0558: { t: 'Microsoft mitigates China-based threat actor Storm-0558 targeting of customer email', by: 'Microsoft Security Response Center', d: '2023-07-11', u: 'https://www.microsoft.com/en-us/msrc/blog/2023/07/microsoft-mitigates-china-based-threat-actor-storm-0558-targeting-of-customer-email' },
     mslog23: { t: 'Expanding cloud logging to give customers deeper security visibility', by: 'Microsoft Security blog', d: '2023-07-19', u: 'https://www.microsoft.com/en-us/security/blog/2023/07/19/expanding-cloud-logging-to-give-customers-deeper-security-visibility/' },
     unc5537: { t: 'UNC5537 Targets Snowflake Customer Instances for Data Theft and Extortion', by: 'Mandiant, Google Cloud', d: '2024-06-10', u: 'https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion' },
     sfmfa24: { t: 'Snowflake Strengthens Security with Default Multi-Factor Authentication and Stronger Password Policies', by: 'Snowflake', d: '2024-09-13', u: 'https://www.snowflake.com/en/blog/multi-factor-identification-default/' },
@@ -156,7 +160,7 @@ LESSON({
       { a: 2, b: 3, label: '200: her mail', ret: true },
     ];
     st({
-      text: 'Microsoft 365 is reached over the internet, so the checks happen when [[entra]] signs the user in; after that, [[graphapi]] serves whoever presents the [[accesstoken|access token]], from any network, until it expires 60 to 90 minutes later[^atlife][^perms].',
+      text: 'Microsoft 365 is reached over the internet, so the checks happen when [[entra]] signs the user in; after that, [[graphapi]] serves whoever presents the [[accesstoken|access token]] until it expires, usually after 60 to 90 minutes, or up to 28 hours under [[cae|Continuous Access Evaluation]], which can revoke it[^atlife][^cae].',
       title: 'A Graph request with jlee\'s token, then with a stolen copy',
       frames: [
         { cap: 'jlee signs in with her password and MFA. Conditional Access policies are checked here, at sign-in.', hl: [] },
@@ -165,7 +169,7 @@ LESSON({
         { cap: 'Graph checks the token\'s signature, audience and expiry, and returns her mail.', hl: [] },
         { cap: 'An attacker copies the token, for example through an [[aitm|AiTM]] phishing page or an infected browser.', hl: [1] },
         { cap: 'The attacker sends the same request from a different network.', hl: [0, 1] },
-        { cap: 'Graph returns the same mail: the token, not the network, decides. The copy works until it expires[^atlife].', hl: [] },
+        { cap: 'Graph returns the same mail: the token decides, not the network, unless an IP location policy is enforced through Continuous Access Evaluation[^cae].', hl: [] },
       ],
       draw: (f) => Seq(LANES, SIGN.slice(0, f + 1), f, { gx: 118, lw: 84 }),
       art: {
@@ -257,8 +261,8 @@ print("jlee can consent" if not blocked and not application else "an administrat
       q: 'An attacker copies jlee\'s Microsoft Graph access token from her browser and uses it from another country. What can the attacker read?',
       choices: ['Every mailbox in the county', 'Whatever jlee can read, within the token\'s permissions, until the token expires', 'Nothing, because the request comes from a different network'],
       a: 1,
-      why: 'A delegated token acts as jlee: it reaches only what she can reach, within its scopes[^perms]. Sign-in checks already happened when it was issued, so a copy works from anywhere for its 60 to 90 minute life[^atlife].',
-      hints: ['Only an application permission reaches every mailbox.', '', 'Graph checks the token, not the network the request comes from.'],
+      why: 'A delegated token acts as jlee: it reaches only what she can reach, within its scopes[^perms]. Sign-in checks already happened when it was issued, so a copy works from another network until it expires: 60 to 90 minutes by default, up to 28 hours for apps that use Continuous Access Evaluation, unless an IP location policy enforced through that feature blocks it[^atlife][^cae].',
+      hints: ['Only an application permission reaches every mailbox.', '', 'Graph checks the token, not the network the request comes from, unless the county enforces an IP location policy through Continuous Access Evaluation.'],
     });
 
     // ================================================================ 3
@@ -275,12 +279,12 @@ print("jlee can consent" if not blocked and not application else "an administrat
       text: 'In 2026 a campaign that Microsoft first saw in May and described in September went from a fake help-desk call to slow, steady copying of SharePoint, OneDrive and mail through [[graphapi]][^ms0909].',
       title: 'One investigated intrusion (times from Microsoft\'s report)',
       frames: [
-        { cap: 'The call often reaches an employee\'s personal phone, with the link sent by SMS, so the organization\'s own security tools never see the first contact[^ms0909].', hl: [0, 1] },
+        { cap: 'The call often reaches an employee\'s personal phone, with the link sent by SMS, so the organization\'s endpoint tools may never see the first contact[^ms0909].', hl: [0, 1] },
         { cap: 'The first sign-in comes from a device the county does not manage. Error 50074 means Entra ID asked for MFA.', hl: [] },
         { cap: 'The employee approves MFA on the attacker\'s relay page, an [[aitm|AiTM]] attack, so the attacker\'s session is fully signed in[^ms0909].', hl: [] },
         { cap: 'Within minutes the session looks at the user\'s apps and security settings, which tells the attacker what else the account can reach.', hl: [] },
         { cap: 'It then opens SharePoint and Outlook on the web. Sign-in records show access to these services, not which documents were opened.', hl: [] },
-        { cap: 'Over the following days the actors add their own MFA method, map the tenant through Graph and copy data below 1,000 items an hour[^ms0909].', hl: [3, 4, 5, 6, 7] },
+        { cap: 'Early on the actors add their own MFA method, then map the tenant through Graph and copy data over hours to days, at fewer than 1,000 files or emails an hour[^ms0909].', hl: [3, 4, 5, 6, 7] },
       ],
       draw: (f) => Timeline(PW, { upto: f, on: f, width: 420 }),
       art: {
@@ -335,7 +339,7 @@ print([d["DeviceTag"] for d in new if d["Id"] not in [o["Id"] for o in old]])   
         },
         hl: (s) => (MFAREC[s.r].bad && s.alert === 'no alert' ? [6] : [5]),
       },
-      note: 'In Microsoft\'s real record the new entry has `DeviceName` NO_DEVICE, `DeviceToken` NO_DEVICE_TOKEN and `HashFunction` hmacsha1, and the `UserId` is a service principal, because the change went through Microsoft\'s own MFA service[^ms0909].',
+      note: 'In Microsoft\'s real record the new entry has `DeviceName` NO_DEVICE, `DeviceToken` NO_DEVICE_TOKEN and `HashFunction` hmacsha1, and the record\'s `UserId` is a service principal (ServicePrincipal_ plus an ID) while the user\'s address is in `ObjectId`, so search `ObjectId`, not `UserId`, for the user[^ms0909].',
     });
 
     const SESS = [
@@ -524,7 +528,7 @@ print("ALERT" if requests >= 10 and len(categories) >= 3 and len(paths) >= 6 els
     // ================================================================ 5
     ch('Public storage');
     st({
-      text: 'An [[s3]] bucket becomes readable by anyone only when someone attaches a policy granting `"Principal": "*"` and no [[bpa]] setting, at the account or the bucket, rejects it[^s3bpa]; switch the settings.',
+      text: 'An [[s3]] bucket\'s files become readable by anyone when a bucket policy grants `"Principal": "*"` (or, where [[s3acl|ACLs]] are still on, an ACL grants AllUsers) and no [[bpa]] setting at the organization, account or bucket level blocks it[^s3bpa]; switch the settings.',
       title: 'Can an anonymous visitor download alder-county-records/payroll/2026-11.csv? (example)',
       state: { acct: false, bkt: false, pol: true },
       controls: [
@@ -537,10 +541,10 @@ print("ALERT" if requests >= 10 and len(categories) >= 3 and len(paths) >= 6 els
         return { blocked, pub: s.pol && !blocked, code: s.pol && !blocked ? '200' : '403' };
       },
       cap: (s) => (!s.pol
-        ? 'Without a policy that names `"*"`, an anonymous request is denied (403). Buckets have always been private by default[^s3notice].'
+        ? 'Without a policy that names `"*"` or a public ACL, an anonymous request is denied (403). Buckets have always been private by default[^s3notice].'
         : s.blocked
           ? `The \`PutBucketPolicy\` call is rejected with AccessDenied (HTTP 403)[^s3403], because the BlockPublicPolicy setting on the ${s.acct && s.bkt ? 'account and the bucket' : s.acct ? 'account' : 'bucket'} refuses public policies[^s3bpa]. The file stays private.`
-          : 'The policy is saved and anyone on the internet can download the file (200), without signing in. AWS applies the most restrictive of the account and bucket settings, and both are off.'),
+          : 'The policy is saved and anyone on the internet can download the file (200), without signing in. AWS applies the most restrictive of the organization, account and bucket settings; here no organization policy applies and both others are off[^s3bpa].'),
       draw: (f, s) => Stages([
         { s: 'PutBucketPolicy', sub: s.pol ? 'Principal "*"' : 'not attempted', cls: s.pol ? '' : 'off' },
         { s: 'Block Public Access', sub: s.acct || s.bkt ? 'rejects it' : 'off', cls: !s.pol ? 'off' : s.blocked ? 'blu' : 'acc' },
@@ -671,7 +675,7 @@ print(sum(days >= age for days in KEEP.values()), "of", len(KEEP))   # ${s.kept}
       { t: 'Today', s: 'MailItemsAccessed is on by default for E3 and E5 users', sub: 'Single-message reads are grouped per 2 minutes, with message IDs' },
     ];
     st({
-      text: 'In June 2023 a federal agency caught a China-based group, which Microsoft calls Storm-0558, reading its Exchange Online mail because it logged `MailItemsAccessed`, then a premium-license event; Microsoft made it standard soon after[^aa23193a][^mslog23].',
+      text: 'In June 2023 a federal agency caught a China-based group, which Microsoft calls Storm-0558[^msrc0558], reading its Exchange Online mail because it logged `MailItemsAccessed`, then a premium-license event; Microsoft made it standard soon after[^aa23193a][^mslog23].',
       title: 'Storm-0558 and the log that caught it',
       frames: [
         { cap: 'The agency saw `MailItemsAccessed` events whose `AppId` did not normally access mailbox items in its environment[^aa23193a].', hl: [1] },
@@ -803,31 +807,31 @@ print(sum(days >= age for days in KEEP.values()), "of", len(KEEP))   # ${s.kept}
     });
 
     st({
-      text: 'Each of three settings blocks a sign-in that uses only a stolen password from a VPN address: MFA, a password changed since the theft, or a network policy that admits only the organization\'s addresses[^unc5537][^sfauth][^sfnet]; switch them on.',
+      text: 'Each of three settings blocks a sign-in that uses only a stolen password from a VPN address: a network policy that admits only the organization\'s addresses, a password changed since the theft, or MFA[^unc5537][^sfauth][^sfnet]; switch them on.',
       title: 'UNC5537 tries an infostealer password from a VPN address (example account)',
       state: { rot: false, net: false, mfa: false },
       controls: [
-        { k: 'rot', type: 'toggle', label: 'Password changed since 2020' },
         { k: 'net', type: 'toggle', label: 'Network policy: county addresses only' },
+        { k: 'rot', type: 'toggle', label: 'Password changed since 2020' },
         { k: 'mfa', type: 'toggle', label: 'MFA required' },
       ],
-      calc: (s) => ({ stop: s.rot ? 0 : s.net ? 1 : s.mfa ? 2 : -1 }),
+      calc: (s) => ({ stop: s.net ? 0 : s.rot ? 1 : s.mfa ? 2 : -1 }),
       cap: (s) => [
-        'Blocked at the first check: the stolen password no longer works.',
-        'Blocked: the attacker\'s VPN address is not in the allowed list, so the right password is not enough. UNC5537 mostly used Mullvad and Private Internet Access VPN addresses[^unc5537].',
+        'Blocked at the first check: Snowflake checks the network policy before the password, so the VPN address is refused. UNC5537 mostly used Mullvad and Private Internet Access VPN addresses[^unc5537][^sfauth].',
+        'Blocked: the address is allowed, but the stolen password no longer works.',
         'Blocked: the attacker has the password but not the second factor.',
       ][s.stop] || 'Signed in. With none of the three, a password from a years-old infostealer log is all it takes, as in the 2024 victims[^unc5537].',
       draw: (f, s) => Stages([
         { s: 'Stolen password', sub: 'infostealer log' },
-        { s: 'Password still valid?', sub: s.rot ? 'no' : 'yes', cls: s.stop === 0 ? 'blu' : '' },
-        { s: 'Address allowed?', sub: s.stop === 0 ? 'not reached' : s.net ? 'no' : 'yes', cls: s.stop === 1 ? 'blu' : s.stop === 0 ? 'off' : '' },
+        { s: 'Address allowed?', sub: s.net ? 'no' : 'yes', cls: s.stop === 0 ? 'blu' : '' },
+        { s: 'Password still valid?', sub: s.stop === 0 ? 'not reached' : s.rot ? 'no' : 'yes', cls: s.stop === 1 ? 'blu' : s.stop === 0 ? 'off' : '' },
         { s: 'Second factor?', sub: s.stop >= 0 && s.stop < 2 ? 'not reached' : s.mfa ? 'missing' : 'not asked', cls: s.stop === 2 ? 'blu' : s.stop >= 0 && s.stop < 2 ? 'off' : '' },
         { s: s.stop >= 0 ? 'Blocked' : 'Signed in', sub: s.stop >= 0 ? 'data safe' : 'data copied', cls: s.stop >= 0 ? 'blu' : 'acc' },
       ], { bw: 116, perRow: 3, gap: 16 }),
       art: {
         title: 'The three settings in Snowflake SQL (example names and addresses)',
         lang: 'sql',
-        body: `-- require MFA for every user in the account
+        body: `-- require MFA for every password sign-in in the account
 CREATE AUTHENTICATION POLICY require_mfa MFA_ENROLLMENT = 'REQUIRED';
 ALTER ACCOUNT SET AUTHENTICATION POLICY require_mfa;
 

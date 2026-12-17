@@ -83,7 +83,7 @@ const mbFields = (q, last, lastSub) => [
 ];
 
 const writeEffect = (a, v) => [
-  `start level 40 → ${v}: the pump now starts when the tank falls to ${v}%.`,
+  v > 90 ? `start level 40 → ${v}: this is above the 90% stop level, so the pump is told to start again as soon as it stops.` : `start level 40 → ${v}: the pump now starts when the tank falls to ${v}%.`,
   v > 100 ? `stop level 90 → ${v}: the tank can never reach ${v}%, so the pump never stops and the tank overflows unless another safety layer acts.` : `stop level 90 → ${v}: the pump now stops at ${v}%.`,
   v > 100 ? `high-level alarm 95 → ${v}: the level can never reach ${v}%, so this alarm never sounds.` : `high-level alarm 95 → ${v}: the alarm now sounds at ${v}%.`,
   `low-level alarm 15 → ${v}: the alarm now sounds when the tank falls to ${v}%${v >= 62 ? '; the tank is at 62%, so it sounds at once' : ''}.`,
@@ -144,7 +144,7 @@ const PK = [
   ['07:30:05', '10.20.1.30', 16, 0, 'write 4 registers', 'EWS, planned'],
   ['11:05:31', '10.20.1.30', 6, 2, 'high alarm = 98', 'EWS, unplanned'],
 ];
-const WRITES = [5, 6, 15, 16, 22, 23];
+const WRITES = [5, 6, 15, 16, 21, 22, 23];
 const ruleHits = (s) => PK.map(([t, src, fc]) => {
   const h = +t.slice(0, 2), win = src === '10.20.3.15' && s.hmi ? [0, 24] : src === '10.20.1.30' ? [s.ws, s.we] : [0, 0];
   if (WRITES.includes(fc) && !(win[0] <= h && h < win[1])) return 'write';
@@ -165,7 +165,7 @@ const DNPF = [
   { b: 'C0', label: 'Tr', sub: 'C0', t: 'Transport header: C0', d: 'FIR and FIN bits set, sequence 0: this frame carries a whole message, not one piece of a longer one.' },
   { b: 'C0', label: 'App', sub: 'C0', t: 'Application control: C0', d: 'First and final fragment, sequence 0.' },
   { b: '01', label: 'FC', sub: 'READ', t: 'Function code: 01 = READ', d: 'The master asks for data. 05 would be DIRECT OPERATE, a command.' },
-  { b: '3C 01', label: 'Object', sub: 'g60v1', t: 'Object: 3C 01 = group 60, variation 1', d: 'Class 0 data: every current value the outstation holds.' },
+  { b: '3C 01', label: 'Object', sub: 'g60v1', t: 'Object: 3C 01 = group 60, variation 1', d: 'Class 0 data: the current (static) values of the points assigned to class 0.' },
   { b: '06', label: 'Q', sub: 'all', t: 'Qualifier: 06', d: 'No range follows: the request covers all points.' },
   { b: 'FF 50', label: 'CRC', sub: 'data', t: 'CRC of the data: FF 50', d: 'DNP3 puts a CRC after every 16 bytes of user data; this block has 6.' },
 ];
@@ -184,11 +184,11 @@ LESSON({
   card: 'Take Modbus and DNP3 frames apart byte by byte, build a request for a pump PLC, and see how defenders spot writes that should not happen.',
   summary: 'Two protocols common in water and power utilities, decoded from their specifications, with a frame builder for a made-up pump station and a monitoring rule that catches unexpected writes.',
   keyPoints: [
-    'A [[modbus]] write is 12 bytes with no user name, password or signature: `00 01 00 00 00 06 01 06 00 01 00 78` sets a stop level to 120, and any computer that can reach [[tcp]] port 502 can send it[^mbspec][^mbtcp].',
-    'A Modbus device checks only that the [[fc|function code]], count and address are valid; the specification says the protocol "is unaware of the significance of any particular value", so a stop level of 120% is accepted like 90%[^mbspec].',
-    '[[insm|Passive monitoring]] catches unexpected writes: a sensor on a [[mirror|mirror port]] reads each frame\'s function code and alerts on writes from unapproved computers or outside a [[maintwindow|maintenance window]], without sending a packet to the plant[^nist82].',
-    '[[dnp3]] adds addresses and [[crc|CRCs]] that catch radio noise, not attackers: the CRC uses no secret, so anyone who changes a frame can compute a valid new one[^dnp_an].',
-    'DNP3 [[sav5]] makes the sender prove it holds a shared key with an [[hmac]] over each challenged command, but utilities have rarely deployed it: incompatible versions, key management and extra traffic on radio links held it back[^sel_eve][^dnpug24].',
+    'A [[modbus]] single-register write is 12 bytes with no user name, password or signature: `00 01 00 00 00 06 01 06 00 01 00 78` sets a stop level to 120, and any computer that can reach [[tcp]] port 502 can send it[^mbspec][^mbtcp].',
+    'The Modbus protocol checks only the [[fc|function code]], count and address; the specification says it "is unaware of the significance of any particular value", so unless the [[plc]]\'s own logic adds a range check, a stop level of 120% is accepted like 90%[^mbspec].',
+    '[[insm|Passive monitoring]] adds no traffic to the plant, because the sensor on a [[mirror|mirror port]] only listens[^nist82]; a rule on each frame\'s function code can then alert on writes from unapproved computers or outside a [[maintwindow|maintenance window]] (this lesson\'s example).',
+    '[[dnp3]] adds addresses and [[crc|CRCs]] that catch radio noise, not attackers: the CRC uses no secret, so anyone who changes a frame can compute a valid new one[^dnp_primer][^epri_sa].',
+    'DNP3 [[sav5]] makes the sender prove it holds a shared key with an [[hmac]] over each challenged command, but utilities rarely deploy it: sources cite little demand, incompatible versions, key management and, on one radio-linked test network, cascading retries[^sel_eve][^dnpug24].',
   ],
   defs: {
     avwd: ['Alder Valley Water District', 'example', 'A made-up California water utility used in this course: two treatment plants, 14 pump stations, a SCADA system and 38,000 customers.'],
@@ -237,6 +237,8 @@ LESSON({
     epri_sa: { t: 'DNP3 (IEEE Std 1815) Secure Authentication: Implementation and Migration Guide and Demonstration Report (3002003736)', by: 'EPRI', d: '2014-12', u: 'https://restservice.epri.com/publicdownload/000000003002003736/0/Product' },
     cremers: { t: 'Secure authentication in the grid: A formal analysis of DNP3 SAv5', by: 'Cremers, Dehnel-Wild and Milner, Journal of Computer Security', d: '2018', u: 'https://doi.org/10.3233/jcs-181139' },
     sel_eve: { t: 'All About Eve: Comparing DNP3 Secure Authentication With Standard Security Technologies for SCADA Communications', by: 'Rosborough, Gordon and Waldron (SEL and Exelon)', d: '2019', u: 'https://cms-cdn.selinc.com/assets/Literature/Publications/Technical%20Papers/6910_AllAboutEve_CG_20190131_Web2.pdf?v=20191113-212654' },
+    geo_poll: { t: 'DNP3 Driver Guide: Normal Scan (Geo SCADA Expert 2022 help)', by: 'Schneider Electric', u: 'https://tprojects.schneider-electric.com/GeoSCADAHelp/Geo%20SCADA%202022/Content/DNP3DriverGuide/NormalScan.htm' },
+    dnpug25: { t: 'DER Cybersecurity Implications: IEEE P1815.2 (DNP3) vs IEEE 2030.5 vs SunSpec Modbus, workshop notes', by: 'DNP Users Group', d: '2025-11-18', u: 'https://www.dnp.org/API/Evotiva-UserFiles/FileActionsServices/DownloadFile?ItemId=5231&ModuleId=9582&TabId=66' },
     dnpug24: { t: 'Trends in Technologies for OT Cybersecurity: workshop notes and chat', by: 'DNP Users Group', d: '2024-10-31', u: 'https://www.dnp.org/API/Evotiva-UserFiles/FileActionsServices/DownloadFile?ItemId=5140&ModuleId=9582&TabId=66' },
   },
   build(ch, st, q) {
@@ -273,20 +275,20 @@ LESSON({
       text: 'The PLC checks only that function 06 and register address 1 exist, stores 120, and replies with an exact echo, so the reply is byte for byte the same as the request; nothing in either message says who sent it[^mbspec][^mbtcp].',
       title: 'The write and its reply, through the station 3 gateway (example)',
       frames: [
-        { cap: 'The HMI at 10.20.3.15 sends the 12 bytes to the gateway at 10.20.3.20, TCP port 502.', hl: [1], ms: 2400 },
-        { cap: 'The gateway reads unit id 01 and passes the PDU, 06 00 01 00 78, to device 1 on its serial line: the pump PLC.', hl: [3], ms: 2600 },
-        { cap: 'The PLC stores 120 as the stop level. Modbus does not ask whether 120% makes sense.', hl: [3], ms: 2400 },
-        { cap: 'The PLC replies with the same PDU, which means success.', hl: [3], ms: 2000 },
-        { cap: 'The gateway adds the MBAP header with the same transaction id: the reply is identical to the request.', hl: [1, 5], ms: 2800 },
+        { cap: 'A laptop at 10.20.3.99 sends the 12 bytes to the gateway at 10.20.3.20, TCP port 502.', hl: [1], ms: 2400 },
+        { cap: 'The gateway reads unit id 01 and sends the PDU, 06 00 01 00 78, to device 1 on its serial line, the pump PLC, adding address 01 and a CRC.', hl: [4], ms: 2800 },
+        { cap: 'The PLC stores 120 as the stop level. Modbus does not ask whether 120% makes sense.', hl: [4], ms: 2400 },
+        { cap: 'The PLC replies with the same PDU, which means success.', hl: [4], ms: 2000 },
+        { cap: 'The gateway adds the MBAP header with the same transaction id: the reply is identical to the request.', hl: [1, 6], ms: 2800 },
       ],
-      draw: (f) => Seq([['HMI', null, 'hmi'], ['Gateway', null, 'router'], ['Pump PLC', null, 'plc']], [
+      draw: (f) => Seq([['Unknown laptop', null, 'attacker'], ['Gateway', null, 'router'], ['Pump PLC', null, 'plc']], [
         { a: 0, b: 1, label: '12 bytes to :502' },
         { a: 1, b: 2, label: '06 00 01 00 78' },
         { a: 2, self: 'stop level = 120', left: true },
         { a: 2, b: 1, label: '06 00 01 00 78', ret: true },
         { a: 1, b: 0, label: 'the same 12 bytes', ret: true },
       ], f, { gx: 150 }),
-      art: { title: 'Both messages as bytes', lang: 'hex', body: '# request: 10.20.3.15 -> 10.20.3.20:502\n00 01 00 00 00 06 01 06 00 01 00 78\n# gateway -> serial device 1: the PDU\n06 00 01 00 78\n# reply: 10.20.3.20:502 -> 10.20.3.15\n00 01 00 00 00 06 01 06 00 01 00 78' },
+      art: { title: 'Both messages as bytes', lang: 'hex', body: '# request: 10.20.3.99 -> 10.20.3.20:502\n00 01 00 00 00 06 01 06 00 01 00 78\n# gateway -> serial device 1:\n# address, PDU, CRC (low byte first)\n01 06 00 01 00 78 D8 28\n# reply: 10.20.3.20:502 -> 10.20.3.99\n00 01 00 00 00 06 01 06 00 01 00 78' },
     });
 
     const RREQ = [0, 1, 0, 0, 0, 6, 1, 3, 0, 0x6b, 0, 3];
@@ -390,7 +392,7 @@ LESSON({
       draw: (f, s) => {
         const r = mbRun(s), last = r.rd ? 'Count' : 'Value', lastSub = s.fc === 5 ? (r.word === 0xff00 ? 'ON' : r.word === 0 ? 'OFF' : String(r.word)) : String(s.val);
         return V([
-          T('Request, 10.20.3.15 to 10.20.3.20:502', { size: 12.5, cls: 'bold' }),
+          T('Request to 10.20.3.20:502', { size: 12.5, cls: 'bold' }),
           Bytes(mbFields(r.req, last, lastSub)),
           T(r.exc ? 'Reply: exception' : r.rd ? 'Reply: the values' : 'Reply: echo, so the write succeeded', { size: 12.5, cls: 'bold' }),
           Bytes(respFields(r, s), { perRow: r.rd ? 9 : 12 }),
@@ -420,13 +422,13 @@ LESSON({
       { c: 16, n: 'Write multiple registers', w: 'yes', ex: '# write 000A and 0102 to registers 2-3\nrequest:  10 00 01 00 02 04 00 0A 01 02\nreply:    10 00 01 00 02\n# 04 = 4 bytes of values follow' },
     ];
     st({
-      text: 'One byte, the [[fc|function code]], decides what a Modbus request does, so a monitor can tell reads from writes without knowing the plant: codes 5, 6, 15 and 16 change data, and so do 22 and 23 (decimal)[^mbspec]. Click a code to see the specification\'s own example.',
+      text: 'One byte, the [[fc|function code]], decides what a Modbus request does, so a monitor can tell reads from writes without knowing the plant: codes 5, 6, 15 and 16 change data, and so do 21, 22 and 23 (decimal)[^mbspec]. Click a code to see the specification\'s own example.',
       title: 'Common Modbus function codes',
       state: { c: 6 },
       controls: [{ k: 'c', type: 'choice', label: 'Code', options: FCS.map((x) => [x.c, HX(x.c)]) }],
       draw: (f, s) => {
         const rows = FCS.map((x) => [{ s: String(x.c), set: ['c', x.c], mono: true }, { s: HX(x.c), set: ['c', x.c], mono: true }, { s: x.n, set: ['c', x.c] }, { s: x.w, set: ['c', x.c], b: x.w === 'yes' }]);
-        rows.push([{ s: '22', mono: true }, { s: '16', mono: true }, 'Mask write register', { s: 'yes', b: true }], [{ s: '23', mono: true }, { s: '17', mono: true }, 'Read/write multiple registers', { s: 'yes', b: true }]);
+        rows.push([{ s: '21', mono: true }, { s: '15', mono: true }, 'Write file record', { s: 'yes', b: true }], [{ s: '22', mono: true }, { s: '16', mono: true }, 'Mask write register', { s: 'yes', b: true }], [{ s: '23', mono: true }, { s: '17', mono: true }, 'Read/write multiple registers', { s: 'yes', b: true }]);
         return Table([['Dec', 'Hex', 'Function', 'Changes data']].concat(rows), { colW: [46, 46, 214, 104], hi: { [FCS.findIndex((x) => x.c === s.c) + 1]: 'acc' }, size: 12.5 });
       },
       art: { title: 'The specification\'s example for this code (PDU only)', lang: 'hex', body: (s) => FCS.find((x) => x.c === s.c).ex },
@@ -487,7 +489,7 @@ LESSON({
         { cap: 'Modbus commands to the ENCO heating controllers caused inaccurate measurements and malfunctions.', hl: [0], ms: 2600 },
         { cap: 'Heating to over 600 apartment buildings was disrupted in sub-zero temperatures; remediation took almost two days.', hl: [], ms: 3000 },
       ],
-      draw: (f) => Stages(['Internet-facing router', 'Flat network', 'Modbus TCP writes to heating controllers', 'Heating lost for almost two days'], { on: f, done: true, bw: 160, perRow: 2 }),
+      draw: (f) => Stages(['Internet-facing router', 'Flat network', 'Modbus TCP commands to heating controllers', 'Heating lost for almost two days'], { on: f, done: true, bw: 160, perRow: 2 }),
       art: { title: 'Dragos intelligence brief, July 2024 (quoted)', lang: 'text', body: '"FrostyGoop can read and write to an ICS device holding registers containing inputs, outputs, and configuration data."\n"The network assets, including the router, management servers, and district heating system controllers, were not adequately segmented, facilitating the attack."' },
       note: 'Dragos assessed with moderate confidence that FrostyGoop was used against ENCO controllers with TCP port 502 open to the internet[^frosty]. [[@ot-attacks|How control systems get attacked]] covers other cases.',
     });
@@ -523,7 +525,7 @@ LESSON({
         ], f, { gx: 250 });
       },
       art: { title: 'The role in the client certificate, and a refusal', lang: 'text', body: '# role extension (the specification\'s example)\nRole: 1.3.6.1.4.1.50316.802.1:Operator\n# a role without write rights asks to write:\n# function 06 + 0x80, exception code 01\n86 01' },
-      note: 'Both ends must support the 2021 specification, and the authorization rules for each role are left to the vendor[^mbsec].',
+      note: 'Both ends must support Modbus/TCP Security, and the authorization rules for each role are left to the vendor[^mbsec].',
     });
     q({
       q: 'The district sets the station 3 gateway to accept connections only from the HMI and the EWS. Which attack does that list still not stop?',
@@ -564,7 +566,7 @@ LESSON({
       note: 'NIST notes that passive monitoring adds no traffic but cannot see devices that do not talk, or traffic that is encrypted[^nist82].',
     });
     st({
-      text: 'A first rule alerts on every Modbus write from a computer that is not an approved writer, and on writes from the [[ews]] outside its [[maintwindow|maintenance window]], here {ws} to {we}; in this night\'s messages it flags the unknown laptop and a daytime change that nobody planned (example).',
+      text: 'A first rule alerts on every Modbus write from a computer that is not an approved writer, and on writes from the [[ews]] outside its [[maintwindow|maintenance window]], here {ws} to {we}; with the starting settings it flags the unknown laptop\'s two writes and a daytime change that nobody planned (example).',
       title: 'Modbus messages to the station 3 gateway, December 16 (made-up)',
       state: { hmi: true, ws: 7, we: 9, reads: false },
       controls: [
@@ -587,7 +589,7 @@ LESSON({
         title: 'The rule in Python, run on the messages above', lang: 'py',
         body: (s) => {
           const h = ruleHits(s), out = PK.filter((p, i) => h[i]).map((p, i) => `# ${h[PK.indexOf(p)]} ${p[0]} ${p[1]} ${p[2]} ${p[3]}`);
-          return `packets = [  # time, source, function, address\n${PK.map((p) => `    ("${p[0]}", "${p[1]}", ${p[2]}, ${p[3]}),`).join('\n')}\n]\nWRITES = {5, 6, 15, 16, 22, 23}\nSCADA = "10.20.1.10"\nHMI = "10.20.3.15"\nEWS = "10.20.1.30"\nWINDOW = {${s.hmi ? 'HMI: (0, 24), ' : ''}EWS: (${s.ws}, ${s.we})}   # hours\nALERT_UNKNOWN = ${s.reads ? 'True' : 'False'}\nfor t, src, fc, addr in packets:\n    start, end = WINDOW.get(src, (0, 0))\n    hour = int(t[:2])\n    if fc in WRITES and not start <= hour < end:\n        print("write", t, src, fc, addr)\n    elif ALERT_UNKNOWN and src not in (SCADA, HMI, EWS):\n        print("unknown", t, src, fc, addr)\n# prints:\n${out.join('\n')}`;
+          return `packets = [  # time, source, function, address\n${PK.map((p) => `    ("${p[0]}", "${p[1]}", ${p[2]}, ${p[3]}),`).join('\n')}\n]\nWRITES = {5, 6, 15, 16, 21, 22, 23}\nSCADA = "10.20.1.10"\nHMI = "10.20.3.15"\nEWS = "10.20.1.30"\nWINDOW = {${s.hmi ? 'HMI: (0, 24), ' : ''}EWS: (${s.ws}, ${s.we})}   # hours\nALERT_UNKNOWN = ${s.reads ? 'True' : 'False'}\nfor t, src, fc, addr in packets:\n    start, end = WINDOW.get(src, (0, 0))\n    hour = int(t[:2])\n    if fc in WRITES and not start <= hour < end:\n        print("write", t, src, fc, addr)\n    elif ALERT_UNKNOWN and src not in (SCADA, HMI, EWS):\n        print("unknown", t, src, fc, addr)\n# prints:\n${out.join('\n')}`;
         },
         hl: [13, 14],
       },
@@ -623,7 +625,7 @@ LESSON({
       text: 'In [[dnp3]] a [[master]] in the control center polls field [[outstation|outstations]], and an outstation can also report a change on its own in an unsolicited response; every value is an object named by group and variation, such as group 30 for analog inputs[^dnp_primer][^dnp_an][^ws_dnp].',
       title: 'The SCADA master and the outstation at pump station 7 (example addresses)',
       frames: [
-        { cap: 'Integrity poll: the master asks outstation 10 for all current values: READ, group 60 variation 1 (class 0).', hl: [5], ms: 2600 },
+        { cap: 'Class 0 poll: the master asks outstation 10 for the current values of its class 0 points: READ, group 60 variation 1. A full integrity poll also asks for class 1, 2 and 3 events[^geo_poll].', hl: [5], ms: 3000 },
         { cap: 'The outstation answers with binary inputs (group 1) and analog inputs (group 30), such as the wet-well level.', hl: [0, 3], ms: 2600 },
         { cap: 'Between polls, pump 2 stops at the station.', hl: [], ms: 1800 },
         { cap: 'The outstation reports the change at once in an unsolicited response carrying a binary input event (group 2).', hl: [1], ms: 2800 },
@@ -636,7 +638,7 @@ LESSON({
         { a: 1, b: 0, label: 'UNSOLICITED (82): g2 event' },
         { a: 0, b: 1, label: 'CONFIRM (00)' },
       ], f, { gx: 250 }),
-      art: { title: 'DNP3 object groups used in this lesson', lang: 'text', body: 'g1    binary input (on/off state)\ng2    binary input event (a change)\ng12   control relay output block\ng30   analog input (a measured value)\ng41   analog output block (a setpoint)\ng60   class data (v1 = class 0: all)\ng120  Secure Authentication' },
+      art: { title: 'DNP3 object groups used in this lesson', lang: 'text', body: 'g1    binary input (on/off state)\ng2    binary input event (a change)\ng12   control relay output block\ng30   analog input (a measured value)\ng41   analog output block (a setpoint)\ng60   class data (v1 = class 0: static)\ng120  Secure Authentication' },
       note: 'A DNP Users Group answer in 2024 cited a survey in which about 94% of North American electric utilities used DNP3[^dnpug24].',
     });
     st({
@@ -658,7 +660,7 @@ LESSON({
       },
     });
     st({
-      text: 'Each DNP3 header and each 16-byte data block carries a [[crc]], so a bit flipped by radio noise makes the receiver drop the frame; but the CRC uses no secret, so anyone who changes the destination, here to {dst}, simply computes a valid new CRC[^dnp_an][^ws_dnp].',
+      text: 'Each DNP3 header and each 16-byte data block carries a [[crc]], so a bit flipped by radio noise makes the receiver drop the frame; but the CRC uses no secret, so anyone who changes the destination, here to {dst}, simply computes a valid new CRC[^dnp_an][^ws_dnp][^epri_sa].',
       title: 'The link header as sent and as received (example addresses)',
       state: { dst: 10, noise: false },
       controls: [
@@ -717,7 +719,7 @@ LESSON({
       ],
     };
     st({
-      text: 'To change an output, a DNP3 [[master]] sends SELECT and then a matching OPERATE, which the [[outstation]] carries out only within a timeout (10 seconds by default on one Rockwell controller), or one DIRECT OPERATE; neither carries a password, so anyone who can reach the outstation can send them[^dnp_primer][^rock_dnp].',
+      text: 'To change an output, a DNP3 [[master]] sends SELECT and then a matching OPERATE, which the [[outstation]] carries out only within a timeout (10 seconds by default on one Rockwell controller), or one DIRECT OPERATE; neither carries a password, so anyone who can reach the outstation can send them[^dnp_primer][^rock_dnp][^epri_sa].',
       title: 'Setting the stop level at pump station 7 (analog output 1, example)',
       state: { mode: 'sbo' },
       controls: [{ k: 'mode', type: 'choice', label: 'Procedure', options: [['sbo', 'Select, then operate'], ['late', 'Operate after 12 s'], ['direct', 'Direct operate']] }],
@@ -734,7 +736,7 @@ LESSON({
       q: 'Radio noise flips a bit in one DNP3 frame. In another frame, an attacker on the radio link changes the value and recomputes the CRC. Which frame does the outstation drop?',
       choices: ['Both', 'Only the noisy frame', 'Only the attacker\'s frame'],
       a: 1,
-      why: 'The CRC detects accidental changes. It uses no key, so the attacker computes a correct CRC for the changed frame and the outstation accepts it[^dnp_an]. Telling the master from an attacker needs a secret key, which is what Secure Authentication adds.',
+      why: 'The CRC detects accidental changes. It uses no key, so the attacker computes a correct CRC for the changed frame and the outstation accepts it[^dnp_an][^epri_sa]. Telling the master from an attacker needs a secret key, which is what Secure Authentication adds.',
       hints: ['What would the attacker need that they do not have?', '', 'The noisy frame\'s CRC no longer matches its bytes.'],
     });
 
@@ -747,8 +749,8 @@ LESSON({
       controls: [{ k: 'who', type: 'choice', label: 'Sender', options: [['master', 'SCADA master (has the key)'], ['atk', 'Attacker (no key)']] }],
       frames: [
         { cap: 'A request arrives: DIRECT OPERATE, stop level = 90. The outstation treats it as critical.', hl: [], ms: 2400 },
-        { cap: 'The outstation does not act yet. It replies with a challenge (function 83, object g120v1) holding fresh random data.', hl: [0, 1, 2, 3, 4, 5, 6], ms: 3000 },
-        { cap: 'The sender must reply (function 20, object g120v2) with an HMAC over the challenge and the request, made with the session key.', hl: [], ms: 3000 },
+        { cap: 'The outstation does not act yet. It replies with a challenge (function 0x83, object g120v1) holding fresh random data.', hl: [0, 1, 2, 3, 4, 5, 6], ms: 3000 },
+        { cap: 'The sender must reply (function 0x20, object g120v2) with an HMAC over the challenge and the request, made with the session key.', hl: [], ms: 3000 },
         { cap: 'The outstation computes the same HMAC with its own copy of the key and compares the two.', hl: [], ms: 2400 },
         { cap: 'Match: it operates and responds. No match, as for an attacker without the key: it discards the request.', hl: [], ms: 3000 },
       ],
@@ -756,10 +758,10 @@ LESSON({
         const m = s.who === 'master';
         return Seq([[m ? 'SCADA master' : 'Attacker', null, m ? 'server' : 'attacker'], ['Outstation 10', null, 'plc']], [
           { a: 0, b: 1, label: 'DIRECT OPERATE: #1 = 90', cls: m ? '' : 'acc' },
-          { a: 1, b: 0, label: 'AUTH RESP (83): g120v1', ret: true },
-          { a: 0, b: 1, label: m ? 'AUTH REQ (20): g120v2, HMAC' : 'AUTH REQ (20): guessed HMAC', cls: m ? '' : 'acc' },
+          { a: 1, b: 0, label: 'AUTH RESP (0x83): g120v1', ret: true },
+          { a: 0, b: 1, label: m ? 'AUTH REQ (0x20): g120v2, HMAC' : 'AUTH REQ (0x20): guessed HMAC', cls: m ? '' : 'acc' },
           { a: 1, self: 'compute HMAC, compare', left: true },
-          m ? { a: 1, b: 0, label: 'RESPONSE (81): done', ret: true, cls: 'blu' } : { a: 1, self: 'no match: discard', left: true, cls: 'acc' },
+          m ? { a: 1, b: 0, label: 'RESPONSE (0x81): done', ret: true, cls: 'blu' } : { a: 1, self: 'no match: discard', left: true, cls: 'acc' },
         ], f, { gx: 250 });
       },
       art: { title: 'Fields of the g120v1 challenge (from the Wireshark DNP3 dissector)', lang: 'text', body: 'challenge sequence number   4 bytes\nuser number                 2 bytes\nMAC algorithm               1 byte\n  4 = HMAC SHA-256 cut to 16 bytes\nreason for challenge        1 byte\n  1 = CRITICAL\nchallenge data              random bytes' },
@@ -826,13 +828,13 @@ LESSON({
       { k: 'clear', o: 'No encryption', s: 'Data still travels unencrypted', q: '"The data exchanged between the master and the outstation are not encrypted."\nSEL and Exelon, 2019' },
     ];
     st({
-      text: 'Few utilities run SAv5: in 2019 SEL and Exelon engineers called its adoption "light" and described incompatible versions, keys left unchanged without automation and retries that cascaded over radio; in 2024 the DNP Users Group said it had been used in "a few good-sized projects"[^sel_eve][^dnpug24].',
+      text: 'Few utilities run SAv5: in 2019 SEL and Exelon engineers called its adoption "light" and described incompatible versions, keys left unchanged without automation and retries that cascaded over radio; in 2024 a DNP Users Group expert said it had been used in "a few good-sized projects"[^sel_eve][^dnpug24].',
       title: 'Why DNP3 Secure Authentication is rarely deployed',
       state: { r: 'interop' },
       controls: [{ k: 'r', type: 'choice', label: 'Reason', options: WHY.map((x) => [x.k, x.o]) }],
       draw: (f, s) => V(WHY.map((x) => Box(x.s, { w: 380, cls: s.r === x.k ? 'acc' : '', set: ['r', x.k] })), { gap: 8 }),
       art: { title: 'In the sources\' words', lang: 'text', body: (s) => WHY.find((x) => x.k === s.r).q },
-      note: 'Pepco, an Exelon utility, deployed about 100 SAv5 outstations to verify the feature[^sel_eve]. The DNP Users Group says SAv6, still in development in 2024, is designed to accommodate post-quantum cryptography in its association handshake[^dnpug24].',
+      note: 'Pepco, an Exelon utility, deployed about 100 SAv5 outstations to verify the feature[^sel_eve]. SAv6 is designed to accommodate post-quantum cryptography in its association handshake[^dnpug24]; in 2025 the DNP Users Group renamed it DNP3 Security Layer (DNP3-SL), and in November 2025 it was under review by the IEEE Standards Association[^dnpug25].',
     });
     q({
       q: 'An attacker records a valid, authenticated DIRECT OPERATE exchange in challenge mode and replays the master\'s messages an hour later. What happens?',
@@ -929,13 +931,13 @@ LESSON({
       state: { u: 9, line: true },
       controls: [
         { k: 'u', type: 'choice', label: 'Unit id', options: [[1, '1 pump PLC'], [2, '2 analyzer'], [9, '9 (no device)']] },
-        { k: 'line', type: 'toggle', label: 'Gateway\'s serial port is configured and working' },
+        { k: 'line', type: 'toggle', label: 'Gateway has a serial port configured for this unit' },
       ],
       calc: (s) => {
         const req = [0, 5, 0, 0, 0, 6, s.u, 4, 0, 0, 0, 1];
         const val = { 1: 62, 2: 152 }[s.u];
         const resp = !s.line ? [0, 5, 0, 0, 0, 3, s.u, 0x84, 0x0a] : val == null ? [0, 5, 0, 0, 0, 3, s.u, 0x84, 0x0b] : [0, 5, 0, 0, 0, 5, s.u, 4, 2, ...B2(val)];
-        const out = !s.line ? 'The gateway cannot reach its serial line: exception 0A.' : val == null ? 'Nothing answers as device 9, so after a timeout the gateway replies with exception 0B.' : `Device ${s.u} answers through the gateway: ${val}${s.u === 1 ? ', the tank level in %' : ', free chlorine of 1.52 mg/L'}.`;
+        const out = !s.line ? 'The gateway has no path configured to that unit: exception 0A.' : val == null ? 'Nothing answers as device 9, so after a timeout the gateway replies with exception 0B.' : `Device ${s.u} answers through the gateway: ${val}${s.u === 1 ? ', the tank level in %' : ', free chlorine of 1.52 mg/L'}.`;
         return { req: HS(req), resp: HS(resp), out };
       },
       cap: '{out}',

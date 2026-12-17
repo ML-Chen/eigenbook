@@ -29,6 +29,7 @@ const RC4 = 3478.0e6, AES = 2562.9e3;  // hashcat 6.2.6 guesses a second on one 
 const CHARSETS = { lower: [26, 'lowercase letters'], alnum: [62, 'letters and digits'], all: [95, 'all printable characters'] };
 const pyFmt1 = (x) => x.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const human = (s) => {
+  if (s >= 1e6 * 31557600) return 'over a million years';
   for (const [u, z] of [['years', 31557600], ['days', 86400], ['hours', 3600], ['minutes', 60]]) if (s >= z) return `${pyFmt1(s / z)} ${u}`;
   return `${pyFmt1(s)} seconds`;
 };
@@ -38,7 +39,7 @@ const NUMS = [
   ['kev', 'KEV', 'Has it been exploited in the wild?', 'listed or not', '**KEV** is CISA\'s list of flaws with a CVE ID, reliable evidence of active exploitation and a clear fix; scanning and proof-of-concept code do not count as exploitation[^kev].'],
 ];
 const ALERTS = {
-  vpn: ['VPN appliance', 'At 03:14 a request from 203.0.113.77 matched the path of an exploit for a flaw CISA added to its KEV catalog yesterday; at 03:16 a new local admin account appeared.', 'Exposed to the internet, listed in KEV, and the new admin account suggests the exploit worked. Exposure, KEV status, automation and technical impact are the four decision points of CISA\'s BOD 26-04, and an exposed, exploited device lands in its fastest tier[^bod2604].'],
+  vpn: ['VPN appliance', 'At 03:14 a request from 203.0.113.77 matched the path of an exploit for a flaw CISA added to its KEV catalog yesterday; at 03:16 a new local admin account appeared.', 'Exposed to the internet, listed in KEV, and the new admin account suggests the exploit worked. Exposure and KEV status are two of the four decision points in CISA\'s BOD 26-04, whose shortest deadline is three days plus a forensic triage of the device[^bod2604].'],
   krb: ['RC4 ticket burst', 'At 02:10 workstation 10.30.4.22 in the Assessor\'s office requested RC4 service tickets for 38 service accounts in 90 seconds.', 'Password theft in progress inside the network: a cracked service-account password gives the intruder whatever that account can reach[^t1558].'],
   edr: ['Quarantined download', 'At 01:40 EDR quarantined a known password stealer in a file a laptop user downloaded; the file never ran.', 'Blocked before it ran: confirm the quarantine, find where the file came from and check whether other machines received it.'],
 };
@@ -50,8 +51,8 @@ const HOUR = [
   ['02:05', 'Isolate: take the affected subnets offline at the switch; use the phone, not email'],
   ['02:15', 'Power down only the hosts you cannot disconnect'],
   ['02:25', 'Triage against the critical asset list; check that backups were offline'],
-  ['02:40', 'Preserve: memory and disk images of a sample of hosts; export Security logs'],
-  ['02:50', 'Report to CISA and the FBI; brief county leaders'],
+  ['02:40', 'Check EDR and logs for precursor malware; start the threat hunt'],
+  ['02:50', 'Report to CISA and the FBI; brief leaders; image a sample of hosts'],
 ];
 const CRIT = [
   ['First I would shut down every server so the encryption stops.', false, 'Powering down destroys the memory evidence. The guide says to isolate first and to power down only devices you cannot disconnect[^stopr].', 'Power down devices if you are unable to disconnect them from the network to avoid further spread of the ransomware infection.'],
@@ -63,26 +64,26 @@ const CRIT = [
   ['I would report to CISA and the FBI and keep the county administrator updated.', true, 'Good: the guide lists CISA, the local FBI field office, IC3 and the Secret Service, and asks for regular updates to leaders[^stopr].', 'Report the incident to—and consider requesting assistance from—CISA, your local FBI field office, the FBI Internet Crime Complaint Center (IC3), or your local U.S. Secret Service field office.'],
 ];
 const HUNT = [
-  ['vss', 'FS02: vssadmin.exe delete shadows /all /quiet at 02:31', 'Shadow copies were deleted: the intruder tried to stop local recovery, so restores must come from offline backups.'],
-  ['da', 'DC01: event 4728, svc-print added to Domain Admins at 01:12', 'The intruder holds a domain admin account: assume every domain-joined system is reachable, and plan to reset privileged credentials after cleanup.'],
-  ['rmm', 'FS02: new service "RemoteSupport" installed Sunday 21:05', 'Unexpected remote-management software is a way back in; the guide notes intruders use RMM software "to maintain persistence"[^stopr].'],
-  ['rcl', 'FS02: rclone.exe copy D:\\Shares remote:bk, Monday 23:40', 'Rclone is on the guide\'s list of common exfiltration tools[^stopr]: data probably left before encryption, so plan for data-theft extortion and breach notification.'],
+  ['vss', 'Shadow copies deleted', 'FS02 Tue 02:31 vssadmin delete shadows', 'Shadow copies were deleted: the intruder tried to stop local recovery, so restores must come from offline backups.'],
+  ['da', 'New Domain Admin', 'DC01 Tue 01:12 4728 svc-print -> DA group', 'The intruder holds a domain admin account: assume every domain-joined system is reachable, and plan to reset privileged credentials after cleanup.'],
+  ['rmm', 'Unknown remote tool', 'FS02 Sun 21:05 new service RemoteSupport', 'Unexpected remote-management software is a way back in; the guide notes intruders use RMM software "to maintain persistence"[^stopr].'],
+  ['rcl', 'Rclone upload', 'FS02 Mon 23:40 rclone copy D:\\Shares remote:bk', 'Rclone is on the guide\'s list of common exfiltration tools[^stopr]: data probably left before encryption, so plan for data-theft extortion and breach notification.'],
 ];
 const VOL = ['Registers, cache', 'Routing table, ARP cache, process table, kernel statistics, memory', 'Temporary file systems', 'Disk', 'Remote logging and monitoring data', 'Physical configuration, network topology', 'Archival media'];
 const CONTACTS = [
-  ['cisa', 'CISA', '**CISA** takes reports at cisa.gov/report and offers remote help to scope and contain an incident[^stopr].'],
-  ['fbi', 'FBI field office', '**FBI field office.** The guide asks organizations to keep their local field office\'s contact ready; federal threat response includes "collecting evidence", "linking related incidents" and "providing attribution"[^stopr].'],
+  ['cisa', 'CISA', '**CISA** takes reports at cisa.gov/report or (888) 282-0870, and the guide says federal agencies offer "remote assistance to identify the extent of the compromise" with containment advice[^stopr].'],
+  ['fbi', 'FBI field office', '**FBI field office.** The guide leaves a blank for your local field office\'s phone and email; federal threat response includes "collecting evidence and gathering intelligence; providing attribution; linking related incidents"[^stopr].'],
   ['ic3', 'IC3', '**IC3**, the FBI\'s Internet Crime Complaint Center, takes reports at ic3.gov[^stopr][^ic3].'],
   ['usss', 'Secret Service', '**US Secret Service field office**, which the guide lists beside the FBI for reporting[^stopr].'],
   ['msisac', 'MS-ISAC', '**MS-ISAC** serves state, local, tribal and territorial governments; the guide gives soc@msisac.org and (866) 787-4722[^stopr].'],
   ['fusion', 'Fusion center', '**Fusion center.** The guide\'s contact table, which it asks organizations to fill in before an incident, has a row for the fusion center[^stopr].'],
   ['ins', 'Cyber insurer', '**Cyber insurer.** The guide lists the cyber insurance company among the stakeholders to engage[^stopr].'],
-  ['state', 'Cal-CSIRS (state agencies)', '**Cal-CSIRS.** A California state entity must report an incident "immediately" through Cal-CSIRS; a county is not bound by that state rule[^simm].'],
+  ['state', 'Cal-CSIRS', '**Cal-CSIRS.** A California state entity must report an incident "immediately" through Cal-CSIRS; a county is not bound by that state rule[^simm].'],
 ];
 
 // ---- chapter 4: threat intelligence
 const ICD = [['almost no chance', 'remote', 1, 5], ['very unlikely', 'highly improbable', 5, 20], ['unlikely', 'improbable', 20, 45], ['roughly even chance', 'roughly even odds', 45, 55], ['likely', 'probable', 55, 80], ['very likely', 'highly probable', 80, 95], ['almost certain', 'nearly certain', 95, 99]];
-const icdOf = (p) => ICD.findIndex(([, , lo, hi]) => lo <= p && p <= hi);
+const icdOf = (p) => { const x = Math.min(99, Math.max(1, Number(p) || 1)); return ICD.findIndex(([, , lo, hi]) => lo <= x && x <= hi); };
 const FJ = [
   ['i', 'On December 9 at 03:14, 203.0.113.77 sent the county\'s VPN appliance a request matching the published exploit\'s URL path.'],
   ['i', 'At 03:16 a new local administrator account, "vpnsupport", appeared on the appliance.'],
@@ -96,7 +97,7 @@ const FJNAME = { i: 'information', j: 'judgment', a: 'assumption', '.': 'not mar
 const FJNEXT = { '.': 'i', i: 'j', j: 'a', a: '.' };
 const HYP = ['Hacktivist acting alone', 'State-directed group', 'Insider'];
 const ACH = [
-  ['e1', 'Logged in with the integrator\'s default VNC password', ['C', 'C', 'C']],
+  ['e1', 'Logged in to the HMI with a default VNC password', ['C', 'C', 'C']],
   ['e2', 'Same outside address used against a second district', ['C', 'C', 'I']],
   ['e3', 'Posts exaggerate the harm', ['C', 'C', 'N']],
   ['e4', 'PLC program edited so the HMI shows fixed values', ['I', 'C', 'C']],
@@ -125,9 +126,9 @@ const ITOT = [
 ];
 const SCAN = {
   passive: ['Passive monitoring', 'Devices that are communicating, often with manufacturer, part number and firmware version', 'Devices that stay silent; encrypted traffic', 'None: it adds no traffic to the network', 'Any time; a scan often takes days'],
-  safe: ['"Safe" active scanning', 'What passive monitoring finds, plus details asked for in each device\'s own protocol', 'Devices the tool does not know how to talk to', 'Low: NIST describes it as gaining information "without risk to OT operations"', 'Any time, after testing on spare equipment'],
-  outage: ['Active scan during a planned outage', 'Every device that answers a probe', 'Nothing that is powered on', 'Contained: the process is already stopped', 'During a planned OT outage, as NIST advises'],
-  live: ['Active scan during operation', 'Every device that answers a probe', 'Nothing that is powered on', 'High: NIST warns it "may cause device instability or interfere with the device process state"', 'NIST advises against it'],
+  safe: ['"Safe" active scanning', 'What passive monitoring finds, plus details asked for in each device\'s own protocol', 'Probably silent devices, since it starts by listening', 'Low: NIST describes it as gaining information "without risk to OT operations"', 'Any time, after testing on spare equipment'],
+  outage: ['Active scan during a planned outage', 'Every device that answers a probe', 'Devices switched off for the outage', 'Contained: the process is already stopped', 'During a planned OT outage, as NIST advises'],
+  live: ['Active scan during operation', 'Every device that answers a probe', 'Devices that do not answer probes', 'High: NIST warns it "may cause device instability or interfere with the device process state"', 'NIST advises against it'],
 };
 const PATHS = [
   ['inet', 'Scan the internet and find an HMI\'s VNC port', 'Remove OT connections to the public internet'],
@@ -137,13 +138,13 @@ const PATHS = [
   ['manual', 'If something still gets through: keep treating water', 'Practice and maintain the ability to operate OT systems manually'],
 ];
 const PURDUE = [
-  ['5', 'Level 5: Enterprise network', 'Corporate systems such as Active Directory, email and the enterprise security operations center.'],
+  ['5', 'Level 5: Enterprise networks', 'Corporate services in data centers, such as enterprise Active Directory, email and the enterprise security operations center.'],
   ['4', 'Level 4: Business networks', 'Business workstations and local file and print servers at a site. SANS: "Direct Internet access should not extend below this level."'],
-  ['35', 'Level 3.5: IT/OT DMZ', 'Added to the model later: the only place IT and OT traffic should meet, through brokers such as historian copies and jump hosts.'],
-  ['3', 'Level 3: Site operations', 'Site-wide supervisory systems, such as historians and engineering servers.'],
+  ['dmz', 'IT/OT boundary (DMZ)', 'Firewalls and a [[dmz|DMZ]] that, in SANS\'s words, "mediate all communication between IT and OT, with the goal of eliminating direct communication between the two environments".'],
+  ['3', 'Level 3: Site-wide supervisory', 'Monitoring and supervisory systems for a whole site or region, such as management servers, alarm servers and site-wide historians.'],
   ['2', 'Level 2: Local supervisory', 'Monitoring and supervisory control for one process: HMIs, alarm servers, historians and the control room. The Alder Valley HMI workstation sits here.'],
-  ['1', 'Level 1: Basic control', 'Controllers such as PLCs and RTUs. The Alder Valley chlorine PLC sits here.'],
-  ['0', 'Level 0: Physical process', 'Sensors, actuators and drives, such as the chlorine analyzer and the dosing pump. SANS: lower levels have "more access to critical processes but fewer intrinsic security capabilities".'],
+  ['1', 'Level 1: Local controllers', 'Controllers such as PLCs and [[rtu|RTUs]]. The Alder Valley chlorine PLC sits here.'],
+  ['0', 'Level 0: Field devices', 'Sensors and actuators, such as the chlorine analyzer and the dosing pump. SANS: lower levels have "more access to critical processes but fewer intrinsic security capabilities".'],
 ];
 
 // ---- chapter 6: writing
@@ -160,7 +161,8 @@ const COND = [
   ['f700', 'Form 700', 'The position falls under the Conflict of Interest Code, so the new hire files a Form 700 within 30 days of appointment.', 'This position is designated under the Conflict of Interest Code and is required to complete Form 700 within 30 days of appointment.'],
   ['dmv', 'Driver\'s license', 'The posting requires a valid driver\'s license and participation in the DMV Pull Program.', 'Participation in the DMV Pull Program is required. The position(s) require(s) a valid Driver\'s License (DL).'],
   ['emer', 'Emergency deployments', 'Travel for emergency operations "may be extensive in nature (weeks to months), with little advance notice".', 'Travel requirements in support of emergency operations may be extensive in nature (weeks to months), with little advance notice, and you may be required to relocate to emergency sites.'],
-  ['tele', 'Hybrid work', 'The job is at the Mather Campus with up to two remote days a week.', 'eligible for a hybrid work schedule which may include up to two days of remote work per week. Additional in office days may be required based on the business need.'],
+  ['soq', 'Written questions', 'Applicants send a Statement of Qualifications of up to two pages answering the posting\'s prompts, which preview the interview: one asks how you "ensure the accuracy and reliability of the intelligence you produce".', 'Explain the importance of the analysis and production stage in the intelligence cycle. How do you ensure the accuracy and reliability of the intelligence you produce?'],
+  ['tele', 'Hybrid work', 'The job is at the Mather Campus with up to two remote days a week.', 'This position is located at our Mather Campus and is eligible for a hybrid work schedule which may include up to two days of remote work per week. Additional in office days may be required based on the business need.'],
 ];
 
 LESSON({
@@ -260,7 +262,7 @@ LESSON({
         return V([H([bx(ROLES[0]), bx(ROLES[1])], { gap: 12 }), H([bx(ROLES[2]), bx(ROLES[3])], { gap: 12 })], { gap: 12, align: 'left' });
       },
       cap: (s) => { const r = ROLES.find((x) => x[0] === s.r); return `**${r[3]} (${r[2]}).** "${r[4]}"[^${r[6]}] One of its tasks is ${r[5]}. Chapter ${r[7]} has the questions for this role.`; },
-      art: { title: 'One NICE task per role, and a question it leads to', lang: 'text', body: 'Defensive Cybersecurity  T1112 Validate network alerts\n  "Walk me through how you decide an alert is real."\nIncident Response  T1252 Determine the scope, urgency, and impact\n  "What do you do in the first hour?"\nThreat Analysis  T1054 Scope analysis reports to various audiences\n  "Who can you share this report with?"\nOT Cybersecurity Engineering  T1124 Restore essential system capabilities\n  "How does the plant keep running if the network is down?"', hl: (s) => { const i = ROLES.findIndex((x) => x[0] === s.r); return [2 * i, 2 * i + 1]; } },
+      art: { title: 'One NICE task per role, and a question it leads to', lang: 'text', body: 'Defensive Cybersecurity (PD-WRL-001)\nT1112 Validate network alerts\n  Q: How do you decide an alert is real?\nIncident Response (PD-WRL-003)\nT1252 Determine the scope, urgency, and impact…\n  Q: What do you do in the first hour?\nThreat Analysis (PD-WRL-006)\nT1054 Scope analysis reports to various…\n  Q: Who can you share this report with?\nOT Cybersecurity Engineering (DD-WRL-009)\nT1124 Restore essential system capabilities…\n  Q: How does the plant run without the network?', hl: (s) => { const i = ROLES.findIndex((x) => x[0] === s.r); return [3 * i, 3 * i + 1, 3 * i + 2]; } },
       note: 'Lessons behind each role: [[@detection]] and [[@active-directory]] for analysts, [[@incident-response]] and [[@ransomware]] for responders, [[@tradecraft]] and [[@sharing]] for threat intelligence, [[@ics-basics]] and [[@ot-defense]] for OT.',
     });
     st({
@@ -339,12 +341,12 @@ LESSON({
       draw: (f, s) => {
         const n = CHARSETS[s.cs][0] ** s.len, lg = (t) => Math.max(0.3, Math.log10(Math.max(1, t)) + 0.3);
         return V([
-          Bars([{ label: 'RC4 (0x17)', v: lg(n / RC4), text: s.trc4, cls: 'acc' }, { label: 'AES256 (0x12)', v: lg(n / AES), text: s.taes, cls: 'blu' }], { max: 16, width: 190 }),
-          T('Bar length grows with the number of digits in the time (log scale).', { size: 11.5, cls: 'dim' }),
+          Bars([{ label: 'RC4 (0x17)', v: lg(n / RC4), text: s.trc4, cls: 'acc' }, { label: 'AES256 (0x12)', v: lg(n / AES), text: s.taes, cls: 'blu' }], { max: 26, width: 150 }),
+          T('Log scale: each step is 10 times longer.', { size: 12, cls: 'dim' }),
         ], { gap: 8, align: 'left' });
       },
       cap: (s) => `Trying every ${s.len}-character password made of ${CHARSETS[s.cs][1]} takes **${s.trc4}** against an RC4 ticket and **${s.taes}** against an AES256 one, about 1,357 times longer[^hashcat]. ATT&CK advises AES instead of RC4 and service-account passwords of "ideally 25+ characters"[^t1558]. A password from a cracking word list falls in seconds either way.`,
-      art: { title: 'The arithmetic', lang: 'py', body: (s) => `RC4 = 3478.0e6  # guesses a second, hashcat mode 13100\nAES = 2562.9e3  # guesses a second, hashcat mode 19700\nn = ${CHARSETS[s.cs][0]} ** ${s.len}  # every password: ${CHARSETS[s.cs][1]}\n\ndef human(s):\n    for unit, size in (("years", 31557600), ("days", 86400),\n                       ("hours", 3600), ("minutes", 60)):\n        if s >= size:\n            return f"{s / size:,.1f} {unit}"\n    return f"{s:.1f} seconds"\n\nprint("RC4:", human(n / RC4))\nprint("AES256:", human(n / AES))\nprint("ratio:", round(RC4 / AES))\n# prints RC4: ${s.trc4}\n# prints AES256: ${s.taes}\n# prints ratio: 1357`, hl: [2] },
+      art: { title: 'The arithmetic', lang: 'py', body: (s) => `RC4 = 3478.0e6  # hashcat mode 13100, per second\nAES = 2562.9e3  # hashcat mode 19700, per second\nn = ${CHARSETS[s.cs][0]} ** ${s.len}  # ${CHARSETS[s.cs][1]}\nYEAR = 31557600  # seconds\n\ndef human(s):\n    if s >= 1e6 * YEAR:\n        return "over a million years"\n    units = (("years", YEAR), ("days", 86400),\n             ("hours", 3600), ("minutes", 60))\n    for unit, size in units:\n        if s >= size:\n            return f"{s / size:,.1f} {unit}"\n    return f"{s:.1f} seconds"\n\nprint("RC4:", human(n / RC4))\nprint("AES256:", human(n / AES))\nprint("ratio:", round(RC4 / AES))\n# prints RC4: ${s.trc4}\n# prints AES256: ${s.taes}\n# prints ratio: 1357`, hl: [2] },
     });
     st({
       text: 'Asked how you prioritize vulnerabilities, say which question each number answers: [[cvss|CVSS]] measures severity, [[epss|EPSS]] estimates the chance of exploitation in the next 30 days, and the [[kev|KEV]] catalog records exploitation that has happened; click a row.',
@@ -355,7 +357,7 @@ LESSON({
       art: { title: 'One vulnerability record (example values)', lang: 'json', body: '{"cve": "CVE-YYYY-NNNN (example)",\n "cvss": {"version": "4.0", "score": 9.3},\n "epss": {"probability_30_days": 0.02},\n "kev": {"listed": false}}', hl: (s) => [{ cvss: 1, epss: 2, kev: 3 }[s.k]] },
     });
     st({
-      text: 'Rank three alerts from one night at Alder County (made up) by clicking them in the order you would work them; the comparison then shows an experienced analyst\'s order and reasons.',
+      text: 'Rank three alerts from one night at Alder County (made up) by clicking them in the order you would work them, then compare with an experienced analyst\'s order, which follows the four decision points of [[bod|BOD 26-04]][^bod2604].',
       title: 'Three alerts, one analyst (made up)',
       state: { o: [] },
       controls: [{ type: 'button', label: 'Start over', set: { o: [] } }],
@@ -369,8 +371,8 @@ LESSON({
         const same = o.every((k, i) => k === EXPORDER[i]);
         return cards + `<div style="margin-top:8px;padding:8px 10px;background:var(--card2);border-radius:8px;font-size:14.5px;line-height:1.45"><b>${same ? 'Same order as the expert.' : 'The expert\'s order: ' + EXPORDER.map((k) => ALERTS[k][0]).join(', then ') + '.'}</b>${EXPORDER.map((k, i) => `<div style="margin-top:6px"><b>${i + 1}. ${ALERTS[k][0]}.</b> ${ALERTS[k][2].replace(/\[\^[a-z0-9]+\]/g, '')}</div>`).join('')}</div>`;
       },
-      cap: (s) => ((s.o || []).length < 3 ? 'Pick all three, then compare. A good spoken answer gives the order and one reason for each.' : 'The expert works the exposed, exploited VPN appliance first: exposure, KEV status, automation and technical impact are the four decision points of [[bod|BOD 26-04]][^bod2604]. The RC4 burst is password theft in progress[^t1558], and the quarantined file never ran. Alder County is not bound by the federal directive, but the same reasoning applies.'),
-      art: { title: 'One way to make the order explicit (example rubric)', lang: 'py', body: 'alerts = {\n    "VPN appliance": dict(exposed=1, kev=1, in_progress=1, blocked=0),\n    "RC4 ticket burst": dict(exposed=0, kev=0, in_progress=1, blocked=0),\n    "Quarantined download": dict(exposed=0, kev=0, in_progress=0, blocked=1),\n}\n\ndef score(a):  # an example rubric, not a standard\n    return 2 * a["exposed"] + 2 * a["kev"] + 3 * a["in_progress"] - 3 * a["blocked"]\n\nfor name in sorted(alerts, key=lambda n: -score(alerts[n])):\n    print(score(alerts[name]), name)\n# prints 7 VPN appliance\n# prints 3 RC4 ticket burst\n# prints -3 Quarantined download', wrap: true },
+      cap: (s) => ((s.o || []).length < 3 ? 'Pick all three, then compare. A good spoken answer gives the order and one reason for each.' : 'In an interview, say the order and one reason for each, as above. Alder County is not bound by [[bod|BOD 26-04]], which covers federal civilian agencies, but CISA urges every organization to prioritize the flaws in its KEV catalog[^kev].'),
+      art: { title: 'One way to make the order explicit (example rubric)', lang: 'py', body: '# flags: exposed, KEV, in progress, blocked\nalerts = {\n    "VPN appliance": (1, 1, 1, 0),\n    "RC4 ticket burst": (0, 0, 1, 0),\n    "Quarantined download": (0, 0, 0, 1),\n}\nWEIGHTS = (2, 2, 3, -3)  # example weights\n\ndef score(name):\n    pairs = zip(WEIGHTS, alerts[name])\n    return sum(w * f for w, f in pairs)\n\nranked = sorted(alerts, key=score, reverse=True)\nfor name in ranked:\n    print(score(name), name)\n# prints 7 VPN appliance\n# prints 3 RC4 ticket burst\n# prints -3 Quarantined download' },
     });
     q({
       q: 'An interviewer asks what an EPSS score of 0.05 means. Which answer is right?',
@@ -391,17 +393,20 @@ LESSON({
         { cap: 'Isolate: "If several systems or subnets appear impacted, take the network offline at the switch level," and coordinate by phone so the intruder is not tipped off[^stopr].', hl: [1] },
         { cap: 'Power down only devices you cannot disconnect: the guide warns that doing so loses "potential evidence stored in volatile memory"[^stopr].', hl: [2] },
         { cap: 'Triage against "a predefined critical asset list", and check the backups, because "many ransomware variants attempt to find and subsequently delete or encrypt accessible backups"[^stopr].', hl: [3] },
-        { cap: 'Preserve: "Take a system image and memory capture of a sample of affected devices," along with Security logs and firewall log buffers[^stopr].', hl: [4] },
-        { cap: 'Report to CISA, the FBI, IC3 or the Secret Service and keep leaders informed[^stopr]; a California state agency also reports immediately through Cal-CSIRS[^simm].', hl: [5], ms: 3500 },
+        { cap: 'Look for [[precursor|precursor malware]] such as QakBot or Emotet: "A ransomware event may be evidence of a previous, unresolved network compromise"[^stopr].', hl: [4] },
+        { cap: 'Report to CISA, the FBI, IC3 or the Secret Service, keep leaders informed "via regular updates", and "take a system image and memory capture of a sample of affected devices"[^stopr]. A California state agency also reports immediately through Cal-CSIRS[^simm].', hl: [5], ms: 3500 },
       ],
-      art: { title: 'Model answer (spoken, about a minute)', lang: 'text', body: 'First I open the incident response plan and confirm which systems are encrypted.\nThen I isolate them: the affected subnets come off at the switch, and we coordinate by phone, not email.\nOnly hosts we cannot disconnect get powered down, because that loses memory evidence.\nI triage against the critical asset list and check that the backups were offline.\nI capture memory and disk images from a sample of hosts and export the Security logs.\nWithin the hour I report to CISA and the FBI, and I brief the county\'s leaders with a time for the next update.' },
+      art: { title: 'Model answer (spoken, about a minute)', lang: 'text', body: 'First I open the incident response plan and confirm which systems are encrypted.\nThen I isolate them: the affected subnets come off at the switch, and we coordinate by phone, not email.\nOnly hosts we cannot disconnect get powered down, because that loses memory evidence.\nI triage against the critical asset list and check that the backups were offline.\nI check EDR and logs for precursor malware and start hunting for how they got in.\nWithin the hour I report to CISA and the FBI and brief the county\'s leaders with a time for the next update.\nThen we image disk and memory on a sample of hosts and save the Security logs.' },
       note: '[[@ransomware]] explains how these intrusions unfold; [[@incident-response]] covers the response plan itself; [[@tabletop]] rehearses a whole incident.',
     });
     st({
       text: 'Interviewers listen for mistakes as much as for steps: click each sentence of this candidate\'s answer (made up) to see how an experienced responder would score it.',
       title: 'A candidate\'s answer to the 2 a.m. question (made up; click a sentence)',
       state: { c: 0 },
-      draw: (f, s) => Doc('Candidate\'s answer', CRIT.map(([t, ok], i) => ({ s: t, set: ['c', i], cls: s.c === i ? (ok ? 'blu' : 'acc') : '' })), { width: 420, icon: 'user' }),
+      view: (f, s) => CRIT.map(([t, ok], i) => {
+        const on = s.c === i, col = ok ? 'var(--blu)' : 'var(--acc)';
+        return `<button type="button" data-set="c" data-v="${i}" style="display:block;width:100%;text-align:left;margin:0 0 6px;padding:7px 10px;border:${on ? 2 : 1}px solid ${on ? col : 'var(--line2)'};border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;line-height:1.4;cursor:pointer"><b>${i + 1}.</b> ${esc(t)}${on ? ` <b style="color:${col}">${ok ? 'Strong' : 'Weak'}</b>` : ''}</button>`;
+      }).join(''),
       cap: (s) => `**${CRIT[s.c][1] ? 'Strong.' : 'Weak.'}** ${CRIT[s.c][2]}`,
       art: { title: 'What the source says', lang: 'text', body: (s) => CRIT[s.c][3] },
     });
@@ -409,10 +414,10 @@ LESSON({
       text: 'A ransomware event "may be evidence of a previous, unresolved network compromise", so a strong answer says where to hunt for the way in; switch on each finding (made up) to see what it changes in the response[^stopr].',
       title: 'Threat-hunt findings at Alder County (made up)',
       state: { vss: true, da: false, rmm: false, rcl: false },
-      controls: HUNT.map(([k, t]) => ({ k, type: 'toggle', label: { vss: 'Shadow copies deleted', da: 'New Domain Admin', rmm: 'Unknown remote tool', rcl: 'Rclone upload' }[k] })),
-      draw: (f, s) => Doc('Findings', HUNT.map(([k, t]) => (s[k] ? { s: t, cls: 'acc', mono: true } : { s: t.replace(/:.*/, ': nothing found'), dim: true, mono: true })), { width: 420, icon: 'search', tag: HUNT.filter(([k]) => s[k]).length + ' found', tagCls: 'ink' }),
-      cap: (s) => { const on = HUNT.filter(([k]) => s[k]); return on.length ? on.map(([, , w]) => w).join(' ') : 'Nothing found yet. The guide\'s hunting list includes new privileged accounts, unusual VPN logins, misuse of vssadmin.exe and similar tools, remote-management software and exfiltration tools such as Rclone[^stopr].'; },
-      art: { title: 'The commands and events behind the findings (made up)', lang: 'log', body: 'Sun 21:05  FS02  service installed: RemoteSupport\nMon 23:40  FS02  rclone.exe copy D:\\Shares remote:bk\nTue 01:12  DC01  4728  svc-print -> Domain Admins\nTue 02:31  FS02  vssadmin.exe delete shadows /all /quiet', hl: (s) => [s.rmm ? 0 : -1, s.rcl ? 1 : -1, s.da ? 2 : -1, s.vss ? 3 : -1].filter((i) => i >= 0) },
+      controls: HUNT.map(([k, l]) => ({ k, type: 'toggle', label: l })),
+      draw: (f, s) => Doc('Findings', HUNT.map(([k, l, t]) => (s[k] ? { s: t, cls: 'acc', mono: true } : { s: `${l}: not found`, dim: true })), { width: 400, icon: 'search', tag: HUNT.filter(([k]) => s[k]).length + ' found', tagCls: 'ink' }),
+      cap: (s) => { const on = HUNT.filter(([k]) => s[k]); return on.length ? on.map(([, , , w]) => w).join(' ') : 'Nothing found yet. The guide\'s hunting list includes new privileged accounts, unusual VPN logins, misuse of vssadmin.exe and similar tools, remote-management software and exfiltration tools such as Rclone[^stopr].'; },
+      art: { title: 'The commands and events behind the findings (made up)', lang: 'log', body: 'Sun 21:05 FS02 new service RemoteSupport\nMon 23:40 FS02 rclone.exe copy D:\\Shares bk:\nTue 01:12 DC01 4728 svc-print > Domain Admins\nTue 02:31 FS02 vssadmin delete shadows /all', hl: (s) => [s.rmm ? 0 : -1, s.rcl ? 1 : -1, s.da ? 2 : -1, s.vss ? 3 : -1].filter((i) => i >= 0) },
     });
     st({
       text: 'Asked "what evidence do you collect first?", name the [[volatility|order of volatility]]: RFC 3227 says to "proceed from the volatile to the less volatile", which puts memory before disk and disk before archives[^rfc3227].',
@@ -421,7 +426,7 @@ LESSON({
       frames: [
         { cap: 'Memory first: running processes, network connections and decryption keys vanish at power-off. Registers and cache come first in the RFC\'s list, but responders rarely capture them directly.', hl: [0] },
         { cap: 'Temporary file systems next: they are often cleared at reboot.', hl: [0] },
-        { cap: 'Then the disk, as a [[forimg|forensic image]] rather than a copy of selected files.', hl: [0] },
+        { cap: 'Then the disk, as a full forensic image rather than a copy of selected files.', hl: [0] },
         { cap: 'Remote logs, the physical setup and archives change slowest, so they come last; a remote log server also keeps what the intruder deleted locally.', hl: [0], ms: 3500 },
       ],
       art: { title: 'RFC 3227, section 2.1 (verbatim)', lang: 'text', body: 'When collecting evidence you should proceed from the volatile to the less volatile. Here is an example order of volatility for a typical system.\n- registers, cache\n- routing table, arp cache, process table, kernel statistics, memory\n- temporary file systems\n- disk\n- remote logging and monitoring data that is relevant to the system in question\n- physical configuration, network topology\n- archival media' },
@@ -437,7 +442,7 @@ LESSON({
         return V(rows, { gap: 10, align: 'left' });
       },
       cap: (s) => CONTACTS.find((p) => p[0] === s.p)[2],
-      art: { title: 'Contact table to fill in before an incident (from the guide)', lang: 'text', body: 'Response contact | 24x7 contact | Role\nIT/IT Security Team - Centralized Cyber Incident Reporting\nDepartmental or Elected Leaders\nState and Local Law Enforcement\nFusion Center\nManaged/Security Service Providers\nCyber Insurance', hl: (s) => [{ fusion: 4, ins: 6 }[s.p] ?? -1].filter((i) => i >= 0) },
+      art: { title: 'The guide\'s Table 1, rows to fill in before an incident', lang: 'text', body: 'Contact | 24x7 contact | Roles\nIT/IT Security Team – Centralized Cyber\n  Incident Reporting\nDepartmental or Elected Leaders\nState and Local Law Enforcement\nFusion Center\nManaged/Security Service Providers\nCyber Insurance', hl: (s) => [{ fusion: 5, ins: 7 }[s.p] ?? -1].filter((i) => i >= 0) },
       note: '[[@who-does-what]] maps which agency does what in California.',
     });
     q({
@@ -451,7 +456,7 @@ LESSON({
     st({
       text: '"How confident are you, and why?" tests whether you keep two things apart: how likely the event is, in fixed words such as "likely" for 55–80%, and how strong your evidence is; drag the probability {p} and switch the evidence[^icd203].',
       title: 'ICD 203 likelihood words, and the two sentences they produce',
-      state: { p: 70, two: true, direct: false, assume: true },
+      state: { p: 70, two: true, direct: false, assume: false },
       controls: [
         { k: 'p', type: 'range', min: 1, max: 99, step: 1, label: 'Your probability estimate', fmt: (v) => v + '%' },
         { k: 'two', type: 'toggle', label: 'Two independent sources agree' },
@@ -464,7 +469,7 @@ LESSON({
         Doc('Your two sentences', [`We assess it is ${s.term} (${s.rng}) that GreyHeron Front also attacked Pine Hollow.`, `We have ${s.conf} confidence in this judgment.`], { width: 380, icon: 'doc' }),
       ], { gap: 12, align: 'left' }),
       cap: (s) => `ICD 203 says products "must not combine a confidence level and a degree of likelihood" in the same sentence, because likelihood describes the event and confidence describes the basis for the judgment[^icd203]. The confidence rule here (count the evidence, subtract untested assumptions) is this lesson's example, not ICD 203's; now it gives **${s.conf}**. The ranges overlap at their edges in ICD 203 itself.`,
-      art: { title: 'The mapping in code', lang: 'py', body: (s) => `ICD = [("almost no chance", 1, 5), ("very unlikely", 5, 20),\n       ("unlikely", 20, 45), ("roughly even chance", 45, 55),\n       ("likely", 55, 80), ("very likely", 80, 95),\n       ("almost certain", 95, 99)]\np = ${s.p}  # your probability estimate, in percent\nterm = next(w for w, lo, hi in ICD if lo <= p <= hi)\n# example rule: evidence for, minus untested assumptions\nscore = ${s.two ? 1 : 0} + ${s.direct ? 1 : 0} - ${s.assume ? 1 : 0}\nconf = "high" if score >= 2 else "moderate" if score == 1 else "low"\nprint(term)\nprint(conf)\n# prints ${s.term}\n# prints ${s.conf}`, hl: [4] },
+      art: { title: 'The mapping in code', lang: 'py', body: (s) => `ICD = [("almost no chance", 1, 5),\n       ("very unlikely", 5, 20),\n       ("unlikely", 20, 45),\n       ("roughly even chance", 45, 55),\n       ("likely", 55, 80),\n       ("very likely", 80, 95),\n       ("almost certain", 95, 99)]\np = ${s.p}  # your estimate, in percent\nterm = next(w for w, lo, hi in ICD\n            if lo <= p <= hi)\n# example rule: evidence minus assumptions\nscore = ${s.two ? 1 : 0} + ${s.direct ? 1 : 0} - ${s.assume ? 1 : 0}\nif score >= 2:\n    conf = "high"\nelif score == 1:\n    conf = "moderate"\nelse:\n    conf = "low"\nprint(term)\nprint(conf)\n# prints ${s.term}\n# prints ${s.conf}`, hl: [7, 11] },
       note: '[[@tradecraft]] covers analytic standards and how to write an assessment.',
     });
     st({
@@ -483,7 +488,7 @@ LESSON({
       },
       calc: (s) => ({ right: FJ.filter(([a], k) => s.m[k] === a).length, marked: [...s.m].filter((c) => c !== '.').length }),
       cap: (s) => (s.chk ? `You marked ${s.right} of 7 sentences as an analyst following ICD 203 would. Sentences 1, 2 and 5 report information (5 comes from another source and is still information). Sentence 3 is an assumption, which ICD 203 asks products to state explicitly. Sentences 4, 6 and 7 are judgments, and their words ("almost certainly", "probably", "likely") carry the likelihood[^icd203].` : `Click a sentence to cycle its mark: information, judgment, assumption, none. You have marked ${s.marked} of 7.`),
-      art: { title: 'The assessment as written (made up)', lang: 'text', body: (s) => FJ.map(([a, t], k) => (s.chk ? `[${FJNAME[a]}] ` : '') + `${k + 1}. ${t}`).join('\n') },
+      art: { title: 'ICD 203, analytic standard 3 (verbatim)', lang: 'text', body: 'Analytic products should clearly distinguish statements that convey underlying intelligence information used in analysis from statements that convey assumptions or judgments. Assumptions are defined as suppositions used to frame or support an argument; assumptions affect analytic interpretation of underlying intelligence information. Judgments are defined as conclusions based on underlying intelligence information, analysis, and assumptions. Products should state assumptions explicitly when they serve as the linchpin of an argument or when they bridge key information gaps.' },
     });
     st({
       text: '[[ach|Analysis of competing hypotheses]] answers "how do you avoid jumping to conclusions?": test every piece of evidence against every hypothesis, and favor the hypothesis with the least evidence against it; switch evidence on and off to see which items decide[^heuer].',
@@ -496,7 +501,7 @@ LESSON({
         return Table([['Evidence', ...HYP], ...ACH.map(([k, t, v]) => [{ s: t, cls: s[k] ? '' : 'off' }, ...v.map((x) => cell(x, s[k]))]), [{ s: 'Evidence against', b: true }, ...s.inc.map((n) => ({ s: String(n), b: true, mono: true }))]], { colW: [160, 90, 90, 70], size: 12 });
       },
       cap: (s) => `With this evidence, ${s.lead.length === 3 ? 'no hypothesis has less evidence against it than the others' : 'the hypothesis with the least evidence against it is ' + s.lead.map((h) => h.toLowerCase()).join(' and ')}. The default password fits all three, so it decides nothing; Heuer calls this "diagnosticity" and tells analysts to try to disprove hypotheses rather than prove them[^heuer]. The PLC edit is diagnostic: the 2025 hacktivist advisory describes changes made through HMI screens[^aa25343], while the 2026 PLC advisory describes edited PLC logic[^aa26097].`,
-      art: { title: 'Counting evidence against each hypothesis', lang: 'py', body: (s) => `hyp = ["hacktivist", "state-directed", "insider"]\n# C = fits, I = against, N = neutral\nmatrix = {\n${ACH.map(([k, t, v]) => `    "${k}": "${v.join('')}",  # ${s[k] ? 'used' : 'off'}`).join('\n')}\n}\nused = [${ACH.filter(([k]) => s[k]).map(([k]) => `"${k}"`).join(', ')}]\nagainst = [sum(matrix[e][j] == "I" for e in used) for j in range(3)]\nprint(dict(zip(hyp, against)))\n# prints {'hacktivist': ${s.inc[0]}, 'state-directed': ${s.inc[1]}, 'insider': ${s.inc[2]}}` },
+      art: { title: 'Counting evidence against each hypothesis', lang: 'py', body: (s) => `hyp = ["hacktivist", "state", "insider"]\n# C = fits, I = against, N = neutral\nmatrix = {\n${ACH.map(([k, t, v]) => `    "${k}": "${v.join('')}",  # ${s[k] ? 'used' : 'off'}`).join('\n')}\n}\nused = [${ACH.filter(([k]) => s[k]).map(([k]) => `"${k}"`).join(', ')}]\nagainst = [0, 0, 0]\nfor e in used:\n    for j, mark in enumerate(matrix[e]):\n        if mark == "I":\n            against[j] += 1\nfor h, n in zip(hyp, against):\n    print(h, n)\n# prints hacktivist ${s.inc[0]}\n# prints state ${s.inc[1]}\n# prints insider ${s.inc[2]}` },
     });
     st({
       text: 'Asked "how would you pivot from one IP address?", walk the [[diamond|Diamond Model]]: every intrusion event has an adversary, a capability, infrastructure and a victim, and one known corner leads to the others[^diamond].',
@@ -505,7 +510,7 @@ LESSON({
         const on = [[], ['inf'], ['inf', 'vic'], ['vic', 'cap'], ['cap', 'inf', 'adv']][f];
         const nodes = Object.fromEntries(DIAM.map(([id, at, icon, label, sub]) => [id, { at, icon, label, sub, cls: on.includes(id) ? (on[on.length - 1] === id ? 'acc' : 'blu') : '' }]));
         const L = (a, b) => ({ a, b, plain: true, cls: on.includes(a) && on.includes(b) ? 'acc' : '' });
-        return Net({ nodes, links: [L('adv', 'inf'), L('adv', 'cap'), L('inf', 'vic'), L('cap', 'vic'), L('inf', 'cap')] }, { cw: 140, rh: 110 });
+        return Net({ nodes, links: [L('adv', 'inf'), L('adv', 'cap'), L('inf', 'vic'), L('cap', 'vic'), L('inf', 'cap')] }, { cw: 150, rh: 86 });
       },
       frames: [
         { cap: 'The model\'s first axiom: "For every intrusion event there exists an adversary taking a step towards an intended goal by using a capability over infrastructure against a victim to produce a result"[^diamond].', hl: [] },
@@ -546,9 +551,9 @@ LESSON({
       title: 'IT and OT compared, from NIST SP 800-82r3 Table 1',
       state: { c: 'risk' },
       controls: [{ k: 'c', type: 'choice', label: 'Category', options: ITOT.map((r) => [r[0], r[1]]) }],
-      draw: (f, s) => { const r = ITOT.find((x) => x[0] === s.c); return Table([['', 'IT', 'OT'], [{ s: r[1], b: true }, r[2], { s: r[3], cls: 'acc' }]], { colW: [100, 150, 170] }); },
+      draw: (f, s) => { const r = ITOT.find((x) => x[0] === s.c); return Table([[{ s: r[1], b: true }, ''], [{ s: 'IT', b: true }, r[2]], [{ s: 'OT', b: true }, { s: r[3], cls: 'acc' }]], { colW: [50, 330] }); },
       cap: (s) => `${ITOT.find((x) => x[0] === s.c)[4]} The quotes come from [[sp80082|SP 800-82r3]]'s table of typical IT and OT differences[^sp80082].`,
-      art: { title: 'SP 800-82r3, section 1 (verbatim)', lang: 'text', body: 'OT security objectives typically prioritize integrity and availability, followed by confidentiality, but also must consider safety as an overarching priority.' },
+      art: { title: 'SP 800-82r3, executive summary (verbatim)', lang: 'text', body: 'OT security objectives typically prioritize integrity and availability, followed by confidentiality, but also must consider safety as an overarching priority.' },
       note: '[[@ics-basics]] explains how a control system works; [[@ot-defense]] covers the defenses.',
     });
     st({
@@ -556,8 +561,8 @@ LESSON({
       title: 'Ways to find the devices on an OT network',
       state: { m: 'passive' },
       controls: [{ k: 'm', type: 'choice', label: 'Method', options: [['passive', 'Passive'], ['safe', '"Safe" active'], ['outage', 'Active, in an outage'], ['live', 'Active, while running']] }],
-      draw: (f, s) => { const r = SCAN[s.m]; return Table([[{ s: r[0], b: true }, ''], ['Finds', r[1]], ['Misses', r[2]], ['Risk to the process', { s: r[3], cls: s.m === 'live' ? 'acc' : '' }], ['When', r[4]]], { colW: [130, 290] }); },
-      cap: (s) => (s.m === 'live' ? 'NIST asks owners to "exercise extreme caution when permitting active scanning on an operational network" and to schedule active scans "during planned OT outages whenever possible"[^sp80082].' : s.m === 'passive' ? '[[passive|Passive monitoring]] "does not introduce any additional traffic", but it cannot see devices that are not communicating and "will often take days to complete"[^sp80082].' : s.m === 'safe' ? 'NIST: some OT tools first learn about devices passively, then use "device-specific communication" to ask for more[^sp80082].' : 'An outage removes the risk to the running process; NIST recommends scheduling active scans then "whenever possible"[^sp80082].'),
+      draw: (f, s) => { const r = SCAN[s.m]; return Table([[{ s: 'Method', b: true }, { s: r[0], b: true }], ['Finds', r[1]], ['Misses', r[2]], ['Risk', { s: r[3], cls: s.m === 'live' ? 'acc' : '' }], ['When', r[4]]], { colW: [70, 320] }); },
+      cap: (s) => (s.m === 'live' ? 'NIST asks owners to "exercise extreme caution when permitting active scanning on an operational network" and to schedule active scans "during planned OT outages whenever possible"[^sp80082].' : s.m === 'passive' ? 'NIST says [[passive|passive scanning]] systems "do not introduce any additional traffic to the network", but they miss devices that are "not actively communicating", and a passive scan "will often take days to complete"[^sp80082].' : s.m === 'safe' ? 'NIST: some OT tools first learn about devices passively, then use "device-specific communication" to ask for more[^sp80082].' : 'An outage removes the risk to the running process; NIST recommends scheduling active scans then "whenever possible"[^sp80082].'),
       art: { title: 'SP 800-82r3, appendix E.2.3 (verbatim)', lang: 'text', body: 'Active network scans are a form of network discovery that directly probe the network for attached devices. Systems that employ active scanning introduce traffic to the network and will directly interact with the devices within the scan\'s scope. OT network owners should exercise extreme caution when permitting active scanning on an operational network due to device sensitivity on the target network. Active scans may cause device instability or interfere with the device process state, potentially impacting safety and integrity. Active scans should be scheduled to occur during planned OT outages whenever possible.' },
     });
     st({
@@ -566,7 +571,7 @@ LESSON({
       state: { inet: true, pw: false, remote: false, seg: false, manual: false },
       controls: PATHS.map(([k]) => ({ k, type: 'toggle', label: { inet: 'Off the internet', pw: 'No default passwords', remote: 'Secure remote access', seg: 'Segment IT and OT', manual: 'Practice manual operation' }[k] })),
       calc: (s) => ({ open: PATHS.slice(0, 4).filter(([k]) => !s[k]).length }),
-      draw: (f, s) => Table([['Attack path or outcome', 'Status'], ...PATHS.map(([k, p]) => [p, k === 'manual' ? { s: s.manual ? 'water keeps flowing' : 'not practiced', cls: s.manual ? 'blu' : 'acc', b: true } : { s: s[k] ? 'closed' : 'open', cls: s[k] ? 'blu' : 'acc', b: true }])], { colW: [280, 140] }),
+      draw: (f, s) => Table([['Attack path or outcome', 'Status'], ...PATHS.map(([k, p]) => [p, k === 'manual' ? { s: s.manual ? 'water keeps flowing' : 'not practiced', cls: s.manual ? 'blu' : 'acc', b: true } : { s: s[k] ? 'closed' : 'open', cls: s[k] ? 'blu' : 'acc', b: true }])], { colW: [270, 110] }),
       cap: (s) => `${s.open ? `${s.open} of 4 attack paths still open.` : 'All four attack paths closed.'} The fact sheet notes that internet-connected OT devices "are quickly found by searching for open ports on public IP ranges", and it asks for remote access through a VPN with phishing-resistant [[mfa|MFA]][^otmit]. The fifth mitigation closes no path: it keeps water flowing when something gets through. In 2025, hacktivists reached water-plant HMIs by exactly the first two paths[^aa25343].`,
       art: { title: 'The fact sheet\'s five mitigations, as a checklist', lang: 'text', body: (s) => PATHS.map(([k, , m]) => `[${s[k] ? 'x' : ' '}] ${m}`).join('\n'), hl: (s) => PATHS.map(([k], i) => (s[k] ? -1 : i)).filter((i) => i >= 0) },
       note: '[[@tabletop]] plays out an intrusion that used the first two paths.',
@@ -575,17 +580,17 @@ LESSON({
       text: '"Where does the HMI sit?" is a [[purdue|Purdue model]] question: HMIs sit at Level 2, PLCs at Level 1, and SANS writes that direct internet access "should not extend below" Level 4; click a level[^purdue].',
       title: 'The Purdue model, with the tabletop\'s water plant (click a level)',
       state: { lv: '2' },
-      draw: (f, s) => V(PURDUE.map(([k, n]) => Box(n, { w: 300, h: 32, size: 12.5, set: ['lv', k], cls: s.lv === k ? 'blu' : k === '35' ? 'ghost' : '' })), { gap: 4 }),
+      draw: (f, s) => V(PURDUE.map(([k, n]) => Box(n, { w: 300, h: 32, size: 12.5, set: ['lv', k], cls: s.lv === k ? 'blu' : k === 'dmz' ? 'ghost' : '' })), { gap: 4 }),
       cap: (s) => { const p = PURDUE.find((x) => x[0] === s.lv); return `**${p[1]}.** ${p[2]}[^purdue]`; },
-      art: { title: 'Alder Valley North Plant by level (made up)', lang: 'log', body: 'Level 4    district office PCs, email\nLevel 3.5  none: no IT/OT DMZ at this plant\nLevel 2    HMI workstation 10.20.1.15\nLevel 1    PLC 10.20.1.30, skid panel\nLevel 0    dosing pump, chlorine analyzer', hl: (s) => [{ 4: 0, 35: 1, 2: 2, 1: 3, 0: 4 }[s.lv] ?? -1].filter((i) => i >= 0) },
-      note: 'In the tabletop scenario a cellular router connected the internet straight to Level 2, skipping Levels 3 to 5 and the [[dmz|DMZ]].',
+      art: { title: 'Alder Valley North Plant by level (made up)', lang: 'log', body: 'Level 4  district office PCs, email\nDMZ      none: no IT/OT DMZ at this plant\nLevel 3  none: one small plant\nLevel 2  HMI workstation 10.20.1.15\nLevel 1  PLC 10.20.1.30, skid panel\nLevel 0  dosing pump, chlorine analyzer', hl: (s) => [{ 4: 0, dmz: 1, 3: 2, 2: 3, 1: 4, 0: 5 }[s.lv] ?? -1].filter((i) => i >= 0) },
+      note: 'In the tabletop scenario a cellular router connected the internet straight to Level 2, bypassing the upper levels and the DMZ.',
     });
     q({
       q: 'An intruder switches off a water plant\'s low-chlorine alarm. Which ATT&CK for ICS tactic is that?',
       choices: ['Impair Process Control', 'Inhibit Response Function', 'Evasion'],
       a: 1,
-      why: 'In Inhibit Response Function, "the adversary is trying to prevent your safety, protection, quality assurance, and operator intervention functions from responding to a failure, hazard, or unsafe state"; an alarm is such a function[^attackics].',
-      hints: ['Impair Process Control covers changing the process itself, such as lowering the chlorine setpoint; switching off the alarm stops the response to it.', '', 'Evasion is about avoiding security defenses, not the plant\'s safety and alarm functions.'],
+      why: 'In Inhibit Response Function, "the adversary is trying to prevent your safety, protection, quality assurance, and operator intervention functions from responding to a failure, hazard, or unsafe state", and ATT&CK for ICS lists Alarm Suppression under it[^attackics].',
+      hints: ['Impair Process Control covers changing the process itself, such as lowering the chlorine setpoint; switching off the alarm stops the response to it.', '', 'Evasion is about avoiding detection by defenders, not about stopping the plant\'s alarms and safety functions.'],
     });
 
     // ================================================================
@@ -594,8 +599,8 @@ LESSON({
       text: 'Writing tests often hand you a vague paragraph and ask for a rewrite: put the bottom line first, replace vague words with times and numbers, and end with the action and the next update; watch one rewrite[^icd203].',
       title: 'Rewriting a paragraph for the county administrator (made up)',
       draw: (f) => (f === 0
-        ? Doc('Before', VAGUE.map((t) => ({ s: t, cls: 'acc' })), { width: 420, icon: 'doc', tag: '63 words', tagCls: 'acc' })
-        : Doc('After', BLUF.map((t, i) => (i < f ? { s: t, cls: i === f - 1 ? 'blu' : '', b: i === 0 } : { s: t, dim: true })), { width: 420, icon: 'doc', tag: [BLUF].flat().join(' ').split(/\s+/).length + ' words', tagCls: 'blu' })),
+        ? Doc('Before', VAGUE.map((t) => ({ s: t, cls: 'acc' })), { width: 420, icon: 'doc', tag: VAGUE.join(' ').split(/\s+/).length + ' words', tagCls: 'acc' })
+        : Doc('After', BLUF.map((t, i) => (i < f ? { s: t, cls: i === f - 1 ? 'blu' : '', b: i === 0 } : { s: t, dim: true })), { width: 420, icon: 'doc', tag: BLUF.join(' ').split(/\s+/).length + ' words', tagCls: 'blu' })),
       frames: [
         { cap: 'The original says nothing a reader can act on: "several days", "a variety of activity", "some indications", "certain accounts", "in some way".', hl: [0] },
         { cap: 'Bottom line first, in one sentence: who, what, when and why it matters. ICD 203 asks for "a clear main analytic message up front"[^icd203].', hl: [1] },
@@ -611,9 +616,9 @@ LESSON({
       state: { v: 'long' },
       controls: [{ k: 'v', type: 'choice', label: 'Version', options: [['vague', 'Vague original'], ['bluf', 'BLUF'], ['long', 'Background first']] }],
       calc: (s) => { const t = VERS[s.v][1]; return { words: t.join(' ').split(/\s+/).length, before: wordsBefore(t) }; },
-      draw: (f, s) => Bars(Object.entries(VERS).map(([k, [n, t]]) => { const b = wordsBefore(t); return { label: n, v: b ?? t.join(' ').split(/\s+/).length, text: b == null ? 'never stated' : b + ' words', cls: k === s.v ? (b === 0 ? 'blu' : 'acc') : 'off' }; }), { max: 80, width: 190 }),
-      cap: (s) => (s.before == null ? `The vague original runs ${s.words} words and never states the main point.` : s.before === 0 ? `The [[bluf|BLUF]] version states the main point in its first word; the whole note is ${s.words} words.` : `The background-first version makes the reader get through ${s.before} words of Kerberos background before the main point; the facts are the same.`),
-      art: { title: 'Counting words before the main point', lang: 'py', body: (s) => `note = [\n${VERS[s.v][1].map((t) => `    ${JSON.stringify(t)},`).join('\n')}\n]\nMAIN = "${MAIN}"\nhit = [i for i, t in enumerate(note) if MAIN in t]\nif hit:\n    before = " ".join(note[:hit[0]]).split()\n    print(len(before), "words before the main point")\nelse:\n    print("main point never stated")\n# prints ${s.before == null ? 'main point never stated' : s.before + ' words before the main point'}`, wrap: true },
+      draw: (f, s) => Bars(Object.entries(VERS).map(([k, [n, t]]) => { const b = wordsBefore(t); return { label: n, v: b ?? t.join(' ').split(/\s+/).length, text: b == null ? 'never stated' : b + ' words', cls: k === s.v ? (b === 0 ? 'blu' : 'acc') : 'off' }; }), { max: 80, width: 150 }),
+      cap: (s) => (s.before == null ? `The vague original runs ${s.words} words and never states the main point.` : s.before === 0 ? `The [[bluf|BLUF]] version states the main point in its first sentence; the whole note is ${s.words} words.` : `The background-first version makes the reader get through ${s.before} words of Kerberos background before the main point; the facts are the same.`),
+      art: { title: 'Counting words before the main point', lang: 'py', body: (s) => { const t = VERS[s.v][1], i = t.findIndex((x) => x.includes(MAIN)); return `# words in each sentence of the ${VERS[s.v][0].toLowerCase()} note\nwords = [${t.map((x) => x.split(/\s+/).length).join(', ')}]\nmain = ${i < 0 ? 'None' : i}  # sentence that says what happened\nif main is None:\n    print("main point never stated")\nelse:\n    before = sum(words[:main])\n    print(before, "words before the point")\n# prints ${s.before == null ? 'main point never stated' : s.before + ' words before the point'}`; } },
     });
     q({
       q: 'Write a three-sentence note to the county CIO about the VPN alert from chapter 2 (new admin account at 03:16 after a request matching a KEV exploit).',

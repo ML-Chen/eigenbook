@@ -143,7 +143,8 @@ LESSON({
         { cap: 'If talks fail, the group lists the victim with a countdown, then publishes the files.', hl: [6] },
       ],
       draw: (f) => Stages(STG, { on: f, done: true, bw: 100, perRow: 4, gap: 18 }),
-      art: { title: 'Alder County logs, condensed (example, modeled on CISA\'s Akira advisory)', lang: 'log', body: '2026-12-11T22:04:51Z vpn01 auth user=jlee src=203.0.113.77 result=success mfa=none\n2026-12-11T23:40:12Z dc01  4624 logon user=ALDER\\adm_jlee type=3 src=10.20.4.118\n2026-12-12T00:12:03Z fs01  4688 proc=rclone.exe cmd="rclone copy D:\\Finance mega:fin"\n2026-12-12T02:10:44Z bk01  job.delete user=ALDER\\adm_jlee job=nightly-fs points=31\n2026-12-12T02:31:09Z fs01  file.rename count=184212 ext=.akira\n2026-12-12T02:31:10Z fs01  file.create path=C:\\akira_readme.txt\n2026-12-19T09:00:00Z leak  post victim="Alder County" countdown=7d' },
+      art: { title: 'Alder County logs, condensed (example, UTC)', lang: 'log', body: '2026-12-12T02:04:51Z vpn01 auth user=jlee src=203.0.113.77 result=success mfa=none\n2026-12-12T06:04:41Z dc01  4624 logon user=ALDER\\adm_rgarcia type=3 src=10.20.250.14\n2026-12-13T04:04:10Z fs01  4688 proc=rclone.exe cmd="rclone copy \\\\FS01\\HR mega:alder-hr"\n2026-12-13T18:31:50Z bk01  job.delete user=ALDER\\itadmin job=Nightly-Servers points=31\n2026-12-14T06:09:49Z fs01  file.rename count=184212 proc=svc64.exe\n2026-12-14T06:09:50Z fs01  file.create path=\\\\FS01\\HR\\README_ALDER.txt\n2026-12-16T17:00:00Z leak  post victim="Alder County" countdown=3d' },
+      note: '[[@intrusion|The intrusion lesson]] follows this made-up Alder County case hour by hour: the VPN login is on Friday at 18:04 Pacific time, and the encryption starts on Sunday at 22:04, 52 hours later. The log times are in UTC, 8 hours ahead of Pacific time.',
     });
 
     const LEVER = { 'false,false': 'One lever: the decryption key.', 'false,true': 'Two levers: the key and the threat to publish.', 'true,false': 'No lever: restore and rebuild.', 'true,true': 'One lever: the threat to publish the stolen data.' };
@@ -285,19 +286,19 @@ LESSON({
     });
 
     const PLOG = [
-      '00:12:03 FS01 4688 ALDER\\adm_jlee C:\\ProgramData\\rclone.exe copy D:\\Finance mega:fin --transfers 16',
-      '00:12:44 FS01 4688 ALDER\\svc_av   C:\\Program Files\\AV\\update.exe /silent',
-      '01:58:10 FS01 4688 ALDER\\adm_jlee C:\\ProgramData\\rclone.exe copy D:\\HR mega:hr --transfers 16',
-      '02:10:41 FS01 4688 ALDER\\adm_jlee powershell.exe -Command "Get-WmiObject Win32_Shadowcopy | Remove-WmiObject"',
-      '02:11:02 FS01 4688 ALDER\\adm_jlee vssadmin.exe list shadows',
-      '02:30:55 FS01 4688 ALDER\\adm_jlee C:\\ProgramData\\w.exe -n 50 -p D:\\',
-      '02:31:10 FS01 Sysmon 11 FileCreate C:\\akira_readme.txt',
-      '08:01:13 FS01 4688 ALDER\\mrivera  C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE',
+      '00:12:03 AUSD-FS1 4688 AUSD\\adm_pwalker C:\\ProgramData\\rclone.exe copy D:\\Finance mega:fin --transfers 16',
+      '00:12:44 AUSD-FS1 4688 AUSD\\svc_av      C:\\Program Files\\AV\\update.exe /silent',
+      '01:58:10 AUSD-FS1 4688 AUSD\\adm_pwalker C:\\ProgramData\\rclone.exe copy D:\\HR mega:hr --transfers 16',
+      '02:10:41 AUSD-FS1 4688 AUSD\\adm_pwalker powershell.exe -Command "Get-WmiObject Win32_Shadowcopy | Remove-WmiObject"',
+      '02:11:02 AUSD-FS1 4688 AUSD\\adm_pwalker vssadmin.exe list shadows',
+      '02:30:55 AUSD-FS1 4688 AUSD\\adm_pwalker C:\\ProgramData\\w.exe -n 50 -p D:\\',
+      '02:31:10 AUSD-FS1 Sysmon 11 FileCreate C:\\akira_readme.txt',
+      '08:01:13 AUSD-FS1 4688 AUSD\\tkim        C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE',
     ];
     const match = (s) => PLOG.filter((l) => l.toLowerCase().includes((s.q || '').toLowerCase()));
     st({
       text: 'Three commands in a file server\'s process log give away the hours before encryption: rclone copying files out, PowerShell deleting the [[shadow]], and the encryptor itself[^cisaakira]. Type rclone, Shadowcopy or w.exe to find each one.',
-      title: 'Process-creation events (Windows event 4688) on a file server (example)',
+      title: 'Process-creation events (Windows event 4688) on a school district file server (made-up example)',
       state: { q: 'Shadowcopy' },
       controls: [{ k: 'q', type: 'text', label: 'Search the log', placeholder: 'rclone' }],
       calc: (s) => ({ hits: match(s).length, total: PLOG.length }),
@@ -350,13 +351,13 @@ LESSON({
       title: 'How an attacker reaches the backups (example network)',
       frames: [
         { cap: 'A VPN login with a stolen password and no [[mfa]].', hl: [0] },
-        { cap: 'Password dumping on a server gives the attacker a domain admin account.', hl: [1] },
+        { cap: 'Password dumping on a desktop gives the attacker a domain admin account, which the attacker uses to add a new account of its own, itadmin, to Domain Admins.', hl: [1] },
         { cap: 'The backup console accepts the same account. Akira\'s attackers have also exploited two [[vuln|vulnerabilities]] in Veeam backup servers, CVE-2023-27532 and CVE-2024-40711[^cisaakira].', hl: [2, 3] },
-        { cap: 'The attacker deletes the restore points and backup jobs, then the shadow copies on each server.', hl: [4, 5] },
+        { cap: 'The attacker deletes the restore points and the backup job, and the shadow copies on each server.', hl: [4, 5] },
         { cap: 'The servers are encrypted, and the cloud sync folder copies the encrypted files over the good ones, as CISA warns can happen[^cisaguide].', hl: [6] },
       ],
       draw: (f) => Net(BKN(f), { cw: 150, rh: 116 }),
-      art: { title: 'Backup server audit log (example)', lang: 'log', body: '2026-12-11T22:04:51Z vpn01 auth user=jlee result=success mfa=none\n2026-12-11T23:40:12Z dc01  4672 special privileges user=ALDER\\adm_jlee\n2026-12-12T01:55:02Z bk01  console.login user=ALDER\\adm_jlee src=10.20.4.118 result=success\n2026-12-12T01:55:40Z bk01  repository.list user=ALDER\\adm_jlee\n2026-12-12T02:09:13Z bk01  restorepoints.delete user=ALDER\\adm_jlee count=31\n2026-12-12T02:10:44Z bk01  job.delete user=ALDER\\adm_jlee job=nightly-fs\n2026-12-12T02:44:30Z sync  upload host=fs01 files=184212 ext=.akira' },
+      art: { title: 'Alder County: backup server audit log and related events (example, UTC)', lang: 'log', body: '2026-12-12T02:04:51Z vpn01 auth user=jlee result=success mfa=none\n2026-12-12T07:05:44Z dc01  4728 group.add member=ALDER\\itadmin group="Domain Admins"\n2026-12-13T18:29:58Z bk01  console.login user=ALDER\\itadmin src=10.20.31.114 result=success\n2026-12-13T18:30:21Z bk01  repository.list user=ALDER\\itadmin\n2026-12-13T18:31:50Z bk01  restorepoints.delete user=ALDER\\itadmin count=31\n2026-12-13T18:31:50Z bk01  job.delete user=ALDER\\itadmin job=Nightly-Servers\n2026-12-14T06:44:30Z sync  upload host=fs01 files=184212 content=encrypted' },
     });
 
     const COPIES = (s) => [

@@ -793,7 +793,7 @@ LESSON({
         },
         links: [
           { a: 'atk', b: 'off', label: 'phishing', dash: true }, { a: 'off', b: 'dmz', dash: true }, { a: 'dmz', b: 'hmi', dash: true }, { a: 'hmi', b: 'plc', cls: s.vendor ? 'acc' : '' },
-          ...(s.exposed ? [{ a: 'atk', b: 'plc', cls: 'acc', label: 'port 44818' , lpos: 0.35 }] : []),
+          ...(s.exposed ? [{ a: 'atk', b: 'plc', cls: 'acc', label: 'port 502, via the\nstation gateway', lpos: 0.35 }] : []),
           ...(s.modem ? [{ a: 'atk', b: 'modem', cls: 'acc', label: 'SSH' }, { a: 'modem', b: 'plc', cls: 'acc' }] : []),
           ...(s.vendor ? [{ a: 'ven', b: 'hmi', cls: 'acc', label: 'remote tool' }] : []),
         ],

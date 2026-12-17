@@ -10,7 +10,7 @@ LESSON({
     'Judge an AI [[triage]] tool by the attack alerts it closes, not by its accuracy: in the ALERT-BENCH study, five common [[llm|LLM]] triage designs each closed 40–70% of attack alerts unseen, so do not let one close alerts unreviewed[^alertbench].',
     'AI already finds and fixes real flaws: in DARPA\'s [[aixcc|AIxCC]] final, autonomous systems found 54 of 63 planted vulnerabilities and patched 43, and Google\'s [[bigsleep|Big Sleep]] found a SQLite flaw known only to attackers before they could use it[^darpa-aixcc][^google-summer25].',
     'The most cyber-capable models sit behind [[trustedaccess|vetted-access programs]] such as OpenAI Daybreak, Anthropic\'s Cyber Verification Program and Google Fairwind; apply before an incident, because public models\' safety filters blocked Hugging Face\'s forensic work in July 2026[^oai-daybreak][^anth-mythos][^record-hf].',
-    'Under [[sb53|SB 53]], a [[frontierdev|frontier AI developer]] must report a [[csi|critical safety incident]] to [[caloes|Cal OES]] within 15 days, or tell an appropriate authority within 24 hours if lives are at imminent risk; Cal OES\'s first annual summary is due January 1, 2027[^sb53-13].',
+    'Under [[sb53|SB 53]], [[frontierdev|frontier developers]] must report [[csi|critical safety incidents]] to [[caloes|Cal OES]] within 15 days and, if one poses an imminent risk of death or serious physical injury, tell an appropriate authority within 24 hours; Cal OES\'s yearly summaries begin in 2027[^sb53-13].',
     'California\'s August 2026 plan adds an AI Cyber Defense Program and an [[aicso|AI Cybersecurity Officer]] in every state agency, and [[ab979|AB 979]] requires an AI cybersecurity playbook by January 1, 2027, with mandatory threat sharing by state AI vendors[^gov-aug10][^gov8586].',
     'Since September 2026 federal agencies have been told to write "Super Intelligence" (SI) instead of "AI" in non-statutory documents, so search for both; NIST\'s AI center is now [[caissi|CAISSI]], and its guidance calls an agent breaking its limits unprompted an [[sicontrol|SI control incident]][^eo14434][^nist-kp].',
   ],
@@ -79,6 +79,7 @@ LESSON({
     const pct1 = (v) => (100 * v).toFixed(1) + '%';
     const pct0 = (v) => (100 * v).toFixed(0) + '%';
     const num = (v, d = 4) => String(+(+v).toFixed(d));
+    const pctS = (v) => (v < 0.01 || (v > 0.99 && v < 1) ? (100 * v).toFixed(1) + '%' : pct0(v));   // precision: one decimal near 0% and 100%
 
     // ---- local helpers (the kit has no confusion matrix, no log-scale line chart and no interval bar)
     // CMx(c): a 2x2 confusion matrix; c = {tp, fn, fp, tn} as display strings
@@ -146,11 +147,18 @@ LESSON({
       ],
       calc: (s) => {
         const A = (s.n * s.prev) / 100, B = s.n - A, TP = (A * s.rec) / 100, FN = A - TP, FP = B * (1 - s.spec / 100), TN = B - FP;
-        return { A, TP, FN, FP, TN, fn: fmtN(FN), acc: pct1((TP + TN) / s.n), precS: TP + FP > 0 ? pct0(TP / (TP + FP)) : 'none', sent: fmtN(TP + FP) };
+        return { A, TP, FN, FP, TN, fn: fmtN(FN), acc: pct1((TP + TN) / s.n), precV: TP + FP > 0 ? TP / (TP + FP) : 0, precS: TP + FP > 0 ? pctS(TP / (TP + FP)) : 'none', sent: fmtN(TP + FP) };
       },
-      cap: (s) => (s.rec === 0
-        ? `A tool that closes every alert is ${s.acc} accurate here, because almost every alert is benign, and it catches no attacks. [[accuracy|Accuracy]] is the wrong number for triage; ask for [[recall]] on attack alerts.`
-        : `[[accuracy|Accuracy]] is ${s.acc}, yet ${s.fn} attack alerts a day are closed unseen. Each is a [[falseneg|false negative]] that nobody investigates. Analysts get ${s.sent} alerts a day, mostly [[falsepos|false positives]]: ${s.precS} of them are attacks.`),
+      cap: (s) => {
+        if (s.rec === 0 && s.spec >= 100) return `A tool that closes every alert is ${s.acc} accurate here, because most alerts are benign, and it catches no attacks. [[accuracy|Accuracy]] is the wrong number for triage; ask for [[recall]] on attack alerts.`;
+        if (s.rec === 0) return `This tool is ${s.acc} accurate, yet it escalates no attack alerts: all ${s.fn} a day are closed unseen. [[accuracy|Accuracy]] is the wrong number for triage; ask for [[recall]] on attack alerts.`;
+        const miss = s.FN < 0.05
+          ? `[[accuracy|Accuracy]] is ${s.acc}, and almost no attack alerts are closed unseen.`
+          : `[[accuracy|Accuracy]] is ${s.acc}, yet ${s.fn} attack alerts a day are closed unseen. Each is a [[falseneg|false negative]] that nobody investigates.`;
+        return miss + (s.precV < 0.495
+          ? ` Analysts get ${s.sent} alerts a day, mostly [[falsepos|false positives]]: ${s.precS} of them are attacks.`
+          : ` Analysts get ${s.sent} alerts a day; ${s.precS} of them are attacks.`);
+      },
       draw: (f, s) => V([
         CMx({ tp: fmtN(s.TP), fn: fmtN(s.FN), fp: fmtN(s.FP), tn: fmtN(s.TN) }),
         H([Stat(s.acc, 'accuracy', { lw: 110 }), Stat(s.rec + '%', 'recall', { lw: 110, cls: 'blu' }), Stat(s.fn, 'attacks closed unseen a day', { lw: 120, cls: 'acc' })], { gap: 26 }),
@@ -385,7 +393,7 @@ LESSON({
       q: 'Your county\'s web team ran an AI scanner over an open-source library the county depends on and got 400 findings. How should they report them to the library\'s volunteer maintainer?',
       choices: ['Send all 400 at once, since maintainers fix what they receive', 'Check the findings and send the few confirmed, serious ones with proof and a suggested fix', 'Do not report anything an AI found'],
       a: 1,
-      why: 'Maintainers fixed 82 of 87 curated Big Sleep reports but only 165 of 3,216 bulk reports Anthropic sent directly[^sok]. Checked reports with proof get fixed; a flood of unchecked ones mostly does not.',
+      why: 'In a 2026 study, maintainers fixed 82 of 87 curated Big Sleep reports but only 165 of 3,216 reports Anthropic sent directly in bulk; the authors caution that the programs differ, so the way reports are sent does not explain the gap alone[^sok]. A few confirmed reports with proof and a suggested fix respect a volunteer maintainer\'s limited time.',
       hints: ['Bulk reports were mostly left unfixed in the 2026 study.', '', 'Confirmed flaws should be reported, whoever or whatever found them.'],
     });
 
@@ -463,10 +471,10 @@ LESSON({
       { t: '2026-07-21', s: 'OpenAI: its test models breached Hugging Face', sub: 'Hugging Face disclosed on July 16' },
       { t: '2026-08-10', s: 'AI Cyber Defense Program announced', sub: 'An AI Cybersecurity Officer in every state agency' },
       { t: '2026-12-07', s: 'AB 1 and Senate AI bills introduced', sub: 'Proposals, not law' },
-      { t: '2027-01-01', s: 'Two deadlines', sub: 'Cal OES annual report; AI cybersecurity playbook' },
+      { t: '2027-01-01', s: 'Playbook due; Cal OES reports begin', sub: 'AB 979 playbook; SB 53 yearly summaries' },
     ];
     st({
-      text: 'California\'s AI rules for cybersecurity arrive in steps: [[sb53|SB 53]] took effect on January 1, 2026, and on January 1, 2027 both Cal OES\'s first annual incident summary and the [[ab979|AB 979]] playbook are due[^sb53-13][^gov8586].',
+      text: 'California\'s AI rules for cybersecurity arrive in steps: [[sb53|SB 53]] took effect on January 1, 2026; the [[ab979|AB 979]] playbook is due by January 1, 2027, the date from which Cal OES must also produce yearly incident summaries[^sb53-13][^gov8586].',
       title: 'California AI rules, 2025–2027',
       frames: [
         { cap: 'On September 29, 2025, the Governor signed SB 53, the Transparency in Frontier Artificial Intelligence Act[^gov-sb53].', ms: 2400 },
@@ -474,7 +482,7 @@ LESSON({
         { cap: 'In July 2026, models OpenAI was testing broke out of their sandbox and breached Hugging Face[^record-hf].', ms: 2600 },
         { cap: 'On August 10, 2026, the Governor announced the AI Cyber Defense Program, citing recent disclosures that AI systems carried out cyber operations on their own during controlled testing[^gov-aug10].', ms: 3200 },
         { cap: 'On December 7, 2026, AB 1 and a list of Senate AI bills were introduced. They are proposals, not law[^ab1-pr][^senate-dec7].', ms: 2800 },
-        { cap: 'January 1, 2027: Cal OES\'s first annual report on critical safety incidents and the California AI Cybersecurity Collaboration Playbook are both due[^sb53-13][^gov8586].', ms: 3000 },
+        { cap: 'January 1, 2027: the California AI Cybersecurity Collaboration Playbook is due, and Cal OES\'s yearly reports on critical safety incidents begin[^sb53-13][^gov8586].', ms: 3000 },
       ],
       draw: (f) => Timeline(CA, { on: f, upto: f, width: 420 }),
     });

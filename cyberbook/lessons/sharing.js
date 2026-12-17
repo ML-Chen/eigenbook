@@ -9,15 +9,15 @@ LESSON({
   keyPoints: [
     'A [[tlp|TLP]] label says how far each recipient may pass information on: TLP:RED to no one, TLP:AMBER+STRICT within their organization, TLP:AMBER also to its clients who need it, TLP:GREEN within their community but never publicly, TLP:CLEAR to anyone[^first].',
     '[[cisa2015|CISA 2015]] lets state and local governments share cyber threat indicators "notwithstanding any other provision of law", exempts what they share from state public records laws and protects public utilities from lawsuits. Remove unrelated personal information first. The law now expires on March 19, 2027[^usc1503][^usc1505][^meritalk].',
-    'A TLP label is not a legal protection and does not override public records laws[^first]; CISA 2015, [[pcii|PCII]] status and California\'s information security exemption can, and police intelligence files need reasonable suspicion of a crime under [[cfr23|28 CFR Part 23]][^pcii][^cpra][^cfr2320].',
-    'Send indicators as [[stix|STIX]] 2.1 objects, such as indicator, malware and threat actor linked by relationships, over [[taxii|TAXII]], with the TLP marking and an end date in each object, so partners\' tools can act on them without retyping[^stix][^taxii].',
-    'Attackers change IP addresses and file hashes cheaply and their behavior rarely, so share behavior where you can and give every address or hash an end date: old indicators block innocent traffic[^bianco][^stix].',
-    'Contribute, not only receive: California pays for [[msisac|MS-ISAC]] membership for its public agencies since federal funding ended in 2025, CISA\'s [[ais|AIS]] is free, and a California CIO guide says "Passive membership is not sharing"[^cisfaq][^caloes][^ais][^cdtguide].',
+    'TLP labels are not legal protections and do not decide records requests[^first]; CISA 2015, [[pcii|PCII]] status and California\'s information security exemption can. Under [[cfr23|28 CFR Part 23]], federally funded police intelligence systems need reasonable suspicion of crime to keep data on a person[^pcii][^cpra][^cfr233][^cfr2320].',
+    'Send indicators as [[stix|STIX]] 2.1 objects, such as indicator, malware and threat actor linked by relationships, over [[taxii|TAXII]], with a TLP marking on each object and an end date (valid_until) on each indicator, so partners\' tools can act on them without retyping[^stix][^taxii].',
+    'Attackers change IP addresses and file hashes cheaply and their behavior rarely, so share behavior where you can, and give every indicator an end date after which partners stop acting on it[^bianco][^stix].',
+    'Contribute, not only receive: [[msisac|MS-ISAC]] has charged fees since federal funding ended in 2025, and since 2026 California has paid for qualifying public agencies\' membership; CISA\'s [[ais|AIS]] is free; and a California Department of Technology guide says "Passive membership is not sharing"[^cisfaq][^caloes][^ais][^cdtguide].',
   ],
   defs: {
     taxii: ['TAXII', 'protocol', 'Trusted Automated Exchange of Intelligence Information: an OASIS standard for exchanging threat intelligence over HTTPS. Version 2.1 (June 2021) lets a client pull STIX objects from a server\'s collections.'],
     cisa2015: ['CISA 2015', 'US federal law', 'The Cybersecurity Information Sharing Act of 2015 (6 U.S.C. 1501–1510). It authorizes sharing of cyber threat indicators and defensive measures and gives those who share legal protections. It is a law, not the agency also called CISA.'],
-    pcii: ['PCII', 'legal protection', 'Protected Critical Infrastructure Information: information about critical infrastructure that an owner gives voluntarily to CISA and that CISA validates. It is then protected from FOIA, state and local disclosure laws, regulatory use and civil lawsuits.'],
+    pcii: ['PCII', 'legal protection', 'Protected Critical Infrastructure Information: information about critical infrastructure that is voluntarily shared with CISA and that CISA validates. It is then protected from disclosure under FOIA and state and local disclosure laws, and from use in regulatory proceedings and civil actions.'],
     cfr23: ['28 CFR Part 23', 'US federal regulation', 'The federal rules for criminal intelligence systems run with Omnibus Crime Control Act grants: information about a person may be kept only on reasonable suspicion of criminal conduct, and each record must be reviewed within five years.'],
     cpra: ['CPRA', 'California law', 'The California Public Records Act (Government Code 7920.000 and following): anyone may ask a state or local agency for its records, and the agency must release them unless a specific exemption applies.'],
     foia: ['FOIA', 'US federal law', 'The Freedom of Information Act (5 U.S.C. 552): anyone may request records from federal agencies, which must release them unless an exemption applies. California\'s equivalent for state and local records is the CPRA.'],
@@ -37,7 +37,7 @@ LESSON({
     sighting: ['sighting', 'STIX object', 'A STIX object saying that something, such as an indicator, was seen, with optional counts and first and last times seen. It tells partners that an indicator is active.'],
     uuid: ['UUID', 'identifier', 'Universally unique identifier: a 128-bit number written as 36 characters, such as 9cb9f773-c92e-42f7-900c-749713ddc7f9. Random version 4 UUIDs almost never repeat, so no central registry is needed.'],
     api: ['API', 'software interface', 'Application programming interface: a set of addresses and rules that lets one program ask another for data or actions. A TAXII server offers its collections through API roots.'],
-    pain: ['Pyramid of Pain', 'model', 'David Bianco\'s 2013 diagram ranking indicator types by how much it costs an attacker when defenders detect and block them: file hashes, IP addresses and domain names at the bottom, behavior (TTPs) at the top.'],
+    pain: ['Pyramid of Pain', 'model', 'David Bianco\'s 2013 diagram (updated in 2014) ranking indicator types by how much it costs an attacker when defenders detect and block them: file hashes, IP addresses and domain names at the bottom, behavior (TTPs) at the top.'],
     kql: ['KQL', 'query language', 'Kusto Query Language: the language for searching logs in Microsoft Sentinel and Microsoft Defender XDR. A query starts with a table name and pipes it through filters, such as `| where RemoteIP == "198.51.100.23"`.'],
     hash: ['file hash', 'identifier', 'A fixed-length fingerprint of a file computed with a function such as SHA-256. Changing even one bit of the file gives a completely different hash.'],
     domain: ['domain name', 'internet name', 'A name such as alder-county.example that the Domain Name System translates into IP addresses. Attackers register cheap domains for phishing links and malware servers.'],
@@ -52,6 +52,8 @@ LESSON({
     ais: { t: 'Automated Indicator Sharing (AIS), with November 2026 update on CISA 2015', by: 'Cybersecurity and Infrastructure Security Agency', d: '2026-11', u: 'https://www.cisa.gov/topics/cyber-threats-and-advisories/information-sharing/automated-indicator-sharing-ais' },
     meritalk: { t: 'Trump Signs Funding Bill Extending CISA 2015, TMF Authorization', by: 'Lisbeth Perez, MeriTalk', d: '2026-12-14', u: 'https://www.meritalk.com/articles/trump-signs-funding-bill-extending-cisa-2015-tmf-authorization/' },
     dwt: { t: 'Congress Extends CISA 2015 Through September 2026', by: 'Michael T. Borgia and Andrew M. Lewis, Davis Wright Tremaine', d: '2026-02-05', u: 'https://www.dwt.com/blogs/privacy--security-law-blog/2026/02/congress-extends-cisa-2015-thru-september' },
+    hr1520: { t: 'H.R. 1520 (enrolled bill), Division E, Sec. 105: Cybersecurity Information Sharing Act of 2015', by: 'US Congress, published by GovInfo', d: '2026-12-12', u: 'https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm' },
+    meritalk2: { t: 'House GOP Seeks New Path to NDAA Passage After 2 Failed Votes', by: 'Lisbeth Perez, MeriTalk', d: '2026-12-16', u: 'https://www.meritalk.com/articles/house-gop-seeks-new-path-to-ndaa-passage-after-2-failed-votes/' },
     pcii: { t: 'Protected Critical Infrastructure Information (PCII) Program', by: 'Cybersecurity and Infrastructure Security Agency', u: 'https://www.cisa.gov/resources-tools/programs/protected-critical-infrastructure-information-pcii-program' },
     cfr233: { t: '28 CFR 23.3: Applicability', by: 'Legal Information Institute, Cornell Law School', u: 'https://www.law.cornell.edu/cfr/text/28/23.3' },
     cfr2320: { t: '28 CFR 23.20: Operating principles', by: 'Legal Information Institute, Cornell Law School', u: 'https://www.law.cornell.edu/cfr/text/28/23.20' },
@@ -62,6 +64,7 @@ LESSON({
     tlp2stix: { t: 'An extension definition for TLP 2.0 data markings (with the marking-definition ids)', by: 'Rich Piazza (MITRE), OASIS CTI Technical Committee', d: '2022-12-03', u: 'https://groups.oasis-open.org/communities/community-home/digestviewer/viewthread?CommunityKey=c6c33da0-d1ee-42dd-9427-018dc7d32277&GroupId=2941&MessageKey=90f03e5a-9c9f-42de-bea0-39d50712ab5c' },
     opencti: { t: 'fix(markings): resolve the OASIS TLP 2.0 marking-definition ids to the built-in TLP markings (issue 20136)', by: 'OpenCTI project, GitHub', d: '2026-11-18', u: 'https://github.com/OpenCTI-Platform/opencti/issues/20136' },
     bianco: { t: 'The Pyramid of Pain', by: 'David J. Bianco', d: '2013-03-01', u: 'https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html' },
+    fbicyber: { t: 'Cyber: Respond and report', by: 'Federal Bureau of Investigation', u: 'https://www.fbi.gov/investigate/cyber' },
     cisfaq: { t: 'MS-ISAC Membership FAQ', by: 'Center for Internet Security', u: 'https://www.cisecurity.org/ms-isac/ms-isac-membership-faq' },
     caloes: { t: 'Multi-State Information Sharing and Analysis Center: Strengthening California\'s Cybersecurity', by: 'Cal OES News', d: '2026-04-17', u: 'https://www.news.caloes.ca.gov/multi-state-information-sharing-and-analysis-center-strengthening-californias-cybersecurity/' },
     caloes2: { t: 'Cybersecurity Awareness Month 2026', by: 'Cal OES News', d: '2026-10-06', u: 'https://www.news.caloes.ca.gov/cybersecurity-awareness-month-2026/' },
@@ -85,7 +88,7 @@ LESSON({
       pub: { lv: 0, s: 'The county website', long: 'the county\'s public website' },
     };
     const VERD = {
-      red: () => 'No. TLP:RED is "for the eyes and ears of individual recipients only"; you need the source\'s permission even for your manager.',
+      red: () => 'No. TLP:RED is "for the eyes and ears of individual recipients only"; you need the source\'s permission to share it with anyone, even your manager.',
       strict: (r) => (r === 'mgr' ? 'Yes, if your manager needs it to act: TLP:AMBER+STRICT allows sharing within your organization only.' : 'No. TLP:AMBER+STRICT stops at your organization, so clients and everyone outside are excluded. Ask the source.'),
       amber: (r) => (r === 'mgr' ? 'Yes, on a need-to-know basis: TLP:AMBER covers your organization and its clients.' : r === 'client' ? 'Yes, on a need-to-know basis: TLP:AMBER includes clients so they can protect themselves.' : r === 'peer' ? 'No. The district is neither your organization nor your client. Ask the source, for example for a TLP:GREEN version.' : 'No. TLP:AMBER stops at your organization and its clients.'),
       green: (r) => (r === 'pub' ? 'No. TLP:GREEN may not go through publicly accessible channels, and a public website is one.' : 'Yes: TLP:GREEN may go to peers and partner organizations within your community.'),
@@ -117,7 +120,7 @@ LESSON({
     };
     const FIRSTDEF = [
       'TLP:RED = For the eyes and ears of individual recipients only, no further disclosure.',
-      'In the context of a meeting, TLP:RED information is limited to those present at the meeting.',
+      'In the context of a meeting, for example, TLP:RED information is limited to those present at the meeting.',
       'TLP:AMBER = Limited disclosure, recipients can only spread this on a need-to-know basis within their organization and its clients.',
       'Note that TLP:AMBER+STRICT restricts sharing to the organization only.',
       'TLP:GREEN = Limited disclosure, recipients can spread this within their community.',
@@ -135,7 +138,7 @@ LESSON({
       controlsTop: true,
       controls: [
         { k: 'lab', type: 'choice', label: 'Label', options: [['red', 'RED'], ['strict', 'AMBER+STRICT'], ['amber', 'AMBER'], ['green', 'GREEN'], ['clear', 'CLEAR']] },
-        { k: 'r', type: 'choice', label: 'Send to', options: [['mgr', 'Your manager'], ['client', 'A client'], ['peer', 'Another utility'], ['pub', 'The website']] },
+        { k: 'r', type: 'choice', label: 'Send to', options: [['mgr', 'Your manager'], ['client', 'A client'], ['peer', 'A water district'], ['pub', 'The website']] },
       ],
       calc: (s) => ({ v: VERD[s.lab](s.r) }),
       draw: (f, s) => Rings(s.lab, s.r),
@@ -179,7 +182,7 @@ LESSON({
       { t: '10:10', s: 'The source sends a TLP:GREEN version without the victims\' names', sub: 'Now you may pass it to peers in your community.' },
     ];
     st({
-      text: 'To share more widely than a label allows, a recipient must first get explicit permission from the source; asking often produces a new version with less sensitive detail and a wider label[^first].',
+      text: 'To share more widely than a label allows, a recipient must first get explicit permission from the source[^first]; the source may agree, or may send a new version with less sensitive detail and a wider label.',
       title: 'Widening a label (made-up morning at a water district)',
       draw: (f) => Timeline(ASK, { width: 400, upto: f, on: f }),
       frames: [
@@ -257,7 +260,7 @@ LESSON({
       const util = who !== 'county';
       return [
         ['Sharing is authorized "notwithstanding any other provision of law"', 'Yes', '1503(c)'],
-        ['Exempt from state public records laws', who === 'company' && to === 'isac' ? 'No' : 'Yes', to === 'fed' ? '1504(d)(3)' : '1503(d)(4)(B)'],
+        ['Exempt from state public records laws', who === 'company' && to === 'isac' ? 'n/a' : 'Yes', to === 'fed' ? '1504(d)(3)' : '1503(d)(4)(B)'],
         ['Exempt from federal FOIA', to === 'fed' ? 'Yes' : 'n/a', '1504(d)(3)'],
         ['No lawsuit may be maintained for the sharing', util ? 'Yes' : 'No', '1505(b)'],
         ['No antitrust violation', util && to === 'isac' ? 'Yes' : 'No', '1503(e)'],
@@ -273,14 +276,14 @@ LESSON({
         { k: 'to', type: 'choice', label: 'With', options: [['fed', 'CISA (AIS)'], ['isac', 'An ISAC']] },
       ],
       draw: (f, s) => Table([['Protection', 'Applies?', '6 U.S.C.']].concat(PROT(s.who, s.to).map(([p, a, l]) => [p, { s: a, b: true, cls: a === 'Yes' ? 'blu' : a === 'No' ? 'acc' : '' }, { s: l, mono: true }])), { colW: [222, 80, 98], size: 12.5 }),
-      cap: (s) => `${WHO[s.who]} sharing indicators with ${TO[s.to]}. ${s.who === 'county' ? 'A county IT department is not a "private entity", so the liability protection does not cover it.' : 'A public water district counts as a "private entity" because it performs utility services[^usc1501].'}${s.to === 'fed' ? ' For sharing with the federal government, the liability protection requires going through the DHS process, which is AIS[^usc1505][^ais].' : ''}`,
+      cap: (s) => `${WHO[s.who]} sharing indicators with ${TO[s.to]}. ${s.who === 'county' ? 'A county IT department is not a "private entity", so the liability protection does not cover it[^usc1501].' : s.who === 'company' ? 'A private company is a "private entity" by definition[^usc1501].' : 'A public water district counts as a "private entity" because it performs utility services[^usc1501].'}${s.to === 'fed' && s.who !== 'county' ? ' For sharing with the federal government, the liability protection requires sharing through the DHS capability and process; AIS is its automated channel[^usc1505][^usc1504][^ais].' : ''}`,
       art: { title: 'CISA 2015, key sentences (6 U.S.C., exact wording)', lang: 'text', body: [
         '1501(15)(B): The term "private entity" includes a State, tribal, or local government performing utility services, such as electric, natural gas, or water services.',
         '1503(c)(1): a non-Federal entity may, for a cybersecurity purpose and consistent with the protection of classified information, share with, or receive from, any other non-Federal entity or the Federal Government a cyber threat indicator or defensive measure.',
         '1503(d)(4)(B): A cyber threat indicator or defensive measure shared by or with a State, tribal, or local government ... shall be ... exempt from disclosure under any provision of State, tribal, or local freedom of information law, open government law, open meetings law, open records law, sunshine law, or similar law',
         '1505(b): No cause of action shall lie or be maintained in any court against any private entity, and such action shall be promptly dismissed, for the sharing or receipt of a cyber threat indicator or defensive measure',
         '1505(c): Nothing in this subchapter shall be construed ... to create ... a duty to share a cyber threat indicator or defensive measure',
-      ].join('\n'), hl: (s) => (s.who === 'county' ? [1, 2] : [0, 3]) },
+      ].join('\n'), hl: (s) => (s.who === 'county' ? [1, 2] : s.who === 'company' ? [1, 3] : [0, 3]) },
       note: 'The antitrust exemption covers exchanges between two or more private entities; a federal agency is not one[^usc1503]. This step explains the statute; it is not legal advice for a specific case.',
     });
 
@@ -299,8 +302,8 @@ LESSON({
       state: { scrub: false },
       controls: [{ k: 'scrub', type: 'toggle', label: 'Remove unrelated personal information' }],
       draw: (f, s) => Table([['Field', s.scrub ? 'Value as shared' : 'Value in the raw report']].concat(RAW.map(([k, v, a]) => [{ s: k, mono: true }, { s: s.scrub && a === 'remove' ? '[removed]' : v, cls: a === 'remove' ? (s.scrub ? 'blu' : 'acc') : '' }])), { colW: [124, 276], size: 11.5 }),
-      cap: (s) => (s.scrub ? 'The shared version keeps the sender, subject, link and sending address, which partners can search for and block, and drops who was targeted and who typed a password[^usc1503].' : 'Red rows identify county employees. They do not help a partner detect the attack, so they must come out before sharing[^usc1503].'),
-      art: { title: 'The indicator as shared (made-up, JSON)', lang: 'json', body: (s) => JSON.stringify(Object.fromEntries(RAW.filter((r) => !s.scrub || r[2] === 'keep').map(([k, v]) => [k, v])), null, 2) },
+      cap: (s) => (s.scrub ? 'The shared version keeps the sender, subject, link and sending address, which partners can search for and block, and drops who was targeted and who typed a password[^usc1503].' : 'Red rows are personal information about county employees. They do not help a partner detect the attack, so they must come out before sharing[^usc1503].'),
+      art: { title: 'The phishing report as JSON (made-up; the toggle removes personal data)', lang: 'json', body: (s) => JSON.stringify(Object.fromEntries(RAW.filter((r) => !s.scrub || r[2] === 'keep').map(([k, v]) => [k, v])), null, 2) },
     });
 
     const LAW = [
@@ -309,28 +312,28 @@ LESSON({
       { t: 'Nov 12, 2025', s: 'Revived until January 30, 2026' },
       { t: 'Jan 31, 2026', s: 'Lapses again, until February 3', sub: 'Revived on February 3 until September 30, 2026.' },
       { t: 'Sep 2, 2026', s: 'Extended to December 11, 2026' },
-      { t: 'Dec 12, 2026', s: 'Extended to March 19, 2027', sub: 'The negotiated defense bill (NDAA) would extend it to December 11, 2036; pending as of December 14.' },
+      { t: 'Dec 12, 2026', s: 'Extended to March 19, 2027', sub: 'The House and Senate versions of the FY2027 defense bill (NDAA) would both extend it to 2036; neither had passed by December 16.' },
     ];
     st({
-      text: 'CISA 2015\'s protections depend on Congress renewing the law: it lapsed twice after its 2025 sunset and now runs only to March 19, 2027, but anything shared while it was in effect stays protected[^usc1510][^ais][^meritalk].',
+      text: 'CISA 2015\'s protections depend on Congress renewing the law: it has lapsed more than once since its 2025 sunset and now runs only to March 19, 2027, but anything shared while it was in effect stays protected[^usc1510][^ais][^hr1520].',
       title: 'CISA 2015: sunset, lapses and extensions',
       draw: (f) => Timeline(LAW, { width: 400, upto: f, on: f }),
       frames: [
         { cap: 'The law was written to expire after ten years, on September 30, 2025[^usc1510].' },
         { cap: 'Congress missed the deadline, and the law stayed lapsed until November 12, 2025[^dwt].' },
         { cap: 'The bill that ended the shutdown revived the law, but only until January 30, 2026[^dwt].' },
-        { cap: 'A short partial shutdown caused a second lapse, from January 31 to February 3, 2026[^ais].' },
+        { cap: 'A short partial shutdown caused a second lapse, from January 31 to February 3, 2026[^dwt][^ais].' },
         { cap: 'A September stopgap funding bill moved the end date to December 11, 2026[^ais].' },
-        { cap: 'A bill signed on December 12 extended the law to March 19, 2027. CISA says indicators shared in accordance with the law before December 11, 2026 are covered, even during the lapses[^meritalk][^ais].' },
+        { cap: 'A bill signed on December 12 extended the law to March 19, 2027[^hr1520][^meritalk]. CISA says indicators shared in accordance with the law before December 11, 2026 are covered, even during the lapses[^ais]. The House and Senate defense bills would extend it to 2036, but neither had passed by December 16[^meritalk2].' },
       ],
       art: { title: '6 U.S.C. 1510(b), exact wording', lang: 'text', body: 'With respect to any action authorized by this subchapter or information obtained pursuant to an action authorized by this subchapter, which occurred before the date on which the provisions referred to in subsection (a) cease to have effect, the provisions of this subchapter shall continue in effect.' },
     });
 
     const REC = {
-      tlp: ['A vendor\'s outage email marked TLP:AMBER, with no indicators', 'TLP alone gives no exemption. The agency must find one in the CPRA itself, such as the information security exemption if release would increase the risk of attack.', 'first'],
+      tlp: ['A vendor\'s outage email marked TLP:AMBER, with no indicators', 'TLP alone gives no exemption. The agency must find one in law, such as the CPRA\'s information security exemption if release would increase the risk of attack.', 'first'],
       ind: ['Indicators the county received from its ISAC under CISA 2015', 'Exempt: CISA 2015 makes indicators shared by or with a state or local government exempt from state open records laws.', 'usc1503'],
       pcii: ['The copy of the district\'s SCADA risk assessment that CISA validated as PCII', 'Protected: validated PCII is shielded from FOIA and from state and local disclosure laws.', 'pcii'],
-      vuln: ['The county\'s own list of unpatched internet-facing servers', 'Likely exempt under Government Code 7929.210, if on the facts of the case release would reveal vulnerabilities or increase the potential for an attack.', 'cpra'],
+      vuln: ['The county\'s own list of unpatched internet-facing servers', 'May be withheld under Government Code 7929.210 if, on the facts of the particular case, release would reveal vulnerabilities or otherwise increase the potential for an attack.', 'cpra'],
     };
     st({
       text: 'When a [[cpra|public records]] request arrives, a TLP label decides nothing: the answer comes from a law, such as CISA 2015 for shared indicators, [[pcii|PCII]] for validated infrastructure information, or California\'s exemption for information security records[^first][^usc1503][^pcii][^cpra].',
@@ -373,7 +376,7 @@ LESSON({
     const USE = {
       block: ['A federal agency blocks the address on its own networks', 'Allowed: a cybersecurity purpose.', '1504(d)(5)(A)(i)', true],
       fraud: ['The FBI uses it to investigate computer fraud', 'Allowed: preventing, investigating or prosecuting offenses under 18 U.S.C. 1028–1030 is a listed purpose.', '1504(d)(5)(A)(v)', true],
-      fine: ['A state regulator uses it to fine the utility that shared it', 'Not allowed: a state or local government may not use shared indicators to regulate, including through enforcement actions, the lawful activity of the entity that shared them.', '1503(d)(4)(C)', false],
+      fine: ['A state regulator uses it to fine the utility that shared it over lawful activity the indicator reveals', 'Not allowed: a state or local government may not use shared indicators to regulate, including through enforcement actions, the lawful activity of the entity that shared them.', '1503(d)(4)(C)', false],
       other: ['A federal agency uses it for an unrelated tax audit', 'Not allowed: federal agencies may use shared indicators only for the purposes the law lists.', '1504(d)(5)(B)', false],
     };
     st({
@@ -507,7 +510,7 @@ LESSON({
       state: { l: 'AMBER+STRICT' },
       controls: [{ k: 'l', type: 'choice', label: 'Label', options: LBL.map((x) => [x, x]) }],
       draw: (f, s) => Table([['Label', 'In the 2.1 spec', 'TLP 2.0 extension']].concat(LBL.map((x) => [{ s: x === 'CLEAR' ? 'CLEAR (WHITE)' : x, b: true }, { s: T1[x], mono: true }, { s: MK[x].slice(20, 28), mono: true }])), { colW: [140, 120, 140], size: 12.5, hi: { [LBL.indexOf(s.l) + 1]: 'acc' } }),
-      cap: (s) => (s.l === 'AMBER+STRICT' ? 'AMBER+STRICT exists only in TLP 2.0, so only the extension id can express it. A consumer that ignores unknown markings could treat the object as unmarked[^tlp2stix].' : 'Both ids say the same label, but a partner whose tool knows only one set may not recognize the other. Agree with your partners which set you use[^stix][^tlp2stix].'),
+      cap: (s) => (s.l === 'AMBER+STRICT' ? 'AMBER+STRICT exists only in TLP 2.0, so only the extension id can express it. A consumer that ignores unknown markings could treat the object as unmarked[^opencti].' : 'Both ids stand for the same label, but a partner whose tool knows only one set may not recognize the other. Agree with your partners which set you use[^stix][^tlp2stix].'),
       art: { title: 'Full marking-definition ids', lang: 'text', body: (s) => `STIX 2.1 spec (TLP 1.0): ${T1F[s.l]}\nOASIS extension (TLP 2.0): ${MK[s.l]}`, hl: [1] },
       note: 'In November 2026 the OpenCTI project fixed a bug in which objects carrying the TLP 2.0 ids could be imported with the marking dropped[^opencti].',
     });
@@ -613,7 +616,7 @@ print("forward", len(send), "of", len(bundle["objects"]), "objects to:", AUDIENC
         const R = runPy(AUDS[s.aud], s.day).lines.slice(0, 8);
         return Table([['#', 'Object', 'Result']].concat(R.map((l) => { const m = l.match(/^(\d) (\S+) -> (.*)$/); return [{ s: m[1], mono: true }, { s: m[2], mono: true }, { s: m[3], cls: m[3] === 'send' ? 'blu' : '' }]; })), { colW: [30, 110, 260], size: 12.5 });
       },
-      cap: (s) => (s.aud === 'public' ? 'Only TLP:CLEAR objects may go to the public, so the malware description is all that leaves[^first].' : s.day === '2027-01-01' ? 'On January 1, 2027 the address indicator is past its valid_until, so it stays home, and so does the relationship that pointed at it[^stix].' : 'Object 3 has no pattern_type, which the spec requires for indicators, so the script stops it instead of passing on a broken object[^stix].'),
+      cap: (s) => (s.aud === 'public' ? 'Only TLP:CLEAR objects may go to the public, so the malware description is all that leaves[^first].' : s.day === '2027-01-01' ? (s.aud === 'org' ? 'On January 1, 2027 the address indicator is past its valid_until, so it stays home, and so does the relationship that pointed at it[^stix].' : 'On January 1, 2027 the address indicator is past its valid_until, so the script marks it expired before checking its label; the community still gets 4 of 8 objects[^stix].') : 'Object 3 has no pattern_type, which the spec requires for indicators, so the script stops it instead of passing on a broken object[^stix].'),
       art: { title: 'filter_bundle.py', lang: 'py', body: (s) => PY(AUDS[s.aud], s.day) + s.out.map((l) => '# prints ' + l).join('\n'), hl: [57, 58] },
     });
 
@@ -621,10 +624,10 @@ print("forward", len(send), "of", len(bundle["objects"]), "objects to:", AUDIENC
       { t: 'GET', s: '/taxii2/', sub: 'Discovery: the server lists its API roots.' },
       { t: 'GET', s: '/api1/collections/', sub: 'The collections in one API root, with ids and whether you may read or write.' },
       { t: 'GET', s: '/api1/collections/{id}/objects/?added_after=…', sub: 'An envelope with the new STIX objects; "more": true means another page.' },
-      { t: 'POST', s: '/api1/collections/{id}/objects/', sub: 'If you may write: send your own bundle to the collection.' },
+      { t: 'POST', s: '/api1/collections/{id}/objects/', sub: 'If you may write: send your objects to the collection in a TAXII envelope ({"objects": [...]}).' },
     ];
     st({
-      text: '[[taxii|TAXII]] 2.1 carries STIX over HTTPS: a client asks the server for its [[api|API]] roots, lists the collections it may read, then pulls objects added after its last poll, so it never downloads the same intelligence twice[^taxii].',
+      text: '[[taxii|TAXII]] 2.1 carries STIX over HTTPS: a client asks the server for its [[api|API]] roots, lists the collections it may read, then pulls objects added after its last poll, so it does not download objects it already has[^taxii].',
       title: 'A TAXII 2.1 client talking to a server',
       draw: (f) => Timeline(TX, { width: 400, upto: f, on: f, tw: 40 }),
       frames: [
@@ -645,7 +648,7 @@ print("forward", len(send), "of", len(bundle["objects"]), "objects to:", AUDIENC
         '     "https://taxii.example.org/api1/collections/$COLL/objects/?added_after=2026-12-16T00:00:00Z"',
         'curl -X POST -H "Content-Type: application/taxii+json;version=2.1" \\',
         '     -H "Accept: application/taxii+json;version=2.1" \\',
-        '     --cert county.pem --key county.key --data @bundle.json \\',
+        '     --cert county.pem --key county.key --data @envelope.json \\',
         '     https://taxii.example.org/api1/collections/$COLL/objects/',
       ].join('\n') },
       note: 'To join AIS, CISA asks for a TAXII 2.1 client and a PKI certificate from a Federal Bridge certificate authority, which is why these commands present a client certificate[^ais].',
@@ -711,7 +714,7 @@ print("forward", len(send), "of", len(bundle["objects"]), "objects to:", AUDIENC
       });
     };
     st({
-      text: 'Address indicators go stale: in this made-up example the attacker abandons half its servers every 10 days, so after {age} only {live}% of a shared list still points at the attacker, and the rest may later belong to someone innocent[^bianco].',
+      text: 'Address indicators go stale: in this made-up example the attacker abandons half its servers every 10 days, so after {age} only {live}% of a shared list still points at the attacker[^bianco].',
       title: 'How a list of attacker IP addresses decays (made-up rate)',
       state: { age: 14, until: 21 },
       controls: [
@@ -794,7 +797,7 @@ print("forward", len(send), "of", len(bundle["objects"]), "objects to:", AUDIENC
         }, { cw: 132, rh: 118 });
       },
       cap: (s) => `${PART[s.p][0]}: ${PART[s.p][1]}`,
-      note: 'Sources: MS-ISAC services and California sponsorship[^caloes][^cisfaq]; AIS[^ais]; FBI eGuardian and fusion centers[^bja].',
+      note: 'Sources: MS-ISAC services and California sponsorship[^caloes][^cisfaq]; AIS[^ais]; where to report crimes to the FBI[^fbicyber]; FBI eGuardian and fusion centers[^bja].',
     });
 
     const MSI = [
@@ -850,7 +853,7 @@ print("forward", len(send), "of", len(bundle["objects"]), "objects to:", AUDIENC
       ip: ["[ipv4-addr:value = '198.51.100.23']", [1, 3], 'Matches any observation of that address.'],
       dom: ["[domain-name:value = 'invoice-alder-county.example']", [0], 'Matches the domain, here in a DNS lookup.'],
       port: ['[network-traffic:dst_port = 44818]', [2], 'Matches traffic to port 44818, whatever the address.'],
-      seq: ["([domain-name:value = 'invoice-alder-county.example'] FOLLOWEDBY [ipv4-addr:value = '198.51.100.23']) WITHIN 600 SECONDS", [0, 1], 'Matches the lookup followed by the connection within 10 minutes; PC-201 connected an hour later, so it does not count.'],
+      seq: ["([domain-name:value = 'invoice-alder-county.example'] FOLLOWEDBY [ipv4-addr:value = '198.51.100.23']) WITHIN 600 SECONDS", [0, 1], 'Matches the lookup followed by the connection within 10 minutes; PC-201 connected 53 minutes after the lookup, outside the 600-second window, so it does not count.'],
     };
     st({
       text: 'A STIX pattern is one or more observation expressions in square brackets, each comparing an object\'s property to a value; operators such as FOLLOWEDBY and the WITHIN qualifier describe sequences in time[^stix].',

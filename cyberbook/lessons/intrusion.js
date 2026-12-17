@@ -532,7 +532,7 @@ mimikatz # sekurlsa::logonpasswords
 2026-12-12T06:04:41Z DC01 4672 SubjectUserName=adm_rgarcia PrivilegeList=SeSecurityPrivilege SeBackupPrivilege SeRestorePrivilege SeDebugPrivilege …
 2026-12-12T06:06:03Z DC01 4662 SubjectUserName=adm_rgarcia ObjectServer=DS AccessMask=0x100 Properties={1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}
 2026-12-12T07:05:19Z DC01 4720 SubjectUserName=adm_rgarcia TargetUserName=itadmin
-2026-12-12T07:05:44Z DC01 4728 SubjectUserName=adm_rgarcia MemberName=CN=itadmin,CN=Users,DC=alder-county,DC=example TargetUserName=Domain Admins`,
+2026-12-12T07:05:44Z DC01 4728 SubjectUserName=adm_rgarcia MemberName=CN=itadmin,CN=Users,DC=ad,DC=alder-county,DC=example TargetUserName=Domain Admins`,
       },
     });
 

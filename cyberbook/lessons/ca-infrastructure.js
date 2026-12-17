@@ -7,18 +7,18 @@ LESSON({
   card: 'How California\'s power, water, ports, hospitals and phone networks depend on each other, who oversees each one, what hit them in 2026, and what the state ordered.',
   summary: 'California\'s lifelines run on electricity, phone networks and fuel deliveries, and their required backups last hours to days. A few large operators serve most people. This lesson maps the sectors, their dependencies, their regulators, the 2026 incidents and the state\'s 2026 orders.',
   keyPoints: [
-    'Electricity and phone networks feed every other lifeline, and required backups are short: 72 hours for phone and cell sites in high fire-threat districts, 24 hours of fuel at acute care hospitals[^cpuc_res][^hcai_fuel].',
-    'Service is concentrated: CAISO runs the grid for about 80% of California\'s demand, 228 water systems serve 79% of residents, and Los Angeles and Long Beach carry about 31% of US container trade[^caiso][^sdwp][^pola].',
+    'Electricity and phone networks feed every other lifeline, and required backups are short: 72 hours for phone and cell sites in high fire-threat districts, and at least 24 hours of generator fuel at acute care hospitals (72 in [[npc5|NPC-5]] buildings)[^cpuc_res][^hcai_fuel].',
+    'Service is concentrated: CAISO runs the grid for about 80% of California\'s demand, 228 water systems serve 79% of residents, and Los Angeles and Long Beach carry about 31% of US containerized international trade[^caiso][^sdwp][^pola].',
     'Cyber rules differ by sector: the bulk power grid must follow audited [[nercip]] standards and port facilities a 2025 Coast Guard rule, while federal law asks larger water systems only for risk assessments and emergency plans[^wecc][^uscg][^crs_water].',
     'California\'s confirmed 2026 incidents damaged customer portals, office computers, vendor platforms and phone lines; cut cables took Oakland\'s 911 lines down for 36 hours[^abc7_metro][^swcalwater][^nbc_oak].',
-    'In 2026 the Governor created an AI Cyber Defense Program and ordered an updated critical infrastructure risk assessment and faster encryption upgrades (EO N-16-26), while federal support shrank[^gov_ai][^eo].',
+    'In 2026 the Governor directed agencies to set up an AI Cyber Defense Program and ordered an updated critical infrastructure risk assessment and faster encryption upgrades (EO N-16-26), while federal support shrank[^gov_ai][^eo].',
   ],
   defs: {
     caiso: ['CAISO', 'grid operator', 'California Independent System Operator: runs the high-voltage grid and wholesale electricity market for about 80% of California\'s demand, under a FERC-approved tariff and NERC and WECC reliability standards. Utilities such as PG&E own most of the lines it operates.'],
     ba: ['balancing authority', 'grid', 'The operator that keeps electricity supply and demand matched inside one area of the grid. CAISO is the largest in California; LADWP, the Imperial Irrigation District and the Balancing Authority of Northern California run others.'],
     cpuc: ['CPUC', 'regulator', 'California Public Utilities Commission: regulates privately owned electric, gas, telecommunications, water, rail transit and passenger transportation companies. Example: it requires 72 hours of backup power at phone and cell sites in high fire-threat districts.'],
     cec: ['CEC', 'agency', 'California Energy Commission: the state\'s primary energy policy and planning agency. It plans the response to energy emergencies and, if the Governor authorizes it, directs fuel suppliers to hold and redirect fuel.'],
-    ddw: ['Division of Drinking Water', 'regulator', 'The State Water Resources Control Board division that enforces the federal and state Safe Drinking Water Acts and oversees about 7,500 public water systems. County health departments regulate systems with 200 or fewer connections.'],
+    ddw: ['Division of Drinking Water', 'regulator', 'The State Water Resources Control Board division that enforces the federal and state Safe Drinking Water Acts and oversees more than 7,000 public water systems (7,241 on June 30, 2026). In counties that hold a delegation agreement, the county health department regulates public water systems with fewer than 200 service connections.'],
     pws: ['public water system', 'water', 'In California law, a system that supplies drinking water through pipes to at least 15 service connections, or to at least 25 people for 60 days a year. A community water system serves the same residents year-round.'],
     nerc: ['NERC', 'regulator', 'North American Electric Reliability Corporation: certified by FERC to write and enforce reliability standards for the bulk power system, including the CIP cybersecurity standards. It also runs the E-ISAC.'],
     nercip: ['NERC CIP', 'regulation', 'Critical Infrastructure Protection standards: mandatory cybersecurity rules for the bulk power system, written by NERC, approved by FERC and enforced with audits and penalties. In California, WECC enforces them.'],
@@ -26,7 +26,8 @@ LESSON({
     eisac: ['E-ISAC', 'information sharing', 'Electricity Information Sharing and Analysis Center: run by NERC but kept separate from its enforcement work. It shares threat information with electricity companies; membership is free for asset owners and operators.'],
     waterisac: ['WaterISAC', 'information sharing', 'The information sharing and analysis center for US water and wastewater utilities, founded in 2002 by water associations in coordination with EPA. Utilities pay yearly dues by population served.'],
     cuea: ['CUEA', 'organization', 'California Utilities Emergency Association: a nonprofit of utilities, founded in 1952, that runs the Utilities Operations Center for Cal OES during emergencies, supporting electric, gas, water, wastewater, telecommunications and pipeline utilities.'],
-    hftd: ['high fire-threat district', 'map', 'Tier 2 (elevated) and Tier 3 (extreme) areas on the CPUC\'s fire-threat map. Phone and cell sites there must carry 72 hours of backup power.'],
+    hftd: ['high fire-threat district', 'map', 'Tier 2 (elevated) and Tier 3 (extreme) areas on the CPUC\'s fire-threat map. Phone and cell sites there must carry 72 hours of backup power, unless the provider tells the CPUC a site qualifies for an exception.'],
+    npc5: ['NPC-5', 'hospital rating', 'The top nonstructural rating HCAI gives a hospital building: on-site water, sewage holding tanks and generator fuel for 72 hours of emergency operation. Every general acute care building must meet it by January 1, 2030, unless HCAI grants a delay (to 2033, or 2035 in hardship cases), which only small, rural, health care district, critical access and Distressed Hospital Loan Program hospitals could request, by January 1, 2026.'],
     teu: ['TEU', 'unit', 'Twenty-foot equivalent unit: the standard count of shipping containers. A 40-foot container counts as two TEUs.'],
     soc: ['State Operations Center', 'emergency', 'Cal OES\'s statewide emergency operations center, activated during disasters under California\'s Standardized Emergency Management System (SEMS).'],
   },
@@ -36,6 +37,7 @@ LESSON({
     cec_about: { t: 'About the California Energy Commission', by: 'California Energy Commission', d: '2026', u: 'https://www.energy.ca.gov/about/core-responsibility-fact-sheets/about-california-energy-commission' },
     cec_lse: { t: 'Electric Load-Serving Entities (LSEs) in California', by: 'California Energy Commission', d: '2026', u: 'https://www.energy.ca.gov/data-reports/energy-almanac/california-electricity-data/electric-load-serving-entities-lses' },
     cpuc_about: { t: 'About the California Public Utilities Commission', by: 'CPUC', d: '2026', u: 'https://www.cpuc.ca.gov/about-cpuc/cpuc-overview/about-us' },
+    dof_lpa: { t: 'Budget Change Proposal: Contra Costa and Kings Counties Local Primacy Agency Delegation Agreement Termination (FY 2026-27)', by: 'State Water Resources Control Board, via Department of Finance', d: '2026-05', u: 'https://bcp.dof.ca.gov/2627/FY2627_ORG3940_BCP9069.pdf' },
     sdwp: { t: '2025 Safe Drinking Water Plan', by: 'State Water Resources Control Board', d: '2025-12-02', u: 'https://www.waterboards.ca.gov/drinking_water/safedrinkingwaterplan/docs/final-2025-sdwp.pdf' },
     fep: { t: 'FY 2026-27 Fund Expenditure Plan, Safe and Affordable Drinking Water Fund', by: 'State Water Resources Control Board', d: '2026-11', u: 'https://waterboards.ca.gov/water_issues/programs/grants_loans/sustainable_water_solutions/docs/2026/final_fy2026-27_fep.pdf' },
     opcert: { t: 'Drinking Water Operator Certification Annual Report, SFY 2025-2026', by: 'State Water Resources Control Board', d: '2026-08-07', u: 'https://www.waterboards.ca.gov/drinking_water/certlic/occupations/documents/usepa-ar-attachment.pdf' },
@@ -48,17 +50,23 @@ LESSON({
     cpuc_res: { t: 'Resiliency and Service Quality Obligations of Communications Providers', by: 'CPUC', d: '2024-12', u: 'https://www.cpuc.ca.gov/-/media/cpuc-website/industries-and-topics/documents/internet-and-phone/communications-resiliency-updates_final-12132024.pdf' },
     d2007011: { t: 'Decision 20-07-011: Decision Adopting Wireless Provider Resiliency Strategies', by: 'CPUC', d: '2020-07-16', u: 'https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/communications-division/documents/network-resiliency/d2007011-july-16-2020.pdf' },
     hcai_fuel: { t: '2025 Aboveground #2 Fuel Oil Storage EPSS Reminder List', by: 'Department of Health Care Access and Information (HCAI)', d: '2026-07', u: 'https://hcai.ca.gov/wp-content/uploads/2026/07/2025-Above-Ground-Fuel-Storage-A.pdf' },
-    cdc_water: { t: 'Emergency Water Supply Planning Guide for Hospitals and Healthcare Facilities', by: 'CDC and American Water Works Association', d: '2019', u: 'https://www.cdc.gov/water-emergency/hcp/toolkit/' },
+    hcai_npc: { t: 'Structural and Non-Structural Performance Categories', by: 'Department of Health Care Access and Information (HCAI)', d: '2026', u: 'https://hcai.ca.gov/facilities/building-safety/seismic-compliance-and-safety/seismic-performance-ratings/' },
+    hcai_a5: { t: 'NPC-5 Water Rationing Plan for General Acute Care Hospital Facilities (Advisory Guide A5)', by: 'HCAI', d: '2024-05', u: 'https://hcai.ca.gov/wp-content/uploads/2025/04/A5_NPC-5_Water_Rationing_Plan_for_Hospital_Facilities-V1.2_05-28-2024-A.pdf' },
+    pin80: { t: 'Policy Intent Notice 80: Seismic Compliance Plan, and AB 869 Delays Beyond 2030 Deadline', by: 'HCAI', d: '2025-03-04', u: 'https://hcai.ca.gov/document/policy-intent-notice-80' },
+    cdc_water: { t: 'Emergency Water Supply Planning Guide for Hospitals and Healthcare Facilities', by: 'CDC, EPA and American Water Works Association', d: '2019', u: 'https://www.cdc.gov/water-emergency/hcp/toolkit/' },
     wc10609: { t: 'California Water Code section 10609.62 (SB 552, 2021)', by: 'California Legislative Information', d: '2022-01-01', u: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=10609.62.' },
     wc7080: { t: 'California Water Code section 7080 (amended by AB 1873, 2026)', by: 'California Legislative Information', d: '2026', u: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=7080.' },
+    oak_rpt: { t: 'Informational Report on the 9-1-1 System Outage in October 2026', by: 'City of Oakland Information Technology Department', d: '2026-11-17', u: 'https://oaklanddata.org/doc/69261' },
     nbc_oak: { t: '"Vulnerable" copper wires contributed to Oakland\'s 36-hour 911 outage', by: 'NBC Bay Area', d: '2026-12-09', u: 'https://www.nbcbayarea.com/investigations/vulnerable-copper-wires-oaklands-911-outage/4188104/' },
     wecc: { t: 'About WECC', by: 'Western Electricity Coordinating Council', d: '2026', u: 'https://www.wecc.org/about/about-wecc' },
     eisac: { t: 'Electricity Information Sharing and Analysis Center', by: 'NERC', d: '2026', u: 'https://www.nerc.com/programs/e-isac' },
+    nerc_pkg: { t: 'ERO Enterprise Informational Package: New Registered Entities 101', by: 'NERC', d: '2024-01-26', u: 'https://www.nerc.com/globalassets/programs/registration/registration-documentation/ero-enterprise-101-informational-package.pdf' },
     waterisac: { t: 'About Us', by: 'WaterISAC', d: '2026', u: 'https://www.waterisac.org/about-us' },
     waterisac_m: { t: 'Become a WaterISAC Member', by: 'WaterISAC', d: '2026', u: 'https://www.waterisac.org/membership' },
     cuea: { t: 'About Us', by: 'California Utilities Emergency Association', d: '2026', u: 'https://cuea.net/about-us/' },
     sep: { t: '2024 California State Emergency Plan', by: 'Cal OES', d: '2025-10-09', u: 'https://www.caloes.ca.gov/wp-content/uploads/Preparedness/Documents/Cal-OES-California-State-Emergency-Plan-2024-1.pdf' },
     buoc: { t: 'Business and Utility Operations Center', by: 'Cal OES', d: '2026', u: 'https://www.caloes.ca.gov/office-of-the-director/policy-administration/private-ngo-coordination/business-utility-operations-center/' },
+    cfr101: { t: '33 CFR Part 101, Subpart F: Cybersecurity', by: 'Electronic Code of Federal Regulations', d: '2026', u: 'https://www.ecfr.gov/current/title-33/chapter-I/subchapter-H/part-101/subpart-F' },
     uscg: { t: 'Final Rule: Cybersecurity in the Marine Transportation System, Implementation Timeline', by: 'US Coast Guard', d: '2025-07-16', u: 'https://www.news.uscg.mil/maritime-commons/Article/4247529/final-rule-cybersecurity-in-the-marine-transportation-system-implementation-tim/' },
     ab2281: { t: 'AB 2281: Office of Elections Cybersecurity (chaptered)', by: 'CalMatters Digital Democracy', d: '2026-09-19', u: 'https://calmatters.digitaldemocracy.org/bills/ca_202520260ab2281' },
     gov_ai: { t: 'Governor Newsom announces new AI cyber defense program to protect California\'s critical infrastructure', by: 'Office of Governor Gavin Newsom', d: '2026-08-10', u: 'https://www.gov.ca.gov/2026/08/10/governor-newsom-announces-new-ai-cyber-defense-program/' },
@@ -87,12 +95,12 @@ LESSON({
     const SECT = [
       { name: 'Electricity', fact: 'CAISO: ~80% of demand, 32 million consumers', who: 'CAISO; CPUC; CEC; NERC and WECC', cap: 'One grid operator, [[caiso]], serves about 80% of California\'s demand and 32 million consumers; LADWP and six other grid operators balance the rest[^caiso][^cec_tx].', src: 'CAISO Key Statistics, Oct 2026' },
       { name: 'Drinking water', fact: '7,241 public water systems (June 2026)', who: 'State Water Board; counties; CPUC', cap: 'The State Water Board counted 7,241 [[pws|public water systems]] on June 30, 2026, 2,807 of them community systems[^fep].', src: 'Water Board FY 2026-27 Fund Expenditure Plan' },
-      { name: 'Ports', fact: 'LA + Long Beach: ~31% of US container trade', who: 'Port authorities; US Coast Guard', cap: 'The ports of Los Angeles and Long Beach handled about 31% of US containerized international waterborne trade in 2025[^pola].', src: 'Port of Los Angeles Facts and Figures' },
+      { name: 'Ports', fact: 'LA + Long Beach: ~31% of US international container trade', who: 'Port authorities; US Coast Guard', cap: 'The ports of Los Angeles and Long Beach handled about 31% of US containerized international waterborne trade in 2025[^pola].', src: 'Port of Los Angeles Facts and Figures' },
       { name: 'Phones and data', fact: '72 h backup power in fire-threat districts', who: 'Carriers; CPUC; FCC', cap: 'Since 2020 and 2021 decisions, the [[cpuc]] requires 72 hours of backup power at cell and phone sites in [[hftd|high fire-threat districts]][^cpuc_res].', src: 'CPUC resiliency obligations, Dec 2024' },
-      { name: 'Hospitals', fact: '24 h of generator fuel on site, minimum', who: 'Hospitals; HCAI building rules', cap: 'California\'s electrical code requires acute care hospitals to keep at least 24 hours of generator fuel for full-demand operation[^hcai_fuel].', src: 'HCAI fuel storage reminder list, 2025 code' },
+      { name: 'Hospitals', fact: '24 h of fuel on site, minimum; 72 h in NPC-5 buildings', who: 'Hospitals; HCAI building rules', cap: 'California\'s electrical code requires acute care hospitals to keep at least 24 hours of generator fuel for full-demand operation, and 72 hours in buildings that meet [[npc5|NPC-5]], due for every general acute care building by January 1, 2030, or later (no later than 2035) for some small, rural, district and financially distressed hospitals granted a delay[^hcai_fuel][^hcai_npc][^pin80].', src: 'HCAI fuel storage list; HCAI NPC-5 rating' },
       { name: 'Transit', fact: 'LA Metro limited its systems, March 2026', who: 'Transit agencies; CPUC (rail safety)', cap: 'In March 2026 LA Metro restricted its administrative computers after finding "unauthorized activity"; Metro said buses and trains were not affected[^abc7_metro].', src: 'ABC7, Mar 20, 2026' },
       { name: 'Elections', fact: 'Paper record of every vote; 1% hand audit', who: 'Secretary of State; counties', cap: 'Every California ballot is paper or has a voter-verifiable paper trail, and officials manually audit a random 1% to check the counting machines[^sos].', src: 'Secretary of State, Election Security' },
-      { name: 'Schools, colleges', fact: 'Canvas outage hit UC, CSU, colleges, May 2026', who: 'Districts; college systems', cap: 'In May 2026 a breach at Instructure took Canvas offline during finals at UC, Cal State, USC, Stanford and the community colleges[^canvas].', src: 'Los Angeles Times, May 7, 2026' },
+      { name: 'Schools, colleges', fact: 'Canvas outage hit UC, CSU, colleges, May 2026', who: 'Districts; college systems', cap: 'In May 2026 a breach at Instructure took Canvas offline during finals preparations at UC, Cal State, USC, Stanford and the community colleges[^canvas].', src: 'Los Angeles Times, May 7, 2026' },
     ];
     st({
       text: 'California\'s critical infrastructure is eight systems people notice only when they stop: power, water, ports, phone networks, hospitals, transit, elections and schools. Click a row for the fact behind it.',
@@ -222,9 +230,9 @@ LESSON({
       title: 'What each Alder County service needs, and its backup (example)',
       frames: [
         { cap: 'Normal day: each cell names what the service uses that input for.', hl: [] },
-        { cap: 'Electricity fails: every service switches to batteries or generators, except the port\'s cranes. Required backups: 72 hours at cell sites in fire-threat districts, 24 hours of fuel at hospitals[^cpuc_res][^hcai_fuel].', hl: [3] },
+        { cap: 'Electricity fails: every service switches to batteries or generators, except the port\'s cranes. Required backups: 72 hours at cell sites in fire-threat districts; at acute care hospitals, at least 24 hours of fuel (72 in [[npc5|NPC-5]] buildings)[^cpuc_res][^hcai_fuel].', hl: [3] },
         { cap: 'Phone and data links fail: 911 calls must be rerouted to another center, and pump stations lose their link to the control center, so operators drive out and run pumps by hand.', hl: [5] },
-        { cap: 'Water fails: CDC warns a hospital without water can lose almost all its capability within two hours[^cdc_water].', hl: [4] },
+        { cap: 'Water fails: this hospital is an older building with no stored water, and CDC warns a hospital without water can lose almost all its capability within two hours[^cdc_water]. Buildings that meet [[npc5|NPC-5]] store 72 hours of water[^hcai_npc].', hl: [4] },
         { cap: 'Fuel trucks stop: every generator runs only as long as its tank. Fuel deliveries decide how long a long outage stays survivable.', hl: [6] },
       ],
       draw: (f) => Table([['Service'].concat(DCOL)].concat(DROW.map((r) => [{ s: r[0], b: true }].concat([1, 2, 3, 4].map((j) => {
@@ -235,12 +243,12 @@ LESSON({
       })))), { colW: [96, 96, 100, 82, 72], size: 12 }),
       art: {
         title: 'A dependency record for one service (example)', lang: 'yaml',
-        body: '# business impact analysis (example)\nservice: Alder County Medical Center, ER\ndepends_on:\n  electricity: {backup: generators, fuel_h: 24}\n  water: {backup: tanker trucks, degraded_h: 2}\n  phones_data: {backup: paper downtime forms}\n  fuel_trucks: {contracts: 2 suppliers}\nmax_tolerable_outage: none',
+        body: '# business impact analysis (example)\nservice: Alder County Medical Center, ER\ndepends_on:\n  electricity: {backup: generators, fuel_h: 24}\n  water: {stored_h: 0, backup: tanker trucks}\n  phones_data: {backup: paper downtime forms}\n  fuel_trucks: {contracts: 2 suppliers}\nmax_tolerable_outage: none',
       },
-      note: 'Alder County Medical Center is made up, like the rest of Alder County. The 72-hour, 24-hour and two-hour figures are real rules and findings; the rest of the table is an example.',
+      note: 'Alder County Medical Center is made up, like the rest of Alder County: an older building with the 24-hour fuel minimum and no stored water. The 72-hour, 24-hour and two-hour figures are real rules and findings; the rest of the table is an example.',
     });
 
-    const CAS = [['cranes', 'cranes', 'Container cranes'], ['cellx', 'cells', 'Cell sites elsewhere'], ['water', 'water', 'Water to taps'], ['hosp', 'hospital', 'Hospital'], ['cellf', 'fire cells', 'Fire-district cell sites'], ['n911', '911', '911 calls']];
+    const CAS = [['cranes', 'cranes', 'Container cranes'], ['cellx', 'cells', 'Cell sites elsewhere'], ['water', 'water', 'Water to taps'], ['hosp', 'hospital', 'Older hospital'], ['cellf', 'fire cells', 'Fire-district cell sites'], ['n911', '911', '911 calls']];
     const NEVER = 1e6;
     const casFail = (s) => {
       const gen = s.power && !s.fuel;
@@ -272,7 +280,7 @@ LESSON({
         const d = casDown(s), bk = CAS.filter(([k]) => casAt(s, k, s.t) === 'bk').map((c) => c[2].toLowerCase());
         return { down: d, nd: d.length, downTxt: d.length ? CAS.filter((c) => d.includes(c[1])).map((c) => c[2].toLowerCase()).join(', ') : 'nothing', bkTxt: bk.length ? bk.join(', ') : 'nothing' };
       },
-      cap: 'At {t}, **down: {downTxt}**; on backup: {bkTxt}. Real anchors: 72 hours of backup at cell sites in fire-threat districts, 24 hours of hospital fuel, and two hours for a hospital without water[^cpuc_res][^hcai_fuel][^cdc_water].',
+      cap: 'At {t}, **down: {downTxt}**; on backup: {bkTxt}. Real anchors: 72 hours of backup at cell sites in fire-threat districts, the 24-hour hospital fuel minimum, and two hours for a hospital without water[^cpuc_res][^hcai_fuel][^cdc_water].',
       draw: (f, s) => {
         const W = 444, lab = 140, x0 = lab + 6, cw0 = W - x0 - 8, rh = 28, top = 26, X = (h) => x0 + (h / 96) * cw0;
         return Raw(W, top + CAS.length * rh + 22, (x, y) => {
@@ -295,25 +303,25 @@ LESSON({
       },
       art: {
         title: 'The same model (Python; example durations)', lang: 'py',
-        body: (s) => `power, water = ${s.power ? 'True' : 'False'}, ${s.water ? 'True' : 'False'}\nphones, fuel = ${s.phones ? 'True' : 'False'}, ${s.fuel ? 'True' : 'False'}\nhour = ${s.t}\nNEVER = 10**6\ngen = power and not fuel   # generators run dry\nw = 60 if gen else NEVER  # 48 h fuel, 12 h tanks\nif water:\n    w = min(w, 12)  # tanks only\nfails = {\n    "cranes": 0 if power else NEVER,\n    "cells": 8 if power else NEVER,\n    "water": w,\n    "hospital": min(24 if gen else NEVER, w + 2),\n    "fire cells": 72 if gen else NEVER,\n    "911": 72 if gen else NEVER,\n}\ndown = [k for k, t in fails.items() if hour >= t]\nif phones and hour < 1:\n    down.append("911")\nprint(down)\n# prints [${s.down.map((d) => `'${d}'`).join(', ')}]`,
+        body: (s) => `power, water = ${s.power ? 'True' : 'False'}, ${s.water ? 'True' : 'False'}\nphones, fuel = ${s.phones ? 'True' : 'False'}, ${s.fuel ? 'True' : 'False'}\nhour = ${s.t}\nNEVER = 10**6\ngen = power and not fuel   # generators run dry\nw = 60 if gen else NEVER  # 48 h fuel, 12 h tanks\nif water:\n    w = min(w, 12)  # tanks only\nfails = {\n    "cranes": 0 if power else NEVER,\n    "cells": 8 if power else NEVER,\n    "water": w,\n    # older hospital: 24 h fuel, no stored water\n    "hospital": min(24 if gen else NEVER, w + 2),\n    "fire cells": 72 if gen else NEVER,\n    "911": 72 if gen else NEVER,\n}\ndown = [k for k, t in fails.items() if hour >= t]\nif phones and hour < 1:\n    down.append("911")\nprint(down)\n# prints [${s.down.map((d) => `'${d}'`).join(', ')}]`,
         hl: [0, 1, 2],
       },
-      note: 'Example durations: cranes have no backup, cell sites outside fire districts run 8 hours on batteries, pump-station generators hold 48 hours of fuel and tanks 12 hours of water, and the 911 center\'s generator 72 hours. The one-hour 911 gap comes from Oakland\'s October 2026 outage, next.',
+      note: 'Example durations: cranes have no backup, cell sites outside fire districts run 8 hours on batteries, pump-station generators hold 48 hours of fuel and tanks 12 hours of water, the older hospital has the 24-hour fuel minimum and no stored water, and the 911 center\'s generator lasts 72 hours. The one-hour 911 gap comes from Oakland\'s October 2026 outage, next.',
     });
 
     const OAK = [
       { t: '0 h', s: 'Copper and fiber cables cut behind a fence', sub: '911 and the non-emergency line go down' },
-      { t: '1 h 9 min', s: 'Calls forwarded to the Alameda County Sheriff', sub: 'about 60 callers likely got busy signals first' },
+      { t: '1 h 9 min', s: 'Calls forwarded to the Alameda County Sheriff', sub: 'about 60 calls likely got busy signals first' },
       { t: '11 h', s: 'City confirms an AT&T repair crew is dispatched', sub: 'officers answer only life-threatening calls' },
       { t: '~24 h', s: 'Dispatch gets its internet, network and CAD back', sub: 'CAD: the computer-aided dispatch system' },
       { t: '36 h', s: '911 and non-emergency lines restored', sub: 'after at least 23 more hours of repairs' },
     ];
     st({
-      text: 'On October 21, 2026, someone cut copper and fiber cables in Oakland that ran close together; one cut took down 911, the non-emergency line and dispatch computers, and 911 stayed down for 36 hours[^nbc_oak].',
+      text: 'On October 21, 2026, someone cut copper and fiber cables in Oakland that ran close together; one cut took down 911, the non-emergency line and dispatch computers. 911 calls went unanswered for 69 minutes until they were rerouted to the county sheriff; Oakland\'s own 911 lines stayed down for 36 hours[^nbc_oak][^oak_rpt].',
       title: 'Oakland\'s 911 outage, October 21 to 23, 2026',
       frames: OAK.map((e, i) => ({ cap: [
         'The lines that carried 911 and non-emergency calls sat close together, so a single area of damage took out several systems[^nbc_oak].',
-        'For 69 minutes no 911 call got through; the city believes about 60 callers heard busy signals, and dispatchers had no data to call them back[^nbc_oak].',
+        'For 69 minutes no 911 call got through; the city believes about 60 calls likely got busy signals, and dispatchers had no data to call them back[^nbc_oak].',
         'Officers could respond only to Priority 1 incidents, where someone\'s life or safety was immediately threatened[^nbc_oak].',
         'The police dispatch center lost its internet, network and computer-aided dispatch for about 24 hours[^nbc_oak].',
         'Oakland is hardening exposed 911 equipment and looking at more diverse routes and a move from copper to fiber. Cal OES oversees 911 statewide[^nbc_oak].',
@@ -325,10 +333,10 @@ LESSON({
 
     const RULE = [
       { who: 'Cell and phone sites, fire-threat districts', req: '72 hours of backup power', src: 'd2007011', quote: 'CPUC Decision 20-07-011 (July 16, 2020): "We direct the wireless providers to have emergency backup power for a minimum of 72-hours in Tier 2 and Tier 3 High Fire Threat Districts ... immediately following a commercial grid outage to support all essential communications equipment and minimum service levels for the public." Decision 21-02-029 (2021) set the same rule for wireline providers.' },
-      { who: 'Acute care hospitals', req: '24 hours of generator fuel at full demand', src: 'hcai_fuel', quote: 'HCAI reminder list, 2025 California Electrical Code, section 517.31(H): "Minimum fuel supply of 24 hrs. full-demand operation for acute care hospital. (Min 72 hrs. for NPC-5)"' },
+      { who: 'Acute care hospitals, fuel', req: '24 hours of generator fuel at full demand; 72 in NPC-5 buildings', src: 'hcai_fuel][^hcai_npc][^pin80', quote: 'HCAI reminder list, 2025 California Electrical Code, section 517.31(H): "Minimum fuel supply of 24 hrs. full-demand operation for acute care hospital. (Min 72 hrs. for NPC-5)" HCAI\'s NPC-5 rating requires "an onsite fuel supply for 72 hours of acute care operation," due January 1, 2030 for every general acute care building, or later for a hospital HCAI grants an AB 869 delay: up to January 1, 2033, and in hardship cases up to January 1, 2035.' },
+      { who: 'Acute care hospitals, water', req: '72 hours of on-site water: new buildings now; others by January 1, 2030, or later with an approved delay', src: 'hcai_a5][^pin80][^cdc_water', quote: 'California Plumbing Code 615.4.1, quoted by HCAI: "For new acute care hospital buildings submitted after the effective date of this code, the hospital shall have an on-site water supply sufficient to operate essential hospital utilities and equipment in the acute care hospital building, to support 72 hours of continuing operation in the event of an emergency. Any general acute care hospital in operation after January 1, 2030 shall have an on-site water supply sufficient to operate essential hospital utilities and equipment ... to support 72 hours of continuing operation in the event of an emergency." With approval, a hospital may instead store 24 hours of water and add hookups for trucked water. Under AB 869, HCAI may delay the 2030 deadline, for both structural and nonstructural (NPC) requirements, by up to three years (to January 1, 2033) for small, rural, health care district and critical access hospitals and Distressed Hospital Loan Program recipients that applied by January 1, 2026; hardship can add up to two more years, to January 1, 2035 at the latest. Why it matters, from the CDC, EPA and AWWA guide: "During water system interruptions, the operation of healthcare facilities is severely interrupted and capability can be almost completely degraded within two hours."' },
       { who: 'Small water systems and school water systems', req: '"Adequate backup electrical supply", no hours set', src: 'wc10609', quote: 'Water Code 10609.62: "Small water suppliers and nontransient noncommunity water systems that are schools shall implement, subject to funding availability, all of the following drought resiliency measures: ... (c) No later than January 1, 2024, to ensure continuous operations during power failures, provide adequate backup electrical supply."' },
       { who: 'Ventura County water suppliers, high fire-hazard zones', req: '24 hours of backup for fire-fighting water by July 1, 2030', src: 'wc7080', quote: 'Water Code 7080(a)(1), as amended in 2026 by AB 1873: "Beginning July 1, 2030, a water supplier shall have access to sufficient backup energy sources to operate critical fire suppression infrastructure needed to supply water for at least 24 hours for the purpose of fire suppression in high or very high fire hazard severity zones in the County of Ventura ..."' },
-      { who: 'Hospitals without water', req: 'A plan for alternative water; no hours set', src: 'cdc_water', quote: 'CDC and AWWA guide: "During water system interruptions, the operation of healthcare facilities is severely interrupted and capability can be almost completely degraded within two hours."' },
     ];
     st({
       text: 'California law sets backup durations for a few services and leaves the rest to each operator: click a row to read the rule, and notice that the backups with a set duration last one to three days.',
@@ -342,7 +350,7 @@ LESSON({
     st({
       text: 'A water outage starts a clock: with {mg} in Alder Valley\'s tanks and customers using {use} a day, cut by {cons} under a conservation order, the taps stay pressurized for about {h} hours (example numbers).',
       title: 'Hours of water left in storage at Alder Valley Water District (example)',
-      state: { mg: 6, use: 9, cons: 0 },
+      state: { mg: 6, use: 12, cons: 0 },
       controls: [
         { k: 'mg', type: 'range', min: 2, max: 20, step: 1, label: 'Water in tanks', fmt: (v) => v + ' million gal' },
         { k: 'use', type: 'range', min: 4, max: 14, step: 1, label: 'Normal daily use', fmt: (v) => v + ' million gal' },
@@ -350,7 +358,7 @@ LESSON({
       ],
       calc: (s) => ({ h: Math.floor((s.mg * 2400) / (s.use * (100 - s.cons))) }),
       draw: (f, s) => Bars([{ label: 'Storage lasts', v: s.h, text: s.h + ' h', cls: s.h < 12 ? 'acc' : 'blu' }, { label: 'Hospital, after taps fail', v: 2, text: '+2 h', cls: 'acc' }], { width: 200, max: 72, rh: 30 }),
-      cap: 'Every hour the tanks buy is an hour to restore treatment or truck water to the hospital, which CDC says can lose almost all its capability within two hours of losing water[^cdc_water].',
+      cap: 'Every hour the tanks buy is an hour to restore treatment or truck water to Alder County\'s older hospital, which stores none: CDC says a hospital without water can lose almost all its capability within two hours[^cdc_water]. [[npc5|NPC-5]] buildings store their own 72 hours[^hcai_npc].',
       art: {
         title: 'The arithmetic (Python; made-up district numbers)', lang: 'py',
         body: (s) => `storage = ${s.mg}     # million gallons in tanks\ndaily_use = ${s.use}   # million gallons a day\ncut = ${s.cons}         # percent, conservation order\nhours = storage * 24 * 100\nhours //= daily_use * (100 - cut)\nprint(hours)   # ${s.h}`,
@@ -369,7 +377,7 @@ LESSON({
       ],
       calc: (s) => { const d = s.n * s.gph * 24; return { dayN: d, day: fmt(d), loads: Math.ceil(d / 8000) }; },
       draw: (f, s) => Bars([1, 2, 3, 4].map((d) => ({ label: 'By day ' + d, v: s.dayN * d, text: fmt(s.dayN * d) + ' gal', cls: d === 1 ? 'off' : 'acc' })), { width: 220, max: 60 * 100 * 24 * 4, rh: 28 }),
-      cap: 'Hospitals must keep at least 24 hours of fuel on site, so from day two they depend on deliveries[^hcai_fuel]. If the Governor authorizes it, the [[cec]] instructs fuel suppliers to hold and redirect fuel for disaster response and recovery[^cec_about].',
+      cap: 'Acute care hospitals must keep at least 24 hours of generator fuel on site (72 in [[npc5|NPC-5]] buildings), so a hospital at the minimum depends on deliveries from day two[^hcai_fuel][^hcai_npc]. If the Governor authorizes it, the [[cec]] instructs fuel suppliers to hold and redirect fuel for disaster response and recovery[^cec_about].',
       art: {
         title: 'The arithmetic (Python; made-up numbers)', lang: 'py',
         body: (s) => `generators, gal_per_hour = ${s.n}, ${s.gph}\nper_day = generators * gal_per_hour * 24\n# 8,000-gallon tanker loads (example), rounded up\nloads = -(-per_day // 8000)\nprint(per_day, loads)   # ${s.dayN} ${s.loads}`,
@@ -382,7 +390,7 @@ LESSON({
       q: 'In the Alder County model, an attack stops water treatment while the grid stays up. Which service fails soonest after the taps run dry?',
       choices: ['Container cranes', 'The hospital', 'Cell sites in the fire-threat district'],
       a: 1,
-      why: 'The taps fail at hour 12 when the tanks run out, and the hospital follows about two hours later: CDC warns a hospital without water can lose almost all its capability within two hours[^cdc_water]. Cranes and cell sites need electricity, which still works.',
+      why: 'The taps fail at hour 12 when the tanks run out, and the hospital, an older building with no stored water, follows about two hours later: CDC warns a hospital without water can lose almost all its capability within two hours[^cdc_water]. Cranes and cell sites need electricity, which still works.',
       hints: ['Cranes need electricity, and the grid is still up.', '', 'Cell sites need electricity and backhaul, not water.'],
     });
 
@@ -391,7 +399,7 @@ LESSON({
 
     const ROLE = {
       power: { name: 'Electricity', rows: [['Sets the rules', 'CPUC for private utilities; CEC for planning and energy emergencies; NERC CIP, enforced by WECC, for the bulk grid'], ['Runs the system', 'CAISO for about 80% of demand; LADWP, the Imperial Irrigation District and five other balancing authorities for the rest'], ['Shares threat information', 'E-ISAC'], ['Coordinates in an emergency', 'CUEA\'s Utilities Operations Center with Cal OES; CEC for fuel']], src: '[^cpuc_about][^cec_about][^wecc][^caiso][^eisac][^sep]', short: [['CPUC', 'CEC', 'NERC via WECC'], ['CAISO', 'LADWP', 'IID', 'others'], ['E-ISAC'], ['CUEA UOC', 'Cal OES', 'CEC']] },
-      water: { name: 'Drinking water', rows: [['Sets the rules', 'State Water Board Division of Drinking Water; county health departments for 200 or fewer connections; CPUC for investor-owned utilities such as Cal Water'], ['Runs the system', '7,241 public water systems: cities, districts and companies'], ['Shares threat information', 'WaterISAC'], ['Coordinates in an emergency', 'CUEA; mutual aid through CalWARN']], src: '[^ddw][^cpuc_about][^fep][^waterisac][^sep][^wc10609]', short: [['Water Board', 'counties', 'CPUC'], ['7,241 water systems'], ['WaterISAC'], ['CUEA', 'CalWARN']] },
+      water: { name: 'Drinking water', rows: [['Sets the rules', 'State Water Board Division of Drinking Water; county health departments in 23 counties with a delegation agreement, for systems with fewer than 200 connections; CPUC for investor-owned utilities such as Cal Water'], ['Runs the system', '7,241 public water systems: cities, districts and companies'], ['Shares threat information', 'WaterISAC'], ['Coordinates in an emergency', 'CUEA; mutual aid through CalWARN']], src: '[^ddw][^sdwp][^dof_lpa][^cpuc_about][^fep][^waterisac][^sep][^wc10609]', short: [['Water Board', 'counties', 'CPUC'], ['7,241 water systems'], ['WaterISAC'], ['CUEA', 'CalWARN']] },
       ports: { name: 'Ports', rows: [['Sets the rules', 'US Coast Guard: cybersecurity rule for port facilities and US-flagged vessels'], ['Runs the system', 'Port authorities and terminal operators'], ['Shares threat information', 'Coast Guard (incident reports go to the National Response Center)'], ['Coordinates in an emergency', 'Coast Guard Captain of the Port']], src: '[^uscg]', short: [['US Coast Guard'], ['port authorities', 'terminals'], ['National Response Center'], ['Captain of the Port']] },
       comms: { name: 'Phones and data', rows: [['Sets the rules', 'CPUC (backup power, resiliency plans); FCC'], ['Runs the system', 'Carriers such as AT&T'], ['Shares threat information', 'Carriers and federal agencies'], ['Coordinates in an emergency', 'CUEA (telecom members); Cal OES oversees 911']], src: '[^cpuc_res][^sep][^nbc_oak]', short: [['CPUC', 'FCC'], ['carriers'], ['carriers', 'federal agencies'], ['CUEA', 'Cal OES (911)']] },
     };
@@ -440,7 +448,7 @@ LESSON({
     });
 
     st({
-      text: 'In a disaster, utilities do not each call the state: [[cuea]] runs the Utilities Operations Center, which can serve as the utilities branch of Cal OES\'s [[soc|State Operations Center]] and tracks resources and restoration for every kind of utility[^sep][^buoc].',
+      text: 'In a disaster, utilities do not each call the state: [[cuea]] runs the Utilities Operations Center, which can serve as the utilities branch of Cal OES\'s [[soc|State Operations Center]] and tracks resources and restoration for electric, gas, pipeline, telecommunications, water and wastewater utilities[^sep][^buoc].',
       title: 'How utilities reach the state in an emergency',
       frames: [
         { cap: 'A wildfire or long outage hits several utilities at once; each reports its damage and needs to CUEA.' },
@@ -459,7 +467,7 @@ LESSON({
 
     const DUES = [[3300, 130, 130], [20000, 335, 670], [49999, 670, 1340]];
     st({
-      text: 'Information sharing costs utilities little: the [[eisac]] is free for electricity owners and operators, and a water utility serving {pop} people pays {fee} a year for [[waterisac]][^eisac][^waterisac_m].',
+      text: 'Information sharing costs utilities little: the [[eisac]] is free for electricity owners and operators, and a water utility serving {pop} people pays {fee} a year for [[waterisac]][^nerc_pkg][^waterisac_m].',
       title: 'Yearly WaterISAC dues by population served (2026)',
       state: { pop: 12000, both: false },
       controls: [
@@ -488,14 +496,14 @@ LESSON({
     ch('What hit California in 2026');
 
     const EV = [
-      { t: 'Mar 19', s: 'LA Metro restricts its administrative computers', sub: 'transit', d: 'Metro found "unauthorized activity" and limited access to administrative computers; station monitors lost arrival times and TAP reloads failed, but Metro said bus and rail lines were not affected. An Israeli firm later linked the breach to Iranian state-backed hackers[^abc7_metro][^reuters_metro].', rec: { victim: 'LA Metro', confirmed: 'administrative computers restricted; arrival screens and TAP reloads disrupted', operations: 'buses and trains ran' } },
-      { t: 'May 7', s: 'Canvas offline during finals', sub: 'colleges', d: 'A breach at Instructure took Canvas offline at UC, Cal State, USC, Stanford and the community colleges; students lost access to coursework, and some campuses kept it blocked after it returned[^canvas].', rec: { victim: 'Instructure (Canvas), used by UC, CSU, community colleges', confirmed: 'platform offline during finals', operations: 'coursework unavailable' } },
-      { t: 'Jun 25', s: 'Cal Water: claim versus findings', sub: 'water', d: 'Handala claimed it could have disrupted Cal Water\'s supply; Mandiant found access to a few accounts on two third-party platforms and one customer account, and no activity in Cal Water\'s IT or OT. See [[@nation-states]] for how to read such claims[^swcalwater].', rec: { victim: 'California Water Service', claimed: 'could have disrupted the water supply', confirmed: 'accounts on two third-party platforms; one customer account', operations: 'no activity found in IT or OT' } },
+      { t: 'Mar 19', s: 'LA Metro restricts its administrative computers', sub: 'transit', d: 'Metro found "unauthorized activity" and limited access to administrative computers; station monitors lost arrival times and some TAP reloads did not go through, but Metro said bus and rail lines were not affected. An Israeli firm later linked the breach to Iranian state-backed hackers[^abc7_metro][^reuters_metro].', rec: { victim: 'LA Metro', confirmed: 'administrative computers restricted; arrival screens out; some TAP reloads did not go through', operations: 'buses and trains ran' } },
+      { t: 'May 7', s: 'Canvas offline during finals preparations', sub: 'colleges', d: 'A breach at Instructure took Canvas offline at UC, Cal State, USC, Stanford and the community colleges; students lost access to coursework, and some campuses kept it blocked after it returned[^canvas].', rec: { victim: 'Instructure (Canvas), used by UC, CSU, community colleges', confirmed: 'platform offline during finals preparations', operations: 'coursework unavailable' } },
+      { t: 'Jun 25', s: 'Cal Water: claim versus findings', sub: 'water', d: 'Handala claimed it could have disrupted Cal Water\'s supply; Mandiant found access to a few accounts on two third-party platforms and one customer account, and found no evidence of activity in Cal Water\'s IT or OT. See [[@nation-states]] for how to read such claims[^swcalwater].', rec: { victim: 'California Water Service', claimed: 'could have disrupted the water supply', confirmed: 'accounts on two third-party platforms; one customer account', operations: 'no evidence of activity in IT or OT' } },
       { t: 'Aug', s: 'Port of LA: 120 million attempts in a month', sub: 'ports', d: 'The Port of Los Angeles said it stopped 120 million attempted attacks on its networks in August, through network exploitation, credential harvesting and malware, according to Bloomberg as reported by The Hill[^hill_ports].', rec: { victim: 'Port of Los Angeles', confirmed: '120 million attempts stopped in August (port statement)', operations: 'no disruption reported' } },
-      { t: 'Oct 21', s: 'Oakland\'s 911 cables cut', sub: 'communications', d: 'Cut copper and fiber cables took Oakland\'s 911 and non-emergency lines down for 36 hours and dispatch computers for about 24; physical damage, not a cyberattack[^nbc_oak].', rec: { victim: 'City of Oakland 911', confirmed: 'cables cut; 911 down 36 h', operations: 'calls forwarded to the county sheriff' } },
+      { t: 'Oct 21', s: 'Oakland\'s 911 cables cut', sub: 'communications', d: 'Cut copper and fiber cables took Oakland\'s 911 and non-emergency lines down for 36 hours and dispatch computers for about 24; physical damage, not a cyberattack[^nbc_oak].', rec: { victim: 'City of Oakland 911', confirmed: 'cables cut; 911 lines out 36 h', operations: 'calls forwarded to the county sheriff after 69 min' } },
       { t: 'Nov 9', s: 'Ridgecrest Regional Hospital takes systems offline', sub: 'hospitals', d: 'The hospital confirmed a "cyber incident," took systems offline to investigate and called it "a manageable event"; the next day phones were back up and clinics were open for appointments[^rrh][^rrh2].', rec: { victim: 'Ridgecrest Regional Hospital', confirmed: 'cyber incident; systems taken offline; phones down', operations: 'clinics open for appointments the next day' } },
       { t: 'Dec 6', s: 'LADWP pulls its billing portal', sub: 'power and water', d: 'LADWP saw "attempted malicious activity" on its customer self-service portal and removed the affected servers; the My Account portal stayed offline, and LADWP said it found no evidence of access to customer information[^ladwp].', rec: { victim: 'Los Angeles Department of Water and Power', confirmed: 'customer portal servers removed from service', operations: 'power and water service not reported affected' } },
-      { t: 'Dec', s: 'Oxnard Union High School District shuts parts of its network', sub: 'schools', d: 'The district traced unauthorized activity to its student information system, shut down portions of its network, restored functionality and offered credit monitoring while it investigates[^oxnard].', rec: { victim: 'Oxnard Union High School District', confirmed: 'unauthorized activity linked to student information system', operations: 'functionality restored' } },
+      { t: 'Dec', s: 'Oxnard Union High School District shuts parts of its network', sub: 'schools', d: 'The district said the unauthorized activity appears to be connected to its student information system. It shut down portions of its network, restored functionality and offered credit monitoring while it investigates[^oxnard].', rec: { victim: 'Oxnard Union High School District', confirmed: 'activity appears connected to the student information system', operations: 'functionality restored' } },
     ];
     st({
       text: 'California\'s 2026 incidents touched nearly every sector in this lesson: transit, colleges, water, ports, 911, hospitals, a city utility and schools. Click an event for what the victim confirmed.',
@@ -520,7 +528,7 @@ LESSON({
       text: 'In the 2026 California incidents that victims described publicly, the confirmed damage stayed in customer portals, office computers, vendor platforms and phone lines; none reported tampering with a control system.',
       title: 'Where the confirmed damage was (from victims\' statements)',
       draw: () => Grid(HIT.map((h) => h[0]), ['Customer', 'Office IT', 'Vendor', 'Lines', 'Control'], HIT.map((h) => h[1].map((v, j) => (v ? { cls: j === 4 ? 'acc' : 'blu', s: '●' } : { cls: '', s: '' }))), { cs: 30, cwd: 64 }),
-      cap: 'Control-system attacks did happen in 2026, at US water utilities with controllers exposed to the internet[^aa26]; [[@ot-attacks]] shows how. In these California cases, people lost business services such as screens, portals, phones and coursework, often because the victim shut systems down as a precaution[^abc7_metro][^rrh][^ladwp].',
+      cap: 'Control-system attacks did happen in 2026: Iranian-affiliated actors disrupted internet-exposed controllers at US organizations in several sectors, with water, energy and local government devices among the targets[^aa26]; [[@ot-attacks]] shows how. In these California cases, people lost business services such as screens, portals, phones and coursework, often because the victim shut systems down as a precaution[^abc7_metro][^rrh][^ladwp].',
       art: {
         title: 'The same table, counted (Python)', lang: 'py',
         body: `layers = ["customer", "office", "vendor",\n          "lines", "control"]\nhits = {\n${HIT.map((h) => `    "${h[0]}": [${h[1].join(', ')}],`).join('\n')}\n}\ntotals = [sum(v[i] for v in hits.values())\n          for i in range(5)]\nprint(totals)   # [3, 3, 2, 2, 0]`,
@@ -530,9 +538,9 @@ LESSON({
 
     const THR = [
       { sec: 'Water', thr: 'Iran-linked actors reprogram internet-exposed PLCs', src: 'aa26', qt: 'AA26-097A (July 2026)', quote: '"As a result of this activity, organizations from multiple U.S. critical infrastructure sectors experienced disruptions through malicious interactions with PLC project files and the manipulation of data displayed on human machine interface (HMI) and supervisory control and data acquisition (SCADA) displays."', more: 'The FBI, CISA, NSA, EPA, DOE and others warned that Iranian-affiliated actors exploited PLCs exposed to the internet across US critical infrastructure; see [[@ot-attacks]][^aa26].' },
-      { sec: 'Power, phones, transport', thr: 'Volt Typhoon hides in IT networks for a crisis', src: 'aa24', qt: 'AA24-038A summary', quote: '"CISA, NSA, and FBI assess that People\'s Republic of China (PRC) state-sponsored cyber actors are seeking to pre-position themselves on IT networks for disruptive or destructive cyberattacks against U.S. critical infrastructure in the event of a major crisis or conflict with the United States."', more: 'US agencies assess with high confidence that Volt Typhoon is pre-positioning on IT networks to move to OT and disrupt functions; the victims they confirmed were mainly communications, energy, transportation and water organizations[^aa24].' },
+      { sec: 'Power, phones, transport', thr: 'Volt Typhoon hides in IT networks for a crisis', src: 'aa24', qt: 'AA24-038A summary', quote: '"The Cybersecurity and Infrastructure Security Agency (CISA), National Security Agency (NSA), and Federal Bureau of Investigation (FBI) assess that People\'s Republic of China (PRC) state-sponsored cyber actors are seeking to pre-position themselves on IT networks for disruptive or destructive cyberattacks against U.S. critical infrastructure in the event of a major crisis or conflict with the United States."', more: 'US agencies assess with high confidence that Volt Typhoon is pre-positioning on IT networks to move to OT and disrupt functions; the victims they confirmed were mainly communications, energy, transportation and water organizations[^aa24].' },
       { sec: 'Ships and ports', thr: 'Coast Guard and FBI board two tankers after attacks', src: 'cbs_ships', qt: 'Rear Adm. Amy Grable, to CBS News', quote: '"When these vessels are highly connected, they\'re susceptible to cyber threats."', more: 'In August 2026 Coast Guard personnel and FBI agents boarded two Texas-bound energy tankers after cyberattacks and found "malicious cyber activity"; the commander of Coast Guard Cyber Command warned an attack could lead to "a vessel blocking a waterway"[^cbs_ships].' },
-      { sec: 'Elections', thr: 'Federal election security support shrinks', src: 'ab2281', qt: 'AB 2281 (2026)', quote: 'The Office of Elections Cybersecurity must "Assess whether additional state resources are needed to replace election cybersecurity resources previously provided by the federal government."', more: 'AB 2281 (September 2026) requires the Secretary of State\'s Office of Elections Cybersecurity to assess whether the state must replace election security resources the federal government used to provide[^ab2281].' },
+      { sec: 'Elections', thr: 'Federal election security support shrinks', src: 'ab2281', qt: 'AB 2281 (2026)', quote: 'The Office of Elections Cybersecurity must "Assess whether additional state resources are needed to replace election cybersecurity resources previously provided by the federal government."', more: 'AB 2281 (September 2026) requires the Secretary of State\'s Office of Elections Cybersecurity to assess whether additional state resources are needed to replace election cybersecurity resources the federal government used to provide[^ab2281].' },
     ];
     st({
       text: 'Nationally, the 2026 warnings to lifeline operators centered on two state-backed threats: Iran-linked attacks on exposed controllers and China\'s Volt Typhoon inside utility and telecom networks. Click a sector.',
@@ -649,13 +657,13 @@ LESSON({
       ],
       draw: (f) => Timeline([{ t: 'Jul 16, 2025', s: 'Report cyber incidents to the National Response Center' }, { t: 'Jan 12, 2026', s: 'All personnel trained, then yearly' }, { t: 'Jul 16, 2027', s: 'Cybersecurity Officer, assessment and plan due' }], { on: f, upto: f, width: 440 }),
       art: { title: 'US Coast Guard, July 16, 2025 (quoted)', lang: 'text', body: '"This final rule is effective on July 16, 2025 for all U.S.-flagged vessels, Outer Continental Shelf (OCS) facilities, and facilities subject to Maritime Transportation Security Act of 2002 (MTSA)."\n\n"Requirements in the final rule include developing and maintaining a Cybersecurity Plan, designating a Cybersecurity Officer (CySO), and taking various measures to maintain cybersecurity within the MTS."' },
-      note: 'For foreign-flagged ships, which the rule does not list, the Coast Guard says it will step up port state inspections for signs of poor cybersecurity[^uscg].',
+      note: 'For foreign-flagged ships, which the rule does not cover, the Coast Guard says it will intensify port state control checks for signs of poor cybersecurity[^cfr101][^uscg].',
     });
 
     q({
       q: 'Your county board asks for a one-paragraph briefing: "What happens to our hospital if the regional grid goes down for four days?" What would you say?',
-      a: 'The hospital runs on generators with at least 24 hours of fuel on site, the state building-code minimum for acute care hospitals, so after the first day it depends on fuel deliveries. It also depends on the water system, whose pumps need power: if the taps fail, CDC warns hospital capability can be almost completely degraded within two hours. Cell sites in fire-threat districts must hold 72 hours of backup power; elsewhere no duration is required. So the questions for the board are: who delivers fuel to the hospital and the water district on day two, how long the district\'s tanks last, and how 911 calls get rerouted if lines fail.',
-      why: 'Sources: hospital fuel[^hcai_fuel], hospital water[^cdc_water], cell sites[^cpuc_res].',
+      a: 'The hospital runs on generators with at least 24 hours of fuel on site, the California Electrical Code minimum for acute care hospitals (72 hours in NPC-5 buildings), so a hospital at that minimum depends on fuel deliveries from day two. It also depends on the water system, whose pumps need power: buildings that meet NPC-5 store 72 hours of water, required of every general acute care building by January 1, 2030 (later, but no later than 2035, for some small, rural, district and financially distressed hospitals granted a delay), but CDC warns a hospital without water can lose almost all its capability within two hours. Cell sites in fire-threat districts must hold 72 hours of backup power; elsewhere no duration is required. So the questions for the board are: who delivers fuel to the hospital and the water district on day two, how long the district\'s tanks last, and how 911 calls get rerouted if lines fail.',
+      why: 'Sources: hospital fuel[^hcai_fuel], NPC-5 water and fuel[^hcai_npc][^hcai_a5][^pin80], hospital without water[^cdc_water], cell sites[^cpuc_res].',
     });
   },
 });

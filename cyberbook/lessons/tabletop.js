@@ -36,7 +36,7 @@ const INJ = [
       ['Load the last backup now', `Load the last PLC backup onto the controller now to restore the alarms.`, [5, -5, -20, 0, 0],
         `The alarms come back, but the intruder's changes are overwritten before anyone copied them, and nobody checked whether the backup was clean. It also lacks two legitimate changes made since it was saved (in this scenario), so the afternoon goes to fixing it.`],
       ['Wait to tell the regulator', `Wait to call the State Water Board until you understand the incident; it will ask questions you cannot answer yet.`, [-5, 0, 0, -15, -5],
-        `The regulator hears of the treatment failure hours later. The 24-hour deadline for consulting it (chapter 4) started at 07:15 and keeps running.`],
+        `The regulator hears of the treatment failure hours later. The 24-hour deadline for consulting it (chapter 4) is already running.`],
     ],
     why: `In 2026, federal agencies found that intruders had changed PLC programs to falsify values on HMI and SCADA screens and to disable shutdown and alarm logic, "allowing systems to enter unsafe conditions without notifying operators of the anomalies"[^aa26097]. A handheld meter does not go through the PLC, so it is the independent check. The same advisory says to compare the running program with known-good logic and to verify that a backup "does not contain malicious logic" before loading it[^aa26097]. The federal water incident guide notes that a state may require utilities to report incidents that affect or may affect safe drinking water to its drinking water regulator[^wwsirg]; in California the State Water Board's Division of Drinking Water regulates public water systems[^ddw].`,
     art: { title: 'HMI history and grab samples, mg/L (made up)', lang: 'log', body: '07:00  HMI      clearwell CL2  1.21  no alarm\n07:05  HMI      clearwell CL2  1.19  no alarm\n07:10  HMI      clearwell CL2  1.22  no alarm\n07:12  meter A  clearwell      0.20\n07:14  meter B  clearwell      0.25', hl: [3, 4] },
@@ -542,13 +542,13 @@ LESSON({
     ch('Hours 14 to 50: the public, the partners and a second victim');
     injStep(4, 'Inject 5, H+14: reporters want comment before the late news and the regulator asks about a public notice, so the team must say what is true, on time, with one voice.');
     st({
-      text: 'If the regulator agrees a treatment failure is a [[tier1|Tier 1]] situation, federal rules give the water system 24 hours from when it learned of it to issue a public notice and to start consulting the regulator[^tier1]: {h} after the 07:15 grab sample, {left} remain.',
+      text: 'A failure or significant interruption in key water treatment processes is a waterborne emergency that needs a [[tier1|Tier 1]] notice; the water system has 24 hours from when it learned of it to issue the notice and to start consulting the regulator[^tier1]: {h} after the 07:15 grab sample, {left} remain.',
       title: 'The 24-hour clock in this scenario',
       state: { h: 13 },
       controls: [{ k: 'h', type: 'range', min: 0, max: 30, step: 1, label: 'Hours since the district learned', fmt: (v) => v + (v === 1 ? ' hour' : ' hours') }],
       calc: (s) => ({ left: s.h < 24 ? `${24 - s.h} ${24 - s.h === 1 ? 'hour' : 'hours'}` : s.h === 24 ? 'no hours' : 'no hours; the deadline has passed', now: clockAt(s.h) }),
       draw: (f, s) => Scale({ min: 0, max: 30, width: 460, bands: [{ from: 0, to: 24, label: 'notice and consultation due', cls: 'blu' }, { from: 24, to: 30, label: 'late', cls: 'acc' }], marks: [{ v: s.h, label: 'now: ' + s.now, cls: s.h > 24 ? 'acc' : 'ink' }], ticks: [6, 12, 18, 24], fmt: (v) => clockAt(v) }),
-      cap: (s) => `Tier 1 situations include "a failure or significant interruption in key water treatment processes", and the notice is due "as soon as practical but no later than 24 hours" after the system learns of the situation[^tier1]. Here the clock started at Tue 07:15 and runs out at Wed 07:15; it is now ${s.now}.`,
+      cap: (s) => `The notice is due "as soon as practical but no later than 24 hours" after the system learns of the situation[^tier1]. Here the clock is counted from the 07:15 grab samples that confirmed under-chlorinated water, so it runs out at Wed 07:15; a cautious district counts from 06:10, when operators found the lowered dose. It is now ${s.now}.`,
       art: { title: 'The deadline, computed', lang: 'py', body: (s) => `from datetime import datetime, timedelta\n# Tue 07:15, the grab sample (made-up date)\nlearned = datetime(2027, 3, 9, 7, 15)\ndue = learned + timedelta(hours=24)\nnow = learned + timedelta(hours=${s.h})\nleft = (due - now).total_seconds() / 3600\nprint("due:", due.strftime("%a %H:%M"))\nprint("now:", now.strftime("%a %H:%M"))\nprint("hours left:", left)\n# prints due: Wed 07:15\n# prints now: ${s.now}\n# prints hours left: ${(24 - s.h).toFixed(1)}`, hl: [4] },
     });
     st({
