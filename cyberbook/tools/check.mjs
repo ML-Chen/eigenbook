@@ -33,6 +33,12 @@ for (const id of Object.keys(LESSONS)) {
     for (const m of s.matchAll(/\[\^([\w-]+)\]/g)) { cited.add(m[1]); if (!SRC[m[1]]) err(id, `${where}: unknown source [^${m[1]}]`); }
     if (live) for (const m of s.matchAll(/(?<!\{)\{([A-Za-z_]\w*)\}(?!\})/g)) if (!(m[1] in live)) err(id, `${where}: live value {${m[1]}} is not in state or calc`);
     if (/\[\[[^\]]*$/.test(s)) err(id, `${where}: unclosed [[`);
+    // a term shown by its own name, followed by the same word again: "[[edge]] devices" reads "edge device devices"
+    for (const m of s.matchAll(/\[\[([\w-]+)\]\]\s+([A-Za-z]+)/g)) {
+      const d = DEF[m[1]]; if (!d) continue;
+      const last = d[0].split(/\s+/).pop().toLowerCase().replace(/s$/, ''), next = m[2].toLowerCase().replace(/s$/, '');
+      if (last.length > 2 && last === next) warn(id, `${where}: "[[${m[1]}]] ${m[2]}" reads "${d[0]} ${m[2]}"; write [[${m[1]}|shorter text]] or rephrase`);
+    }
   };
   markup('summary', L.summary); (L.keyPoints || []).forEach((k, i) => markup(`keyPoint ${i + 1}`, k));
   for (const [k, v] of Object.entries(L.defs || {})) markup(`def ${k}`, v[2]);

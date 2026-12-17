@@ -16,7 +16,12 @@ function rich(s, ctx) {
   let h = esc(s == null ? '' : s);
   h = h.replace(/\{\{([^}]+)\}\}/g, (_, t) => `<span class="chip">${t}</span>`);
   h = h.replace(/\[\[@([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, id, shown) => `<a href="#${id}">${shown || (LESSONS[id] ? esc(LESSONS[id].title) : id)}</a>`);
-  h = h.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, k, shown) => { const d = DEF[k]; return `<span class="t${d ? '' : ' missing'}" data-k="${k}" tabindex="0">${shown || (d ? esc(d[0]) : k)}</span>`; });
+  // a term that starts a sentence is shown with a capital letter
+  h = h.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, k, shown, off, all) => {
+    const d = DEF[k]; let t = shown || (d ? esc(d[0]) : k);
+    if (!shown && /^[a-z]/.test(t) && (/^\s*$/.test(all.slice(0, off)) || /[.!?]\s+$/.test(all.slice(0, off)))) t = t[0].toUpperCase() + t.slice(1);
+    return `<span class="t${d ? '' : ' missing'}" data-k="${k}" tabindex="0">${t}</span>`;
+  });
   h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
   h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   h = h.replace(/\[\^([\w-]+)\]/g, (_, k) => `<button class="ref" type="button" data-src="${k}" aria-label="source ${refNum(k)}">${refNum(k)}</button>`);
