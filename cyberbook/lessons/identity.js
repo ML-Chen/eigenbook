@@ -7,10 +7,10 @@ LESSON({
   card: 'How attackers sign in with real accounts: stolen passwords, MFA bypasses, stolen session tokens, and the defenses that hold.',
   summary: 'Where attackers get passwords, how each kind of MFA is bypassed, why passkeys resist phishing, what to revoke after a takeover, and which sign-in log fields show it.',
   keyPoints: [
-    'Stolen or guessed [[creds|credentials]] appear at some point in 39% of breaches, more than any other technique, and 82% of CrowdStrike\'s 2025 detections involved no malware, which fits intruders who sign in and use the system\'s own tools[^dbir][^cs].',
-    'After sign-in, the [[sessioncookie|session token]] is the credential: an attacker who copies it, through an [[aitm]] phishing proxy or an [[infostealer]], skips both the password and [[mfa]] until the session is revoked[^aitm][^mddr].',
+    'Stolen or guessed [[creds|credentials]] appear at some point in 39% of breaches, more than any other technique, and 82% of CrowdStrike\'s 2025 detections did not involve malware, which fits intruders who sign in and use the system\'s own tools[^dbir][^cs].',
+    'After sign-in, every request carries a [[sessioncookie|session token]] instead of the password: an attacker who copies it, through an [[aitm]] phishing proxy or an [[infostealer]], skips both the password and [[mfa]] until the session is revoked[^aitm][^mddr].',
     'Only [[fido2|FIDO2]] security keys, [[passkey|passkeys]] and smart-card certificates resist phishing: the browser tells the authenticator which website is asking, so a lookalike page gets nothing it can use at the real site[^cisapr][^webauthn].',
-    'In 2026 attackers went around MFA rather than through it: posing as the IT help desk, they called employees and steered them to proxy pages or [[devicecode|device code]] sign-ins, registered their own authenticator apps, and used a SonicWall VPN flaw that skipped SAML MFA[^ms0909][^sonic].',
+    'In 2026 attackers got around MFA: posing as the IT help desk, they called employees and steered them to proxy pages or [[devicecode|device code]] sign-ins, registered their own authenticator apps, and used a SonicWall VPN flaw that skipped SAML MFA[^ms0909][^sonic].',
     'If password hashes leak, storage decides the damage: one graphics card tries every 8-character password of printable characters against [[ntlm|NTLM]] hashes in about 5.4 hours, but would need about 7 trillion years for 12 random characters under [[slowhash|bcrypt]] cost 12[^hashcat][^owasp].',
     'To recover a taken-over account, revoke its sessions, remove the methods the attacker registered and revoke app consents, not only reset the password; to catch takeovers, watch for a new MFA method or consent followed by sign-ins from a new network[^revoke][^ms0909][^graphapi].',
   ],
@@ -158,7 +158,7 @@ LESSON({
       draw: (f, s) => s.view === 'any'
         ? Bars([{ label: 'Credential abuse, any step', v: 39, text: '39%', cls: 'acc' }, { label: 'Credential abuse, first step', v: 13, text: '13%' }, { label: 'Exploitation, first step', v: 31, text: '31%' }], { max: 40, width: 180 })
         : Bars([{ label: 'Exploited vulnerability', v: 31, text: '31%' }, { label: 'Phishing', v: 16, text: '16%' }, { label: 'Credential abuse', v: 13, text: '13%', cls: 'acc' }, { label: 'Pretexting', v: 6, text: '6%' }], { max: 40, width: 220 }),
-      note: 'CrowdStrike reports that 82% of its 2025 detections involved no malware at all[^cs]. Verizon found that 73% of ransomware victims had an infostealer infection or a credential leak in the year before the attack[^dbir].',
+      note: 'CrowdStrike reports that 82% of its 2025 detections did not involve malware at all[^cs]. Verizon found that 73% of ransomware victims had an infostealer infection or a credential leak in the year before the attack[^dbir].',
     });
 
     const KEYS = [
@@ -269,7 +269,7 @@ LESSON({
       ['dpatel', 'Password1', '19513fdc9da4', 'e04d7a16', 'db0a19cdfe23'],
     ];
     st({
-      text: 'A site should store a slow, salted [[hash]] of each password: with a random per-user [[salt]], two people with the same password get different stored values, so cracking one tells the attacker nothing about the other[^owasp].',
+      text: 'A site should store a slow, salted [[hash]] of each password: with a random per-user [[salt]], two people with the same password get different stored values, so cracking one does not reveal the other\'s password[^owasp].',
       title: 'Stored passwords (first 12 hex digits; example users)',
       state: { salted: false },
       controls: [{ k: 'salted', type: 'toggle', label: 'Add a random salt and 600,000 rounds of PBKDF2' }],
@@ -382,7 +382,7 @@ LESSON({
     ];
     const WHY = (r, c) => {
       if (c === 0) return r === 4 ? 'The browser tells the passkey which site is asking, and a passkey made for alder-county.example will not sign for a lookalike domain[^webauthn][^cisapr].' : r === 3 ? 'A proxy page shows the same two-digit number the real sign-in page shows, so the user types it in; CISA rates number matching as resistant to push spam but not to phishing[^cisapr].' : 'A proxy page passes the code or triggers the push in real time, then keeps the session cookie[^aitm][^cisapr].';
-      if (c === 1) return r === 2 ? 'A tired user, or one told by a caller that IT is testing, taps Approve on a prompt they did not start[^uber][^cisanm].' : r === 3 ? 'A blind tap is not enough: the user must type the number shown on the sign-in screen, which only the attacker can see[^cisanm].' : 'Not applicable: this method sends no prompt to approve.';
+      if (c === 1) return r === 2 ? 'A tired user, or one told by a caller that IT is testing, taps Approve on a prompt they did not start[^uber][^cisanm].' : r === 3 ? 'A blind tap is not enough: the user must type the number shown on the sign-in screen, which only the attacker can see[^cisanm].' : 'Not applicable: this method does not send a prompt to approve.';
       if (c === 2) return r === 0 ? 'The carrier moves the phone number to the attacker\'s SIM card, so the codes go to the attacker[^aa23][^cisapr].' : 'The secret is stored in the app or key on the device, not tied to the phone number, so moving the number does not move it.';
       if (c === 3) return 'A caller who convinces the help desk to reset MFA, or to add a new device, replaces the method entirely; its strength no longer matters[^aa23][^ms0909].';
       return 'Every method ends in a session token; malware that copies it from the browser skips MFA of any kind until the session ends[^lumma][^mddr].';
@@ -427,7 +427,7 @@ LESSON({
     });
 
     st({
-      text: 'With plain push MFA, an attacker who has the password can send prompts until the user taps Approve; [[numbermatch|number matching]] makes a blind tap useless, but not a user who types in a number that a caller reads out[^uber][^cisanm].',
+      text: 'With plain push MFA, an attacker who has the password can send prompts until the user taps Approve; [[numbermatch|number matching]] makes a blind tap useless, but it does not stop a user who types in a number that a caller reads out[^uber][^cisanm].',
       title: 'Push spam against jlee (example)',
       state: { n: 12, nm: false, call: false },
       controls: [
@@ -571,7 +571,7 @@ LESSON({
         { cap: 'The proxy\'s page asks the browser to sign the challenge for the RP ID alder-county.example.', hl: [] },
         { cap: 'The browser sees that alder-county.example is not the page\'s domain or a parent of it, and refuses with a SecurityError.', hl: [] },
         { cap: 'If the page asks for its own domain instead, there is no passkey to use: passkeys are stored per website. Even a signature would name the phishing origin.', hl: [3] },
-        { cap: 'The real site never receives a valid signature, so it issues no session cookie.', hl: [] },
+        { cap: 'The real site never receives a valid signature, so it does not issue a session cookie.', hl: [] },
       ],
       draw: (f) => Seq(PK_LANES, PK.slice(0, PK_UPTO[f] + 1), PK_UPTO[f]),
       art: { title: 'clientDataJSON: written by the browser, then signed (example)', lang: 'json', body: '{\n  "type": "webauthn.get",\n  "challenge": "q7Lw3Xx0kPAc9bVn",\n  "origin": "https://alder-county-login.example.net",\n  "crossOrigin": false\n}' },
@@ -614,7 +614,7 @@ LESSON({
           `    if auth_data[:32] != hashlib.sha256(RP_ID.encode()).digest():\n        return "reject: passkey belongs to another site"\n    if not auth_data[32] & 0x01:                     # UP flag: user present\n        return "reject: user not present"\n    return "pass: next, verify the signature with the stored public key"\n\nauth_data = hashlib.sha256(RP_ID.encode()).digest() + bytes([0x05, 0, 0, 0, 42])\nclient_data = json.dumps({"type": "webauthn.get", "challenge": "q7Lw3Xx0kPAc9bVn",\n                          "origin": "${s.origin}"})\nprint(check(client_data, auth_data, "q7Lw3Xx0kPAc9bVn"))\n# ${s.py}`,
         hl: (s) => (s.strict ? [11, 12] : [11]),
       },
-      note: 'Python\'s standard library has no ECDSA, so the code stops before the signature check, which a real server must still do, followed by the signature-counter check. A browser allows a passkey for alder-county.example on any subdomain, which is why a taken-over subdomain is dangerous and why the server should compare the exact origin[^webauthn].',
+      note: 'Python\'s standard library does not include ECDSA, so the code stops before the signature check, which a real server must still do, followed by the signature-counter check. A browser allows a passkey for alder-county.example on any subdomain, which is why a taken-over subdomain is dangerous and why the server should compare the exact origin[^webauthn].',
     });
 
     const GAPS = [

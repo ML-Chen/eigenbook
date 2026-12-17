@@ -242,7 +242,7 @@ LESSON({
       ['Governor, Dec 11', 'State entities retire "known and suspected weak" encryption, as the State Chief Information Security Officer determines.', 'which algorithms count as weak; CDT said its confidential addendum would give detailed implementation guidance', 'n1626'],
     ];
     st({
-      text: 'The December statements change dates, not algorithms: [[nist]] still trusts [[mlkem]] and its other post-quantum standards, and the responses are to move to post-quantum algorithms sooner and, meanwhile, to drop weaker classical options such as [[p256|P-256]] certificate authorities[^nistdec3][^nsacsa][^chromeblog].',
+      text: 'The December statements change dates but keep the algorithms: [[nist]] still trusts [[mlkem]] and its other post-quantum standards, and the responses are to move to post-quantum algorithms sooner and, meanwhile, to drop weaker classical options such as [[p256|P-256]] certificate authorities[^nistdec3][^nsacsa][^chromeblog].',
       title: 'What each statement says, and what it leaves out (click a row)',
       state: { row: 0 },
       cap: (s) => `**${SAY[s.row][0]}.** ${SAY[s.row][1]} Left out: ${SAY[s.row][2]}[^${SAY[s.row][3]}]${s.row === 3 ? '[^tl2605]' : ''}.`,
@@ -517,7 +517,7 @@ LESSON({
         Box([s.res], { w: 300, cls: s.pq ? 'blu' : s.res.startsWith('nothing') ? 'acc' : 'ink' }),
       ], { gap: 4 }),
       art: { title: 'negotiate.py (Python 3.15): runs without a network or certificates', lang: 'py', body: (s) => negPy(s.sv, s.cl), hl: [27, 28, 29] },
-      note: 'The rules behind the results: the server picks a group both sides support, asking the client for a new key share if needed; a client with no group in common gets a failed handshake.',
+      note: 'The rules behind the results: the server picks a group both sides support, asking the client for a new key share if needed; a client that does not share a group with the server gets a failed handshake.',
     });
     const LAD = [
       ['Configuration', 'a web server\'s group list, as in the previous step', 'minutes to edit one line and restart'],
@@ -611,9 +611,9 @@ LESSON({
         { s: 'Algorithms shall be selectable by configuration without replacing hardware.' },
       ], { width: 380, icon: 'doc', tag: 'example', tagCls: 'blu' }),
       art: { title: 'EO 14412, Section 6(c)', lang: 'text', body: 'Within 180 days of the date of this order, the Federal Acquisition Regulatory Council (FAR Council) ... shall publish a proposed rule amending the Federal Acquisition Regulation (FAR) to require covered contractors to comply by December 31, 2030, with NIST\'s FIPS, including all applicable FIPS incorporating PQC compliant algorithms.' },
-      note: 'The clause is an illustration, not legal language. The 180-day deadline falls on December 19, 2026[^eo14412]; we found no published proposed rule as of December 17, 2026.',
+      note: 'The clause is an illustration, not legal language. The 180-day deadline falls on December 19, 2026[^eo14412]; we did not find a published proposed rule as of December 17, 2026.',
     });
-    q({ q: 'A badge-reader vendor answers: "Our cryptography runs in a hardware security chip; we will add post-quantum support when the standards are final." What should the county take from that answer?', a: 'Two problems. The standards it is waiting for are already final: FIPS 203, 204 and 205 were published in August 2024. And cryptography in a hardware chip may be "hardware bound": the county should ask whether the chip can be updated by firmware or must be replaced, and get a roadmap with dates. If the answer is replacement, the readers sit on the hardest rung of the agility ladder and belong early in the plan.' });
+    q({ q: 'A badge-reader vendor answers: "Our cryptography runs in a hardware security chip; we will add post-quantum support when the standards are final." What should the county take from that answer?', a: 'The answer has two problems. The standards it is waiting for are already final: FIPS 203, 204 and 205 were published in August 2024. And cryptography in a hardware chip may be "hardware bound": the county should ask whether the chip can be updated by firmware or must be replaced, and get a roadmap with dates. If the answer is replacement, the readers sit on the hardest rung of the agility ladder and belong early in the plan.' });
 
     // ================================================================ 8
     ch('Details: status terms, CNSA 2.0, smart cards', { detail: true });

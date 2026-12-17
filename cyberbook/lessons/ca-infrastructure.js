@@ -233,7 +233,7 @@ LESSON({
         { cap: 'Electricity fails: every service switches to batteries or generators, except the port\'s cranes. Required backups: 72 hours at cell sites in fire-threat districts; at acute care hospitals, at least 24 hours of fuel (72 in [[npc5|NPC-5]] buildings)[^cpuc_res][^hcai_fuel].', hl: [3] },
         { cap: 'Phone and data links fail: 911 calls must be rerouted to another center, and pump stations lose their link to the control center, so operators drive out and run pumps by hand.', hl: [5] },
         { cap: 'Water fails: this hospital is an older building with no stored water, and CDC warns a hospital without water can lose almost all its capability within two hours[^cdc_water]. Buildings that meet [[npc5|NPC-5]] store 72 hours of water[^hcai_npc].', hl: [4] },
-        { cap: 'Fuel trucks stop: every generator runs only as long as its tank. Fuel deliveries decide how long a long outage stays survivable.', hl: [6] },
+        { cap: 'Fuel trucks stop: every generator runs only as long as its tank, so in a long outage, fuel deliveries decide how long services keep running.', hl: [6] },
       ],
       draw: (f) => Table([['Service'].concat(DCOL)].concat(DROW.map((r) => [{ s: r[0], b: true }].concat([1, 2, 3, 4].map((j) => {
         const c = r[j];
@@ -306,7 +306,7 @@ LESSON({
         body: (s) => `power, water = ${s.power ? 'True' : 'False'}, ${s.water ? 'True' : 'False'}\nphones, fuel = ${s.phones ? 'True' : 'False'}, ${s.fuel ? 'True' : 'False'}\nhour = ${s.t}\nNEVER = 10**6\ngen = power and not fuel   # generators run dry\nw = 60 if gen else NEVER  # 48 h fuel, 12 h tanks\nif water:\n    w = min(w, 12)  # tanks only\nfails = {\n    "cranes": 0 if power else NEVER,\n    "cells": 8 if power else NEVER,\n    "water": w,\n    # older hospital: 24 h fuel, no stored water\n    "hospital": min(24 if gen else NEVER, w + 2),\n    "fire cells": 72 if gen else NEVER,\n    "911": 72 if gen else NEVER,\n}\ndown = [k for k, t in fails.items() if hour >= t]\nif phones and hour < 1:\n    down.append("911")\nprint(down)\n# prints [${s.down.map((d) => `'${d}'`).join(', ')}]`,
         hl: [0, 1, 2],
       },
-      note: 'Example durations: cranes have no backup, cell sites outside fire districts run 8 hours on batteries, pump-station generators hold 48 hours of fuel and tanks 12 hours of water, the older hospital has the 24-hour fuel minimum and no stored water, and the 911 center\'s generator lasts 72 hours. The one-hour 911 gap comes from Oakland\'s October 2026 outage, next.',
+      note: 'Example durations: cranes do not have a backup, cell sites outside fire districts run 8 hours on batteries, pump-station generators hold 48 hours of fuel and tanks 12 hours of water, the older hospital has the 24-hour fuel minimum and no stored water, and the 911 center\'s generator lasts 72 hours. The one-hour 911 gap comes from Oakland\'s October 2026 outage, next.',
     });
 
     const OAK = [
@@ -321,14 +321,14 @@ LESSON({
       title: 'Oakland\'s 911 outage, October 21 to 23, 2026',
       frames: OAK.map((e, i) => ({ cap: [
         'The lines that carried 911 and non-emergency calls sat close together, so a single area of damage took out several systems[^nbc_oak].',
-        'For 69 minutes no 911 call got through; the city believes about 60 calls likely got busy signals, and dispatchers had no data to call them back[^nbc_oak].',
+        'For 69 minutes no 911 call got through; the city believes about 60 calls likely got busy signals, and dispatchers did not have the data to call them back[^nbc_oak].',
         'Officers could respond only to Priority 1 incidents, where someone\'s life or safety was immediately threatened[^nbc_oak].',
         'The police dispatch center lost its internet, network and computer-aided dispatch for about 24 hours[^nbc_oak].',
         'Oakland is hardening exposed 911 equipment and looking at more diverse routes and a move from copper to fiber. Cal OES oversees 911 statewide[^nbc_oak].',
       ][i], hl: [i + 1] })),
       draw: (f) => Timeline(OAK, { on: f, upto: f, width: 440 }),
       art: { title: 'The outage as an incident log (times from the city\'s report)', lang: 'log', body: '# Oakland 911 outage, Oct 21-23, 2026\nT+00:00  cables cut; 911 + non-emergency down\nT+01:09  calls forwarded to county sheriff\nT+11:00  AT&T repair crew dispatch confirmed\nT+24:00  dispatch internet, network, CAD back\nT+36:00  911 and non-emergency restored' },
-      note: 'Physical damage, not a cyberattack. The planning lesson is the same either way: a public safety service that relies on one set of lines fails when those lines fail.',
+      note: 'The cause was physical damage, not a cyberattack. The planning lesson is the same either way: a public safety service that relies on one set of lines fails when those lines fail.',
     });
 
     const RULE = [
@@ -358,7 +358,7 @@ LESSON({
       ],
       calc: (s) => ({ h: Math.floor((s.mg * 2400) / (s.use * (100 - s.cons))) }),
       draw: (f, s) => Bars([{ label: 'Storage lasts', v: s.h, text: s.h + ' h', cls: s.h < 12 ? 'acc' : 'blu' }, { label: 'Hospital, after taps fail', v: 2, text: '+2 h', cls: 'acc' }], { width: 200, max: 72, rh: 30 }),
-      cap: 'Every hour the tanks buy is an hour to restore treatment or truck water to Alder County\'s older hospital, which stores none: CDC says a hospital without water can lose almost all its capability within two hours[^cdc_water]. [[npc5|NPC-5]] buildings store their own 72 hours[^hcai_npc].',
+      cap: 'Each hour of stored water gives the district another hour to restore treatment or truck water to Alder County\'s older hospital, which stores none: CDC says a hospital without water can lose almost all its capability within two hours[^cdc_water]. [[npc5|NPC-5]] buildings store their own 72 hours[^hcai_npc].',
       art: {
         title: 'The arithmetic (Python; made-up district numbers)', lang: 'py',
         body: (s) => `storage = ${s.mg}     # million gallons in tanks\ndaily_use = ${s.use}   # million gallons a day\ncut = ${s.cons}         # percent, conservation order\nhours = storage * 24 * 100\nhours //= daily_use * (100 - cut)\nprint(hours)   # ${s.h}`,
@@ -625,7 +625,7 @@ LESSON({
       choices: ['Retire weak encryption within 72 hours, like state entities', 'Nothing directly; Cal OES will assess infrastructure risk and coordinate with operators to adopt updated cryptographic standards quickly', 'Report AI incidents to Cal OES within 15 days'],
       a: 1,
       why: 'Section 3a asks Cal OES to update its risk assessment and coordinate expedited upgrades with critical infrastructure operators; the 72-hour order in 3b applies to state entities through CDT[^eo].',
-      hints: ['Section 3b runs through CDT to state entities only.', '', 'Section 3 sets no incident-reporting deadline.'],
+      hints: ['Section 3b runs through CDT to state entities only.', '', 'Section 3 does not set an incident-reporting deadline.'],
     });
 
     // ------------------------------------------------------------------ 6

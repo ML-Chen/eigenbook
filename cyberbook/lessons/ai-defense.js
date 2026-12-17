@@ -150,8 +150,8 @@ LESSON({
         return { A, TP, FN, FP, TN, fn: fmtN(FN), acc: pct1((TP + TN) / s.n), precV: TP + FP > 0 ? TP / (TP + FP) : 0, precS: TP + FP > 0 ? pctS(TP / (TP + FP)) : 'none', sent: fmtN(TP + FP) };
       },
       cap: (s) => {
-        if (s.rec === 0 && s.spec >= 100) return `A tool that closes every alert is ${s.acc} accurate here, because most alerts are benign, and it catches no attacks. [[accuracy|Accuracy]] is the wrong number for triage; ask for [[recall]] on attack alerts.`;
-        if (s.rec === 0) return `This tool is ${s.acc} accurate, yet it escalates no attack alerts: all ${s.fn} a day are closed unseen. [[accuracy|Accuracy]] is the wrong number for triage; ask for [[recall]] on attack alerts.`;
+        if (s.rec === 0 && s.spec >= 100) return `A tool that closes every alert is ${s.acc} accurate here, because most alerts are benign, and it does not catch any attacks. [[accuracy|Accuracy]] is the wrong number for triage; ask for [[recall]] on attack alerts.`;
+        if (s.rec === 0) return `This tool is ${s.acc} accurate, yet it does not escalate any attack alerts: all ${s.fn} a day are closed unseen. [[accuracy|Accuracy]] is the wrong number for triage; ask for [[recall]] on attack alerts.`;
         const miss = s.FN < 0.05
           ? `[[accuracy|Accuracy]] is ${s.acc}, and almost no attack alerts are closed unseen.`
           : `[[accuracy|Accuracy]] is ${s.acc}, yet ${s.fn} attack alerts a day are closed unseen. Each is a [[falseneg|false negative]] that nobody investigates.`;
@@ -306,7 +306,7 @@ LESSON({
       q: 'A vendor says its triage agent is "99% accurate" on a county SOC\'s alerts, where about 1 alert in 200 is attack-related. What does that number tell you about missed attacks?',
       choices: ['Almost nothing: a tool that closed every alert would score 99.5%', 'At most 1% of attacks are missed', 'The tool catches 99 of every 100 attacks'],
       a: 0,
-      why: 'With 0.5% attack alerts, closing everything is 99.5% accurate and catches no attacks. Ask for recall on attack alerts, measured on alerts like yours, and for the number of attack alerts in the test.',
+      why: 'With 0.5% attack alerts, closing everything is 99.5% accurate and does not catch any attacks. Ask for recall on attack alerts, measured on alerts like yours, and for the number of attack alerts in the test.',
       hints: ['', 'Accuracy counts benign alerts too, and they are 199 of every 200.', 'That describes recall of 99%, a different number.'],
     });
     q({

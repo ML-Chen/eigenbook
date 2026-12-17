@@ -223,7 +223,7 @@ const HIST = [
 ];
 const PURDUE = [
   { label: 'Levels 4–5: business', items: [['email', 'email'], ['money', 'billing'], ['laptop', 'office PCs']],
-    lives: 'Email, customer billing, the district website and staff laptops.', gain: 'Data and a foothold. From here an attacker looks for a path down into the plant network.', ex: 'Most office ransomware stops here if the plant network is truly separate.' },
+    lives: 'Email, customer billing, the district website and staff laptops.', gain: 'Data and a foothold. From here an attacker looks for a path down into the plant network.', ex: 'Most office ransomware stops here if the plant network is fully separate.' },
   { label: 'IT/OT DMZ', items: [['db', 'historian copy'], ['server', 'patch server'], ['vpn', 'remote access']],
     lives: 'Servers both sides need: a read-only copy of the historian, a server that stages patches, the remote-access gateway.', gain: 'The servers the plant trusts. A DMZ server that can open connections into the plant is a bridge.', ex: 'Traffic from the office should stop here, never pass through.' },
   { label: 'Level 3: operations', items: [['db', 'historian'], ['laptop', 'engineering PC']],
@@ -246,7 +246,7 @@ LESSON({
   keyPoints: [
     'An [[ics]] runs a loop: a [[plc]] reads its sensors, compares the readings with [[setpoint|setpoints]] and drives pumps and valves, over and over; change a setpoint and the physical process follows on the next pass[^nist82].',
     'Many industrial protocols do not check who sends a command, so anyone who can reach a controller over the network can change its setpoints; the 2026 attacks on US water systems moved operating limits and disabled alarms this way[^aa26][^bc_turntag].',
-    'Operators see the process only through the [[hmi]], and attackers have made HMIs show false values[^aa26]. Protections that run no PLC code, such as hardwired switches and a [[sis]], still work when the PLC and the screens lie.',
+    'Operators see the process only through the [[hmi]], and attackers have made HMIs show false values[^aa26]. Protections that do not run PLC code, such as hardwired switches and a [[sis]], still work when the PLC and the screens lie.',
     'In [[ot]], human safety comes first and the process second; rebooting is usually not acceptable, outages are planned days or weeks ahead, and equipment lasts 10 to 15 years or more, so fixes arrive more slowly than in [[it]][^nist82].',
     'The [[purdue]] sorts plant systems into levels from the physical process up to the business network, but cellular modems, vendor access and controllers on the internet give attackers paths that skip every level[^aa26][^sans_purdue].',
   ],
@@ -514,7 +514,7 @@ LESSON({
       draw: (f, s) => Table([['Reported change', 'Reported by', 'In the simulation'], ...CHANGES.map((c, i) => [{ s: c.what, b: i === s.row, set: ['row', i] }, { s: c.who, set: ['row', i] }, { s: c.sim, set: ['row', i] }])], { colW: [196, 112, 136], hi: { [s.row + 1]: 'acc' } }),
       art: { title: 'What the source says', lang: 'text', body: (s) => CHANGES[s.row].quote },
     });
-    q({ q: 'An attacker raises the Hilltop stop level to 120% and makes the HMI show a steady 62%. Which of these still stops the overflow?', choices: ['The PLC\'s high-level alarm, shown on the HMI', 'A float switch wired to the pump starter that cuts power at 97%', 'The operator watching the HMI trend'], a: 1, why: 'The float switch runs no PLC code and does not depend on the screen, so the attacker\'s changes do not reach it. Chapter 5 shows it working in the simulation.', hints: ['The alarm reaches the operator through the HMI, and the HMI is spoofed.', '', 'The trend is drawn from the same spoofed values.'] });
+    q({ q: 'An attacker raises the Hilltop stop level to 120% and makes the HMI show a steady 62%. Which of these still stops the overflow?', choices: ['The PLC\'s high-level alarm, shown on the HMI', 'A float switch wired to the pump starter that cuts power at 97%', 'The operator watching the HMI trend'], a: 1, why: 'The float switch does not run PLC code or depend on the screen, so the attacker\'s changes do not reach it. Chapter 5 shows it working in the simulation.', hints: ['The alarm reaches the operator through the HMI, and the HMI is spoofed.', '', 'The trend is drawn from the same spoofed values.'] });
 
     // ================================================================ 3
     ch('Why securing OT is different');
@@ -542,7 +542,7 @@ LESSON({
       state: { yr: 2009 },
       controls: [{ k: 'yr', type: 'range', min: 1996, max: 2024, step: 1, label: 'PLC installed in', fmt: (v) => String(v) }],
       calc: (s) => ({ age: 2026 - s.yr, gens: ((n) => n + (n === 1 ? ' generation' : ' generations'))(Math.max(1, Math.ceil((2026 - s.yr) / 4))) }),
-      cap: (s) => (s.age > 15 ? 'Past the 10 to 15 years NIST gives: still running, and probably still on its original firmware and operating system.' : 'Within the 10 to 15 years NIST gives; NIST adds that many OT systems run operating systems their vendor no longer patches.[^nist82]'),
+      cap: (s) => (s.age > 15 ? 'Past the 10 to 15 years NIST gives, the PLC is still running, probably on its original firmware and operating system.' : 'Within the 10 to 15 years NIST gives; NIST adds that many OT systems run operating systems their vendor no longer patches.[^nist82]'),
       draw: (f, s) => Raw(440, 150, (x, y) => {
         const X = (yr) => x + 20 + ((yr - 1995) / 40) * 400;
         let o = '';
@@ -566,7 +566,7 @@ LESSON({
         { k: 'test', type: 'range', min: 0, max: 12, step: 1, label: 'Weeks of testing', fmt: (v) => v + (v === 1 ? ' week' : ' weeks') },
       ],
       calc: (s) => ({ wait: s.test * 7 + (s.gap * 30) / 2 }),
-      cap: 'Each of those days, the flaw stays open. That is why OT defense leans on keeping attackers away from controllers: separate networks, controlled remote access and monitoring.',
+      cap: 'The flaw stays open for all of those days, so OT defenders rely on keeping attackers away from controllers: separate networks, controlled remote access and monitoring.',
       draw: (f, s) => Bars([{ label: 'Office laptop (example)', v: 14, text: '14 days', cls: 'blu' }, { label: 'Plant HMI (this example)', v: s.wait, text: `${s.wait} days`, cls: 'acc' }], { width: 170, max: 400 }),
       art: { title: 'Average wait for a plant patch', lang: 'py', body: (s) => `TEST_WEEKS, OUTAGE_MONTHS = ${s.test}, ${s.gap}         # example values\nwait = TEST_WEEKS * 7 + OUTAGE_MONTHS * 30 / 2   # test, then wait for the next outage\nprint(wait, 'days')   # prints: ${PYF(s.wait)} days`, hl: [0, 2] },
     });
@@ -580,7 +580,7 @@ LESSON({
       ],
       calc: (s) => ({
         c0: s.jump ? 'the vendor logs in to the jump host with MFA' : 'the vendor connects through a firewall rule opened for remote support',
-        c3: s.modem ? 'the attacker passes straight through the modem to the PLC: no firewall, no jump host' : 'with the modem removed, the attacker finds nothing to connect to',
+        c3: s.modem ? 'the attacker passes straight through the modem to the PLC, without a firewall or jump host in the way' : 'with the modem removed, the attacker finds nothing to connect to',
       }),
       frames: [
         { cap: 'Vendor: {c0}.', ms: 2200 },
@@ -613,7 +613,7 @@ LESSON({
         { cap: 'The HMI writes 90 to the stop level, as the operator asked.', hl: [1], ms: 2200 },
         { cap: 'The PLC accepts it and answers OK.', hl: [1], ms: 1800 },
         { cap: 'A laptop the district has never seen writes 120 to the same register.', hl: [3], ms: 2400 },
-        { cap: 'The PLC accepts that too: the frame carries no user name, password or signature to check.', hl: [3], ms: 2400 },
+        { cap: 'The PLC accepts that too: the frame does not carry a user name, password or signature to check.', hl: [3], ms: 2400 },
         { cap: 'On its next scan the PLC lets the tank fill to 120%, which is past the top.', hl: [1, 3], ms: 2800 },
       ],
       draw: (f) => Seq([['HMI', null, 'hmi'], ['Hilltop PLC', null, 'plc'], ['Unknown laptop', null, 'attacker']], [
@@ -687,20 +687,20 @@ LESSON({
     ch('Safety layers that do not trust the PLC');
     const LOP = ['PLC control logic', 'Alarm and operator', 'Hardwired float switch', 'Overflow pipe', 'Emergency response'];
     st({
-      text: 'A well-designed plant stacks independent layers of protection, so that one failed or hacked layer is caught by the next; the layers that run no [[plc]] code are the ones an attacker on the network cannot change (example design).',
+      text: 'A well-designed plant stacks independent layers of protection, so that one failed or hacked layer is caught by the next; the layers that do not run [[plc]] code are the ones an attacker on the network cannot change (example design).',
       title: 'Layers between the Hilltop tank and a flood (example design)',
       frames: [
         { cap: 'Normally the PLC logic alone keeps the level between 40% and 90%.', hl: [1], ms: 2200 },
         { cap: 'The attacker raises the stop level: the PLC itself now overfills the tank.', hl: [1], ms: 2200 },
         { cap: 'The attacker also switches alarms off and spoofs the HMI, so the operator sees nothing wrong.', hl: [2], ms: 2600 },
-        { cap: 'The float switch at 97% cuts power to the pump: it runs no code the attacker can change.', hl: [3], ms: 2600 },
+        { cap: 'The float switch at 97% cuts power to the pump: it does not run any code the attacker can change.', hl: [3], ms: 2600 },
         { cap: 'If the switch failed too, the overflow pipe would carry water away: wasteful, but the tank survives.', hl: [4], ms: 2600 },
       ],
       draw: (f) => Stages(LOP, { bw: 124, perRow: 3, cls: (i) => (f === 0 ? (i === 0 ? 'blu' : 'off') : i === 0 ? 'acc' : i === 1 ? (f >= 2 ? 'acc' : 'off') : i === 2 ? (f === 3 ? 'blu pop' : f === 4 ? 'acc' : 'off') : i === 3 ? (f === 4 ? 'blu pop' : 'off') : 'off') }),
       art: { title: 'Which layers an attacker on the network can change', lang: 'text', body: 'layer                 PLC     changeable\n                      code?   by network?\n1 PLC control logic   yes     yes\n2 alarm and operator  yes     yes\n3 float switch        no      no\n4 overflow pipe       no      no\n5 emergency response  no      no' },
     });
     st({
-      text: 'A [[interlock]] such as a float switch wired to the pump starter keeps working when the [[plc]] and [[hmi]] lie, because it runs no code: with the stop level at {stop}, alarms off and the HMI spoofed, {outcome} (example model).',
+      text: 'A [[interlock]] such as a float switch wired to the pump starter keeps working when the [[plc]] and [[hmi]] lie, because it does not run code: with the stop level at {stop}, alarms off and the HMI spoofed, {outcome} (example model).',
       title: 'Hilltop tank level with and without the float switch (example)',
       state: { start: 40, stop: 120, alarms: false, spoof: true, resp: 5, float: false },
       controls: [
@@ -755,7 +755,7 @@ LESSON({
       ], { width: 410, icon: 'doc', size: 13.5 }),
       note: 'In the first wave of the July 2026 attacks, one utility went offline and others lost system pressure, switched to manual operations and issued boil-water advisories[^bc_turntag].',
     });
-    q({ q: 'Which protection still stops the Hilltop overflow if the attacker controls the PLC, the HMI and the engineering workstation?', choices: ['A stronger password on the HMI', 'A float switch wired directly to the pump starter', 'A second alarm rung in the PLC program'], a: 1, why: 'The float switch is the only choice that runs no PLC code and needs no screen, so nothing the attacker controls can change it.', hints: ['The attacker already controls the HMI.', '', 'The attacker can delete or override the new rung, as in AA26-097A.'] });
+    q({ q: 'Which protection still stops the Hilltop overflow if the attacker controls the PLC, the HMI and the engineering workstation?', choices: ['A stronger password on the HMI', 'A float switch wired directly to the pump starter', 'A second alarm rung in the PLC program'], a: 1, why: 'The float switch is the only choice that does not run PLC code or need a screen, so nothing the attacker controls can change it.', hints: ['The attacker already controls the HMI.', '', 'The attacker can delete or override the new rung, as in AA26-097A.'] });
 
     // ================================================================ 6
     ch('The Purdue levels');

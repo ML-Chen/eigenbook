@@ -504,7 +504,7 @@ LESSON({
       title: 'Public key plus signature, in bytes',
       draw: () => Bars([{ label: 'Falcon-512 (planned FN-DSA)', v: 897 + 666, text: '1,563', cls: 'blu' }, { label: 'ML-DSA-44', v: 1312 + 2420, text: '3,732' }, { label: 'Ed25519', v: 96, text: '96', cls: 'off' }], { max: 4000, width: 220 }),
       art: { title: 'NIST\'s FIPS 206 team on pqc-forum, September 28, 2026 (excerpt)', lang: 'text', body: 'we hope to work together with the Falcon team to produce a draft (and eventually a final version) of FIPS 206 that:\n- Specifies a single version of the signing procedure ...\n- Specifies the use of fixed-point arithmetic in both key generation and signing.', hl: [2] },
-      note: 'Under the plan, FIPS 206 would approve exactly one version of the signing procedure, validated by exactly matching a set of known-answer test values, and later Special Publications could add others; on September 28, 2026 NIST had approved no version[^fnplan]. NIST\'s list of FIPS publications, drafts included, did not list FIPS 206 on December 17, 2026[^csrcfips].',
+      note: 'Under the plan, FIPS 206 would approve exactly one version of the signing procedure, validated by exactly matching a set of known-answer test values, and later Special Publications could add others; on September 28, 2026 NIST had not approved any version[^fnplan]. NIST\'s list of FIPS publications, drafts included, did not list FIPS 206 on December 17, 2026[^csrcfips].',
     });
     st({
       text: '[[hqc]], the backup key-encapsulation mechanism, was selected in March 2025 with a draft planned "in about a year"; by December 2026 no draft had been published[^hqcsel][^ir8547][^csrcfips].',

@@ -223,7 +223,7 @@ LESSON({
       ],
       draw: (f) => Stages(LOOP, { on: f, done: true, perRow: 3, bw: 120, loop: true }),
       art: { title: 'Agent tool-call log (made-up, simplified)', lang: 'log', body: '00:04 plan  goal="foothold on alder-county.example"\n00:09 call  dns_enum("alder-county.example") -> 212 names\n01:52 call  http_probe(212 hosts)  -> 37 web apps\n03:10 think "permits: IIS + ASP.NET, unpatched"\n03:11 call  search_advisories("ASP.NET") -> public PoC\n05:40 call  write_file("poc_v1.py")  # from the PoC\n05:41 call  run("poc_v1.py 203.0.113.40") -> 403 (WAF)\n05:58 think "blocked by WAF; vary the encoding"\n06:30 call  write_file("poc_v2.py"); run() -> 403\n09:12 call  write_file("poc_v7.py"); run() -> 200\n09:40 call  upload_file("status.aspx") -> web shell\n10:05 call  record("code execution on permits")' },
-      note: 'The log is invented for teaching and shows no working exploit. Infrawatch reports that the real NemesIIS operator built 23 variants of a public proof of concept to get past firewalls and load balancers[^sw-nemesiis].',
+      note: 'The log is invented for teaching and does not show a working exploit. Infrawatch reports that the real NemesIIS operator built 23 variants of a public proof of concept to get past firewalls and load balancers[^sw-nemesiis].',
     });
 
     const SEQ_L = [['Operator', null, 'attacker'], ['Harness', null, 'terminal'], ['Model', null, 'robot'], ['Target', null, 'server']];
@@ -293,7 +293,7 @@ LESSON({
     });
 
     st({
-      text: 'Model [[safeguard|safeguards]] refused some requests, and attackers got around them: GTG-1002 split its attack into harmless-looking tasks, VAPOR PANDA gave its agents a standing "no restrictions" order, and an [[openweights|open-weight model]] refused no cyber tasks in UK tests[^anth-gtg][^cs-vapor][^aisi-kimi].',
+      text: 'Model [[safeguard|safeguards]] refused some requests, and attackers got around them: GTG-1002 split its attack into harmless-looking tasks, VAPOR PANDA gave its agents a standing "no restrictions" order, and an [[openweights|open-weight model]] did not refuse any cyber tasks in UK tests[^anth-gtg][^cs-vapor][^aisi-kimi].',
       title: 'How safeguards were avoided',
       draw: () => Table([
         ['Case', 'What happened'],
@@ -557,7 +557,7 @@ LESSON({
     });
     q({
       q: 'Why do cheap, open-weight attack agents matter more to a small special district than to a large federal agency?',
-      a: 'Attackers used to spend scarce human time on high-value targets, so small entities were often skipped. When an attempt costs a few dollars and needs no human, it is worth trying every organization with an exposed flaw, including a water district with one IT person. Open weights also remove the provider\'s ability to ban the attacker.',
+      a: 'Attackers used to spend scarce human time on high-value targets, so small entities were often skipped. When an attempt costs a few dollars and does not need a human, it is worth trying every organization with an exposed flaw, including a water district with one IT person. Open weights also remove the provider\'s ability to ban the attacker.',
       why: 'CrowdStrike assesses that "modestly resourced adversaries can likely afford campaigns of this scale"[^cs-vapor].',
     });
 
@@ -596,7 +596,7 @@ LESSON({
       text: 'Few new CVEs are known to be exploited: of Microsoft\'s 975 September 2026 advisories, Talos counted 3 exploited in the wild, and additions to the [[kev]] catalog rose 37% year over year while published CVEs rose 105%[^talos].',
       title: 'Microsoft\'s 975 September 2026 advisories (red = exploited in the wild)',
       draw: () => Dots(975, [212, 540, 861], 39, 10),
-      cap: 'Triage by known exploitation and internet exposure first, then by severity: three urgent fixes, not 975.',
+      cap: 'Triage by known exploitation and internet exposure first, then by severity: here, that leaves three urgent fixes out of 975.',
       art: { title: 'The share', lang: 'py', body: 'advisories, exploited = 975, 3   # Microsoft, September 2026 (Talos)\nprint(f"{exploited / advisories:.2%} exploited in the wild")\n# 0.31% exploited in the wild' },
     });
 
@@ -684,7 +684,7 @@ LESSON({
     ];
     const CTL = [['cb', 'Call back on a number already on file'], ['two', 'Second person approves payment changes'], ['old', 'Confirm account changes through the old contact details']];
     st({
-      text: 'Process checks stop AI fraud where human judgment fails, because they do not depend on how real a voice or face seems. Switch them on and see which attacks still get through (example).',
+      text: 'Process checks stop AI fraud because they do not depend on how real a voice or face seems. Switch them on and see which attacks still get through (example).',
       title: 'Which checks stop which attacks (example)',
       state: { cb: false, two: false, old: false },
       controls: CTL.map(([k, l]) => ({ k, type: 'toggle', label: l })),

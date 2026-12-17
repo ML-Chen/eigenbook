@@ -85,14 +85,14 @@ LESSON({
         body: (s) => { const kv = CTRL.map(([k]) => `"${k}": ${s[k] ? 'True' : 'False'}`); return `on = {${kv.slice(0, 3).join(', ')},\n      ${kv.slice(3).join(', ')}}\nstops = {\n${INC.map((x) => `    "${x.short.split(',')[0]}": ${JSON.stringify(x.stop)},`).join('\n')}\n}\nmissed = [i for i, need in stops.items()\n          if not any(on[c] for c in need)]\nprint(6 - len(missed), "of 6")   # ${s.nb} of 6\nprint(missed)   # [${INC.filter((x) => !blocked(s, x)).map((x) => `'${x.short.split(',')[0]}'`).join(', ')}]`; },
         hl: (s) => [0, 1],
       },
-      note: '"Stops" means the control would have blocked the way in that the incident report describes; "limits" means it would have reduced the harm. Manual operation stops nothing but keeps service running. Sources: US water[^bc_turntag]; France[^senat]; Aliquippa[^cbs_aliq][^unitronics]; Poland[^certpl]; Colonial[^carmakal][^blount]; Ukraine[^ua15].',
+      note: '"Stops" means the control would have blocked the way in that the incident report describes; "limits" means it would have reduced the harm. Manual operation does not block a way in, but it keeps service running. Sources: US water[^bc_turntag]; France[^senat]; Aliquippa[^cbs_aliq][^unitronics]; Poland[^certpl]; Colonial[^carmakal][^blount]; Ukraine[^ua15].',
     });
 
     const IMM = [
       { s: 'Disconnect the PLC from the public-facing internet.', why: 'Removes the route the advisory describes: actors on leased, third-party hosted infrastructure connecting straight to internet-facing PLCs with the vendors\' programming software.' },
       { s: 'Allow remote access only through a secure gateway (jump host) that brokers the connection.', why: 'One gateway can enforce MFA and log every session, even for a PLC that supports neither.' },
       { s: 'Secure cellular modems: strong authentication, updates, logs; consider private networks.', why: 'The advisory reports actors deploying Dropbear SSH on victim modems to gain remote access through port 22.' },
-      { s: 'Allow only expected control-system devices to talk to each PLC (firewall rules or ACLs).', why: 'Blocks hosting-provider addresses and any computer that has no business programming the controller.' },
+      { s: 'Allow only expected control-system devices to talk to each PLC (firewall rules or ACLs).', why: 'Blocks hosting-provider addresses and any computer that should not be programming the controller.' },
       { s: 'Put the physical mode switch in RUN, after validating the project file.', why: 'RUN refuses program downloads; validate first, because switching to RUN locks in whatever program is loaded.' },
     ];
     st({
@@ -130,7 +130,7 @@ LESSON({
       ['French supermarkets, 2026', 'Refrigeration controllers with weak passwords', 'senat'],
     ];
     st({
-      text: 'Default accounts and weak passwords turn exposure into control: in three recent incidents, investigators pointed to a vendor default account or password, or to a password anyone could guess.',
+      text: 'Default accounts and weak passwords let anyone who reaches a device take control of it: in three recent incidents, investigators pointed to a vendor default account or password, or to a password anyone could guess.',
       title: 'The account or password weakness in each incident',
       frames: PWD.map((p) => ({ cap: `${p[0]}: ${p[1]}[^${p[2]}].` })),
       draw: (f) => Table([['Incident', 'Weakness investigators named']].concat(PWD.map((p) => [p[0], p[1]])), { colW: [170, 250], hi: { [f + 1]: 'acc' }, size: 12 }),
@@ -308,7 +308,7 @@ LESSON({
     });
 
     // ------------------------------------------------------------------ chapter 3: remote access
-    ch('Remote access without an open door');
+    ch('Controlled remote access');
     st({
       text: 'Secure remote access means one way in: the vendor passes a gateway with phishing-resistant [[mfa]], lands on a [[jumphost|jump host]] in the DMZ, reaches only the approved device during an approved window, and the account is disabled afterward[^cisa_pm][^aa26].',
       title: 'A vendor session through the jump host (example)',
@@ -574,7 +574,7 @@ LESSON({
     });
 
     st({
-      text: 'Running by hand is a staffing problem with numbers: if each of {st} pump stations needs a visit every {iv} and a visit with driving takes {vm}, Alder Valley needs {need} operators on every 12-hour shift, and {crews} crews of that size from its {ops} operators.',
+      text: 'Running by hand needs enough operators to visit every station: if each of {st} pump stations needs a visit every {iv} and a visit with driving takes {vm}, Alder Valley needs {need} operators on every 12-hour shift, and {crews} crews of that size from its {ops} operators.',
       title: 'Manual operation at Alder Valley (made-up model)',
       state: { st: 14, iv: 4, vm: 60, ops: 24 },
       controls: [
@@ -617,10 +617,10 @@ LESSON({
       a: 'Ask how long the SCADA software keeps running without reaching the license server, what fails when it cannot, and whether an offline or local license is available. CI Fortify assumes vendors and internet service may be unavailable for an extended period, and CISA warns that licensing tied to server connections can stop operators from isolating.',
     });
     q({
-      q: 'Ransomware encrypts Alder Valley\'s office network. Monitoring covers the plant network and shows no attacker activity there. What should the district do with the plant?',
+      q: 'Ransomware encrypts Alder Valley\'s office network. Monitoring covers the plant network and does not show any attacker activity there. What should the district do with the plant?',
       choices: ['Shut the plant down, as Colonial did', 'Keep the plant running, cut the office conduits, and keep watching', 'Reconnect the vendor VPN so the vendor can help'],
       a: 1,
-      why: 'Colonial shut down because it could not rule out spread to its control network[^blount]. Monitoring that shows no plant activity lets the district keep delivering water while it isolates the infected office.',
+      why: 'Colonial shut down because it could not rule out spread to its control network[^blount]. Monitoring that does not show attacker activity in the plant lets the district keep delivering water while it isolates the infected office.',
       hints: ['Shutting down was Colonial\'s choice because it could not see its control network.', '', 'Opening a new connection during an incident adds a way in.'],
     });
 
@@ -686,7 +686,7 @@ LESSON({
       { t: 'Oct 1, 2031', s: 'CIP-015-2 fully enforceable', sub: 'Access-control and physical-security systems at all medium impact sites' },
     ];
     st({
-      text: 'Grid operators will have to monitor inside their networks: [[nercip]] standard CIP-015 applies from October 1, 2028, expanding through 2031[^dragos_cip]. Water has no such rule; federal law only requires larger systems to assess risk and plan responses[^crs_water].',
+      text: 'Grid operators will have to monitor inside their networks: [[nercip]] standard CIP-015 applies from October 1, 2028, expanding through 2031[^dragos_cip]. No such rule covers water; federal law only requires larger systems to assess risk and plan responses[^crs_water].',
       title: 'NERC CIP-015 internal network security monitoring: enforcement dates',
       frames: CIP.map((c) => ({ cap: `${c.t}: ${c.s}. ${c.sub}[^dragos_cip].` })),
       draw: (f) => Timeline(CIP.map((c, i) => ({ t: c.t, s: c.s, sub: i === f ? c.sub : null })), { on: f, upto: f, width: 420 }),

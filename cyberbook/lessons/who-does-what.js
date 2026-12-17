@@ -10,7 +10,7 @@ LESSON({
     'A California state entity must report an [[incident]] in [[calcsirs]] immediately, update it every 48 hours, and get approval before reimaging affected machines[^simm].',
     'One Cal-CSIRS report reaches three offices at once: the [[ois]] at [[cdt]], [[calcsic]] and the [[cciu]][^simm].',
     'A state entity hit by [[ransomware]] may not pay for recovery keys until it has formally consulted Cal-CSIC and the [[fbi]][^simm].',
-    'Counties, cities, schools, utilities and companies have no duty to report every incident to the state; their duties come from separate laws, mainly breach notices when [[pi]] is taken[^civ29][^civ82][^ed35266].',
+    'Counties, cities, schools, utilities and companies do not have a duty to report every incident to the state; their duties come from separate laws, mainly breach notices when [[pi]] is taken[^civ29][^civ82][^ed35266].',
     'State law makes Cal-CSIC, led by [[caloes]], the hub of California\'s cyber response; CDT, the [[chp]] and the Military Department are its core partners, and the law names a dozen more members[^gc8586][^csicrpt].',
     'Federal help is thinner in 2026: [[cisa]] lost a third of its staff, [[msisac]] lost federal funding, the [[slcgp]] lapsed, and [[circia]] reporting is not yet in force[^fnn][^cisamsisac][^fdd][^meritalk].',
   ],
@@ -203,7 +203,7 @@ LESSON({
       q: 'The public website of the [[alder]] library has been down for three hours and nobody knows why yet. What does state law require of the county right now?',
       choices: ['A Cal-CSIRS report, because the outage passed two hours', 'No report is required yet; the county should tell Cal-CSIC, the FBI or CISA if it finds an attack', 'A notice to every library card holder within 30 days'],
       a: 1,
-      why: 'SIMM 5340-A and its two-hour outage rule bind state entities, not counties. A county has no general duty to report an outage, but a voluntary report brings help, and a breach notice becomes due only if personal information was taken[^simm][^civ29].',
+      why: 'SIMM 5340-A and its two-hour outage rule bind state entities, not counties. A county does not have a general duty to report an outage, but a voluntary report brings help, and a breach notice becomes due only if personal information was taken[^simm][^civ29].',
       hints: ['Cal-CSIRS and the two-hour rule apply to state entities only.', '', 'A notice is due only when personal information was acquired by an unauthorized person.'],
     });
 
@@ -228,7 +228,7 @@ LESSON({
     const EX = [
       { s: 'A clerk pastes a client list with Social Security numbers into a public AI chatbot', v: 'Reportable', why: 'Entering confidential data into a publicly accessible AI tool is a listed reporting criterion.', quote: 'Entering confidential data into publicly accessible AI tools,\nplatforms not solely owned and operated by the organization,\nwhich may cause or lead to unauthorized disclosure.' },
       { s: 'The permit website has been down for 3 hours; the cause is not yet known', v: 'Reportable', why: 'An outage of a public-facing web application that lasts more than two hours is reportable whatever its cause.', quote: 'Outages and Disruptions - Any outage or disruption to a State\nEntity\'s mission critical systems or public-facing web\napplications lasting more than two hours ...' },
-      { s: 'The permit website is down for 90 minutes for a planned upgrade', v: 'Not reportable', why: 'A planned outage under two hours breaks no security policy, so it is not an incident.', quote: 'An event, such as system failure, outage, error, or unusual\nor unexpected behavior may or may not be incident.' },
+      { s: 'The permit website is down for 90 minutes for a planned upgrade', v: 'Not reportable', why: 'A planned outage under two hours does not break a security policy, so it is not an incident.', quote: 'An event, such as system failure, outage, error, or unusual\nor unexpected behavior may or may not be incident.' },
       { s: 'A laptop holding unencrypted case files is stolen from a car', v: 'Reportable', why: 'Loss of state equipment that stores confidential data is a listed criterion, and the files may hold notice-triggering personal information.', quote: 'Equipment - This includes theft, damage, destruction, or loss\nof state-owned Information Technology (IT) equipment ...\ncontaining or storing confidential, sensitive, or personal data.' },
       { s: 'An employee looks up a neighbor\'s records with no work reason', v: 'Reportable', why: 'Access to state data by staff without authorization is a listed criterion.', quote: 'Unauthorized Access - Actions of State Entity personnel and/or\nunauthorized individuals that involve tampering, interference,\ndamage, or unauthorized access to state computer data ...' },
       { s: 'Ransomware encrypts 14 file servers', v: 'Reportable', why: 'A successful attack is a listed criterion; the entity also needs approval before reimaging and may not pay before consulting Cal-CSIC and the FBI.', quote: 'Cyberattacks - This includes, but is not limited to, successful\nvirus attacks or exploited vulnerabilities, website\ndefacements, and denial of service attacks.' },
@@ -251,7 +251,7 @@ LESSON({
         { cap: 'Report in Cal-CSIRS the moment the incident is found.', hl: [] },
         { cap: 'Preserve evidence: export event logs and take disk and memory images before anything is wiped.', hl: [1, 2, 3, 4, 5] },
         { cap: 'Wait for approval from Cal-CSIC, or the CHP CCIU if it asked, before reimaging any system.', hl: [6] },
-        { cap: 'Rebuild and restore once Cal-CSIC or the CCIU confirms it needs no more evidence from the system.', hl: [7] },
+        { cap: 'Rebuild and restore once Cal-CSIC or the CCIU confirms it does not need more evidence from the system.', hl: [7] },
         { cap: 'Close: submit an investigation report with a timeline, scope, impact, root cause and fixes; OIS approves closure.', hl: [8] },
       ],
       draw: (f) => Stages(['Contain', 'Report in Cal-CSIRS', 'Preserve evidence', 'Approval to reimage', 'Rebuild and restore', 'Close with a report'], { on: f, done: true, bw: 118, perRow: 3 }),

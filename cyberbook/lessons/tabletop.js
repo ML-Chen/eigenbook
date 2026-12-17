@@ -722,7 +722,7 @@ LESSON({
         { s: 'Objective 2: contain the intrusion without destroying evidence', b: true },
         { s: 'Strength: players closed the outside path before touching the HMI and asked county IT for a forensic image.', cls: 'blu' },
         { s: 'Area for improvement: nobody knew the port forward existed; the integrator set it up in 2023 and the asset list does not show it.', cls: 'acc' },
-        'Analysis: remote access for vendors has no owner at the district or at the county.',
+        'Analysis: remote access for vendors does not have an owner at the district or at the county.',
         s.smart ? { s: 'Corrective action: by June 30, county IT removes every inbound port forward to plant networks and moves vendor access to a gateway with MFA.', cls: 'blu' } : { s: 'Corrective action: improve remote access security.', cls: 'acc' },
         s.smart ? 'Owner: county IT security lead. Due: June 30. Done when: an outside scan finds no open plant ports.' : 'Owner: IT. Due: ongoing.',
       ], { width: 460, icon: 'doc' }),

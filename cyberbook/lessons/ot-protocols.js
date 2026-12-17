@@ -89,7 +89,7 @@ const writeEffect = (a, v) => [
   `low-level alarm 15 → ${v}: the alarm now sounds when the tank falls to ${v}%${v >= 62 ? '; the tank is at 62%, so it sounds at once' : ''}.`,
 ][a];
 const coilEffect = (a, w) => [
-  w ? 'alarms enabled stays ON.' : 'alarms enabled 1 → 0: the PLC raises no level alarms at all.',
+  w ? 'alarms enabled stays ON.' : 'alarms enabled 1 → 0: the PLC does not raise any level alarms.',
   w ? 'pump hand-run 0 → 1: the pump runs whatever the tank level.' : 'pump hand-run stays OFF: the level logic runs the pump.',
 ][a];
 
@@ -186,8 +186,8 @@ LESSON({
   keyPoints: [
     'A [[modbus]] single-register write is 12 bytes with no user name, password or signature: `00 01 00 00 00 06 01 06 00 01 00 78` sets a stop level to 120, and any computer that can reach [[tcp]] port 502 can send it[^mbspec][^mbtcp].',
     'The Modbus protocol checks only the [[fc|function code]], count and address; the specification says it "is unaware of the significance of any particular value", so unless the [[plc]]\'s own logic adds a range check, a stop level of 120% is accepted like 90%[^mbspec].',
-    '[[insm|Passive monitoring]] adds no traffic to the plant, because the sensor on a [[mirror|mirror port]] only listens[^nist82]; a rule on each frame\'s function code can then alert on writes from unapproved computers or outside a [[maintwindow|maintenance window]] (this lesson\'s example).',
-    '[[dnp3]] adds addresses and [[crc|CRCs]] that catch radio noise, not attackers: the CRC uses no secret, so anyone who changes a frame can compute a valid new one[^dnp_primer][^epri_sa].',
+    '[[insm|Passive monitoring]] does not add traffic to the plant, because the sensor on a [[mirror|mirror port]] only listens[^nist82]; a rule on each frame\'s function code can then alert on writes from unapproved computers or outside a [[maintwindow|maintenance window]] (this lesson\'s example).',
+    '[[dnp3]] adds addresses and [[crc|CRCs]] that catch radio noise, not attackers: the CRC does not use a secret, so anyone who changes a frame can compute a valid new one[^dnp_primer][^epri_sa].',
     'DNP3 [[sav5]] makes the sender prove it holds a shared key with an [[hmac]] over each challenged command, but utilities rarely deploy it: sources cite little demand, incompatible versions, key management and, on one radio-linked test network, cascading retries[^sel_eve][^dnpug24].',
   ],
   defs: {
@@ -216,7 +216,7 @@ LESSON({
     master: ['master', 'DNP3 role', 'The control-center computer that polls DNP3 devices and sends them commands. Example: the district\'s SCADA server, DNP3 address 1 (made-up).'],
     outstation: ['outstation', 'DNP3 role', 'A field device that answers a DNP3 master and can also report changes on its own. Example: the RTU at pump station 7, DNP3 address 10 (made-up).'],
     rtu: ['RTU', 'device', 'Remote terminal unit: a field computer at a remote site that reports sensor values to the control center and carries out its commands.'],
-    crc: ['CRC', 'error check', 'Cyclic redundancy check: a short value computed from data so that a receiver can detect accidental changes such as radio noise. It uses no secret, so anyone who changes the data can compute a new one.'],
+    crc: ['CRC', 'error check', 'Cyclic redundancy check: a short value computed from data so that a receiver can detect accidental changes such as radio noise. It does not use a secret, so anyone who changes the data can compute a new one.'],
     sbo: ['select before operate', 'DNP3 procedure', 'A two-step control: the master selects an output, the outstation echoes the selection, and only a matching OPERATE that arrives within a time limit changes the output.'],
     sav5: ['SAv5', 'protocol feature', 'DNP3 Secure Authentication version 5: an outstation challenges critical requests, and the sender proves it holds a shared key by returning an HMAC. It authenticates messages; it does not encrypt them.'],
     hmac: ['HMAC', 'cryptographic check', 'Hash-based message authentication code: a short value computed from a message and a secret key. Only someone with the key can compute it, and any change to the message changes it.'],
@@ -438,7 +438,7 @@ LESSON({
       choices: ['Exception 03, because 65,535 is outside the range a tank level can have', 'An echo of the request: it stores 65,535', 'Exception 01, because the sender is not the HMI'],
       a: 1,
       why: 'For function 06 any 16-bit value is legal, so the PLC stores it and echoes the request. The specification says exception 03 "specifically does NOT mean that a data item submitted for storage in a register has a value outside the expectation of the application program, since the MODBUS protocol is unaware of the significance of any particular value"[^mbspec]. Only a range check that the PLC programmer wrote into the logic could refuse it.',
-      hints: ['Exception 03 is about malformed requests, not unreasonable values.', '', 'Plain Modbus has no idea who the sender is.'],
+      hints: ['Exception 03 is about malformed requests, not unreasonable values.', '', 'Plain Modbus does not know who the sender is.'],
     });
 
     // ================================================================ 3
@@ -453,7 +453,7 @@ LESSON({
     const canWrite = (h, s) => h.ok || (!s.acl && !(h.office && s.seg) && !(h.inet && !s.fwd));
     const whyNot = (h, s) => (h.inet && !s.fwd ? 'no route' : h.office && s.seg ? 'firewall' : 'refused');
     st({
-      text: 'A Modbus device takes orders from any computer that can open a [[tcp]] connection to its port 502, because requests carry no user name, password or signature; the only safeguard in the TCP implementation guide is an optional list of allowed [[ipaddr|IP addresses]][^mbtcp][^mbspec].',
+      text: 'A Modbus device takes orders from any computer that can open a [[tcp]] connection to its port 502, because requests do not carry a user name, password or signature; the only safeguard in the TCP implementation guide is an optional list of allowed [[ipaddr|IP addresses]][^mbtcp][^mbspec].',
       title: 'Who can change the Hilltop stop level? (made-up network)',
       state: { acl: false, seg: false, fwd: true },
       controls: [
@@ -563,7 +563,7 @@ LESSON({
         ], { gap: 8 });
       },
       art: { title: 'The same decoding in Python', lang: 'py', body: 'import struct\n\nframe = bytes.fromhex(\n    "00 01 00 00 00 06 01 06 00 01 00 78")\ntid, proto, length, unit, fc = \\\n    struct.unpack_from(">HHHBB", frame)\naddr, value = struct.unpack_from(">HH", frame, 8)\nprint(proto, unit, fc, addr, value)\n# prints: 0 1 6 1 120' },
-      note: 'NIST notes that passive monitoring adds no traffic but cannot see devices that do not talk, or traffic that is encrypted[^nist82].',
+      note: 'NIST notes that passive monitoring does not add traffic but cannot see devices that do not talk, or traffic that is encrypted[^nist82].',
     });
     st({
       text: 'A first rule alerts on every Modbus write from a computer that is not an approved writer, and on writes from the [[ews]] outside its [[maintwindow|maintenance window]], here {ws} to {we}; with the starting settings it flags the unknown laptop\'s two writes and a daytime change that nobody planned (example).',
@@ -660,7 +660,7 @@ LESSON({
       },
     });
     st({
-      text: 'Each DNP3 header and each 16-byte data block carries a [[crc]], so a bit flipped by radio noise makes the receiver drop the frame; but the CRC uses no secret, so anyone who changes the destination, here to {dst}, simply computes a valid new CRC[^dnp_an][^ws_dnp][^epri_sa].',
+      text: 'Each DNP3 header and each 16-byte data block carries a [[crc]], so a bit flipped by radio noise makes the receiver drop the frame; but the CRC does not use a secret, so anyone who changes the destination, here to {dst}, can compute a valid new CRC[^dnp_an][^ws_dnp][^epri_sa].',
       title: 'The link header as sent and as received (example addresses)',
       state: { dst: 10, noise: false },
       controls: [
@@ -736,7 +736,7 @@ LESSON({
       q: 'Radio noise flips a bit in one DNP3 frame. In another frame, an attacker on the radio link changes the value and recomputes the CRC. Which frame does the outstation drop?',
       choices: ['Both', 'Only the noisy frame', 'Only the attacker\'s frame'],
       a: 1,
-      why: 'The CRC detects accidental changes. It uses no key, so the attacker computes a correct CRC for the changed frame and the outstation accepts it[^dnp_an][^epri_sa]. Telling the master from an attacker needs a secret key, which is what Secure Authentication adds.',
+      why: 'The CRC detects accidental changes. It does not use a key, so the attacker computes a correct CRC for the changed frame and the outstation accepts it[^dnp_an][^epri_sa]. Telling the master from an attacker needs a secret key, which is what Secure Authentication adds.',
       hints: ['What would the attacker need that they do not have?', '', 'The noisy frame\'s CRC no longer matches its bytes.'],
     });
 
@@ -854,7 +854,7 @@ LESSON({
       [5, 'ACKNOWLEDGE', 'Accepted, but it will take a long time; the client should check back later.'],
       [6, 'SERVER DEVICE BUSY', 'The device is busy with a long command; the client should retry later.'],
       [8, 'MEMORY PARITY ERROR', 'A file record read found that the memory failed a consistency check.'],
-      [10, 'GATEWAY PATH UNAVAILABLE', 'The gateway has no path from its network port to the target, usually because it is misconfigured or overloaded.'],
+      [10, 'GATEWAY PATH UNAVAILABLE', 'The gateway does not have a path from its network port to the target, usually because it is misconfigured or overloaded.'],
       [11, 'GATEWAY TARGET DEVICE FAILED TO RESPOND', 'The gateway got no answer from the target device, which usually means the device is not there.'],
     ];
     st({
@@ -926,7 +926,7 @@ LESSON({
       },
     });
     st({
-      text: 'The [[unitid|unit id]] matters behind a [[gateway]], where it picks serial device 1 to 247, while a device reached directly over TCP should be sent FF; when the target does not answer, the gateway itself replies with exception 0B, and with 0A when it has no path to the target[^mbtcp][^mbspec].',
+      text: 'The [[unitid|unit id]] matters behind a [[gateway]], where it picks serial device 1 to 247, while a device reached directly over TCP should be sent FF; when the target does not answer, the gateway itself replies with exception 0B, and with 0A when it does not have a path to the target[^mbtcp][^mbspec].',
       title: 'Reading the first input register through the station 3 gateway (made-up devices)',
       state: { u: 9, line: true },
       controls: [
@@ -937,7 +937,7 @@ LESSON({
         const req = [0, 5, 0, 0, 0, 6, s.u, 4, 0, 0, 0, 1];
         const val = { 1: 62, 2: 152 }[s.u];
         const resp = !s.line ? [0, 5, 0, 0, 0, 3, s.u, 0x84, 0x0a] : val == null ? [0, 5, 0, 0, 0, 3, s.u, 0x84, 0x0b] : [0, 5, 0, 0, 0, 5, s.u, 4, 2, ...B2(val)];
-        const out = !s.line ? 'The gateway has no path configured to that unit: exception 0A.' : val == null ? 'Nothing answers as device 9, so after a timeout the gateway replies with exception 0B.' : `Device ${s.u} answers through the gateway: ${val}${s.u === 1 ? ', the tank level in %' : ', free chlorine of 1.52 mg/L'}.`;
+        const out = !s.line ? 'The gateway does not have a path configured to that unit: exception 0A.' : val == null ? 'Nothing answers as device 9, so after a timeout the gateway replies with exception 0B.' : `Device ${s.u} answers through the gateway: ${val}${s.u === 1 ? ', the tank level in %' : ', free chlorine of 1.52 mg/L'}.`;
         return { req: HS(req), resp: HS(resp), out };
       },
       cap: '{out}',

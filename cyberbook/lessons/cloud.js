@@ -12,7 +12,7 @@ LESSON({
     'In Microsoft 365 the sign-in is the perimeter: an attacker who gets a user\'s token or adds an MFA method reads mail and files through [[graphapi]] from anywhere, as attackers did in a passkey-themed campaign that Microsoft described in September 2026[^ms0909].',
     'AWS denies every request unless a policy allows it, and one matching Deny beats every Allow; to read a policy, find the statements that match the action, the resource and the conditions[^iameval].',
     'Cloud logs expire on fixed schedules and some are off by default: Entra sign-ins last 30 days with P1, CloudTrail Event history 90 days, and S3 file reads are logged only if data events are on[^entraret][^cthistory][^ctfaq].',
-    'In 2024, attackers signed in to Snowflake customer accounts with passwords stolen by [[infostealer]] malware as early as 2020; the accounts had no MFA and no network allow list, and Mandiant found no breach of Snowflake itself[^unc5537].',
+    'In 2024, attackers signed in to Snowflake customer accounts with passwords stolen by [[infostealer]] malware as early as 2020; the accounts did not have MFA or a network allow list, and Mandiant found no breach of Snowflake itself[^unc5537].',
   ],
   defs: {
     iaas: ['IaaS', 'cloud service model', 'Infrastructure as a service: the provider runs the buildings, hardware and virtualization; the customer runs the operating system, the software and the data on rented virtual machines. Example: Azure Virtual Machines or Amazon EC2.'],
@@ -117,7 +117,7 @@ LESSON({
 
     const INC = [
       { name: 'Snowflake customers, 2024', layer: 'Identities and users', who: 'Customer', cls: 'acc',
-        what: 'Stolen passwords worked because the accounts had no MFA and no network allow list[^unc5537].',
+        what: 'Stolen passwords worked because the accounts did not have MFA or a network allow list[^unc5537].',
         quote: 'Mandiant (2024): "The impacted accounts were not configured with multi-factor authentication enabled, meaning successful authentication only required a valid username and password."' },
       { name: 'Capital One, 2019', layer: 'Configurations and settings', who: 'Customer', cls: 'acc',
         what: 'A firewall misconfiguration let commands reach a server, which gave the intruder a role\'s credentials, a list of more than 700 folders or buckets, and data from those the role could read[^capcomplaint].',
@@ -233,7 +233,7 @@ LESSON({
         return { asked: asked.map((p) => p.name), blocked, ok, verdict: ok ? 'jlee can consent' : 'an administrator must consent' };
       },
       cap: (s) => (s.ok
-        ? (s.asked.length ? 'jlee can approve this app herself. `Mail.Send` and `offline_access` are on no exception list, so a malicious app could still send mail as her and keep getting new tokens without her if she clicks Accept.' : 'The app asks for nothing yet; switch on a permission.')
+        ? (s.asked.length ? 'jlee can approve this app herself. `Mail.Send` and `offline_access` are not on any exception list, so a malicious app could still send mail as her and keep getting new tokens without her if she clicks Accept.' : 'The app asks for nothing yet; switch on a permission.')
         : `The request goes to an administrator because ${[...s.blocked, ...(s.ap ? ['an application permission'] : [])].join(', ')} ${s.blocked.length + (s.ap ? 1 : 0) > 1 ? 'are' : 'is'} outside what users may grant[^consentpol].`),
       draw: (f, s) => Doc('Permissions requested', [
         ...PERMS.filter((p) => s[p.k]).map((p) => ({ s: `${p.name} (delegated)${p.blocked ? ': needs admin' : ''}`, mono: true, cls: p.blocked ? 'blu' : '' })),
@@ -925,7 +925,7 @@ WHERE is_success = 'YES'
       state: { v2: false },
       controls: [{ k: 'v2', type: 'toggle', label: 'Require IMDSv2 (HttpTokens = required)' }],
       cap: (s) => (s.v2
-        ? 'The relayed plain GET carries no token, so the metadata service answers 401. IMDS also rejects a token PUT that carries an X-Forwarded-For header, which a forwarding proxy may add[^imdsv2].'
+        ? 'The relayed plain GET does not carry a token, so the metadata service answers 401. IMDS also rejects a token PUT that carries an X-Forwarded-For header, which a forwarding proxy may add[^imdsv2].'
         : 'IMDSv1 answers one plain GET with the role\'s access key, secret key and session token. By default an instance accepts both versions[^imdsv2][^imdscreds].'),
       draw: (f, s) => Stages([
         { s: 'Attacker', sub: 'sends a URL' },

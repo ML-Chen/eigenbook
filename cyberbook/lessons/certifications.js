@@ -109,7 +109,7 @@ const EX = {
     ['PERA Level 0 & 1 Technology Overview and Compromise', '', null, 'level 0 and 1 devices and how they are attacked', ['ics-basics', 'ot-attacks'], 2, ''],
     ['PERA Level 2 & 3 Technology Overview and Compromise', '', null, 'level 2 and 3 devices and how they are attacked', ['ics-basics', 'ot-attacks'], 2, ''],
     ['Protocols, Communications, & Compromises', '', null, 'TCP/IP and ICS protocols; basic cryptography', ['ot-protocols', 'networks'], 2, ''],
-    ['Intelligence Gathering & Threat Modeling', '', null, 'the ICS threat landscape; threat modeling', ['ot-attacks', 'ca-infrastructure'], 1, 'threat modeling methods'],
+    ['Intelligence Gathering & Threat Modeling', '', null, 'threats to ICS; threat modeling', ['ot-attacks', 'ca-infrastructure'], 1, 'threat modeling methods'],
     ['ICS Program & Policy Development', '', null, 'security programs and enforceable policies for ICS', ['ot-defense', 'frameworks'], 1, 'writing ICS policies'],
     ['Risk Based Disaster Recovery & Incident Response', '', null, 'measuring risk to plan recovery and response', ['ot-defense', 'tabletop'], 1, 'disaster recovery planning'],
     ['Hardening & Protecting Endpoints', '', null, 'endpoint software, hardening and patching of Windows and Unix in ICS', [], 0, 'host hardening'],
@@ -151,7 +151,7 @@ LESSON({
   keyPoints: [
     'In the California state cyber job postings checked for this lesson, certifications are **desirable qualifications**, which rank applicants; minimum qualifications come from the class specification. A 2024 [[calcsic]] threat intelligence analyst posting named [[gcti|GCTI]], [[gisf|GISF]] and [[gsec|GSEC]] beside a clearance and ICS-300 [[incidentcmd|incident command]] training[^jc436954].',
     'Match the exam to the work role: [[secplus|Security+]] is the common baseline; [[cysa|CySA+]] and [[gcih|GCIH]] fit analysts and incident responders; [[gcti|GCTI]] fits threat intelligence; [[secot|SecOT+]], [[gicsp|GICSP]] and [[grid|GRID]] fit control systems; [[cissp|CISSP]] and [[cism|CISM]] fit managers.',
-    'Domain weights show where the questions are: Security Operations is 27% of Security+ V8, about 24 of its 90 questions, and 34% of CySA+ V4; [[giac|GIAC]] publishes objectives but no weights[^secv8][^cysav4].',
+    'Domain weights show where the questions are: Security Operations is 27% of Security+ V8, about 24 of its 90 questions, and 34% of CySA+ V4; [[giac|GIAC]] publishes objectives but not weights[^secv8][^cysav4].',
     'In 2026 AI risks became full exam objectives in CompTIA\'s mainstream exams (Security+ V8 objective 2.6 lists 13 AI risks), CompTIA launched an OT exam, SecOT+, on December 8, and the CISSP outline adds OT, post-quantum cryptography and adversarial AI from April 15, 2027[^sy0801][^secot][^cissp27].',
     'Security+ V8 and CySA+ V4 do not mention [[tlp|TLP]] or [[stix|STIX]]; for intelligence tradecraft, information sharing and the regional consequences of an attack on a utility, GCTI and GRID come closest, and this course teaches them in [[@tradecraft]], [[@sharing]] and [[@ot-attacks]][^sy0801][^cs0004].',
   ],
@@ -445,7 +445,7 @@ LESSON({
     };
     const TOP = [['ai', 'AI'], ['ot', 'OT or ICS'], ['pq', 'Post-quantum']];
     st({
-      text: 'Every exam outline in this table now names AI, most name [[ot|OT]], and only [[isc2|ISC2]]\'s name [[pqc|post-quantum cryptography]]; click a cell to read what the outline actually says.',
+      text: 'Every exam outline in this table now names AI, most name [[ot|OT]], and only [[isc2|ISC2]]\'s name [[pqc|post-quantum cryptography]]; click a cell to read what the outline says.',
       title: 'Is the topic named in the exam outline? (click a cell)',
       state: { cell: 'sec8.ai' },
       draw: (f, s) => { const [e, t] = s.cell.split('.'); return V([Table([['Exam', ...TOP.map((t) => t[1])], ...Object.entries(NAMED).map(([k, r]) => [{ s: r.n, b: true }, ...TOP.map(([t]) => ({ s: r[t][0] ? 'named' : 'not named', cls: s.cell === `${k}.${t}` ? 'acc' : r[t][0] ? 'blu' : '', set: ['cell', `${k}.${t}`] }))])], { colW: [104, 88, 88, 100] }), Doc(`${NAMED[e].n}, ${TOP.find((x) => x[0] === t)[1]}`, [NAMED[e][t][1]], { width: 380, cls: 'acc' })], { gap: 10 }); },
@@ -463,7 +463,7 @@ LESSON({
         { label: 'GICSP', v: 10, text: '10 of 10', cls: 'blu' },
         { label: 'SecOT+', v: 31, text: '31 of 31', cls: 'blu' },
       ], { width: 160, max: 31 }),
-      cap: 'A mainstream exam teaches that OT exists; an OT exam teaches how a water plant\'s controllers, protocols and safety systems work. For either, study [[@ics-basics]] and [[@ot-attacks]].',
+      cap: 'A mainstream exam names OT; an OT exam tests how a water plant\'s controllers, protocols and safety systems work. For either, study [[@ics-basics]] and [[@ot-attacks]].',
       art: { title: 'The same idea in V7 and V8 (verbatim)', lang: 'text', body: 'Security+ V7 page, Security architecture (18%):\n  "Architecture models: comparing on-premises, cloud, virtualization, Internet of Things (IoT), industrial control systems (ICS), and infrastructure as code (IaC)."\n\nSecurity+ V8 objective 3.1, Architecture and infrastructure concepts:\n  Cloud ... Infrastructure as Code (IaC)\n  OT\n  On-premises infrastructure\n  Air-gapped network', hl: [1, 5] },
     });
 

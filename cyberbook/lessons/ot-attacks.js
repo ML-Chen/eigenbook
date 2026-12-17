@@ -5,9 +5,9 @@ LESSON({
   title: 'How control systems get attacked',
   minutes: 35,
   card: 'Two routes into a control system, the 2026 campaigns step by step, and what each landmark incident teaches.',
-  summary: 'The largest 2026 attacks on control systems needed no break-in: the controllers were on the internet. The long way in, through office networks and remote access, is how patient state attackers work. Both routes end with changed values in a [[plc]].',
+  summary: 'The largest 2026 attacks on control systems did not need a break-in: the controllers were on the internet. The long way in, through office networks and remote access, is how patient state attackers work. Both routes end with changed values in a [[plc]].',
   keyPoints: [
-    'The largest attacks on control systems in 2026 needed no password or exploit: in July, scripted commands reached more than 2,000 Rockwell [[plc|PLCs]] that answered from the internet, at more than 100 US water utilities among others[^bc_turntag].',
+    'The largest attacks on control systems in 2026 did not need a password or an exploit: in July, scripted commands reached more than 2,000 Rockwell [[plc|PLCs]] that answered from the internet, at more than 100 US water utilities among others[^bc_turntag].',
     'The long way in, through an office network or remote access, takes more skill: the 2015 Ukrainian blackout, the 2025 Polish wind and solar attack and VOLTZITE\'s intrusion into US pipelines (Dragos says it overlaps [[volttyphoon]]) came that way[^ua15][^certpl][^dragos_yir].',
     'Disabling safety and alarm logic is what makes an attack dangerous: in 2026 an attacker loaded a program that disabled shutdown and alarm logic, "allowing systems to enter unsafe conditions without notifying operators"[^aa26].',
     '[[ransomware|Ransomware]] that encrypts only office systems can still stop physical operations: Colonial Pipeline shut down all 5,500 miles of pipeline in 2021 because it could not yet tell whether the attack had reached its control network[^blount].',
@@ -133,7 +133,7 @@ LESSON({
     });
 
     st({
-      text: 'Exposure, not skill, sets the number of victims: if {exposed} controllers answer from the internet, {removed} of them are taken off it, and {accept} of the rest accept commands without a password, one script can change {victims} controllers.',
+      text: 'The number of exposed controllers sets the number of victims: if {exposed} controllers answer from the internet, {removed} of them are taken off it, and {accept} of the rest accept commands without a password, one script can change {victims} controllers.',
       title: 'Each square is 1% of the exposed controllers',
       state: { exposed: 2000, removed: 0, accept: 97 },
       controls: [
@@ -157,7 +157,7 @@ LESSON({
     });
 
     st({
-      text: 'Finding the controllers takes no skill: internet-wide scanners record every address that answers on [[enip]] port 44818, together with the vendor and model the controller reports about itself.',
+      text: 'Finding the controllers does not take much skill: internet-wide scanners record every address that answers on [[enip]] port 44818, together with the vendor and model the controller reports about itself.',
       title: 'What a scanner records for one controller (example)',
       draw: () => Doc('Search results: port 44818 (example)', [
         { s: '1,912 results', b: true },
@@ -274,7 +274,7 @@ LESSON({
     });
 
     st({
-      text: '[[turntag]] needs no exploit and no password: it reads a controller\'s current [[tag]] values, overwrites them from a hard-coded list, then reconnects to check that the new values stuck[^bc_turntag].',
+      text: '[[turntag]] does not need an exploit or a password: it reads a controller\'s current [[tag]] values, overwrites them from a hard-coded list, then reconnects to check that the new values stuck[^bc_turntag].',
       title: 'TURNTAG\'s three moves against one controller',
       frames: [
         { cap: 'It connects on port 44818 and reads the current values of the tags on its list, keeping a record.', hl: [3] },
@@ -293,7 +293,7 @@ LESSON({
         title: 'The same three moves against a simulated controller (Python; made-up tags)', lang: 'py',
         body: `plc = {"PUMP2_RUN": 0, "HI_LEVEL_ALARM": 85.0, "ALARM_ENABLE": 1, "MAX_PRESSURE": 120.0}\nNEW = {"PUMP2_RUN": 1, "HI_LEVEL_ALARM": 101.0, "ALARM_ENABLE": 0, "MAX_PRESSURE": 200.0}\n\nsaved = {tag: plc[tag] for tag in NEW}           # 1. record current values\nfor tag, value in NEW.items():                   # 2. overwrite from a hard-coded list\n    plc[tag] = value\nchanged = [t for t in NEW if plc[t] == NEW[t]]   # 3. reconnect and verify\nprint(len(changed), "of", len(NEW), "tags changed")      # 4 of 4 tags changed\nprint(saved["HI_LEVEL_ALARM"], "->", plc["HI_LEVEL_ALARM"])   # 85.0 -> 101.0`,
       },
-      note: 'Controllers of this kind accept tag reads and writes from any address that can reach port 44818. [[@ot-protocols]] shows why industrial protocols carry no login.',
+      note: 'Controllers of this kind accept tag reads and writes from any address that can reach port 44818. [[@ot-protocols]] shows why industrial protocols do not carry a login.',
     });
 
     st({
@@ -315,7 +315,7 @@ LESSON({
     });
 
     st({
-      text: 'Alarm and shutdown logic are what turn a fault into an inconvenience; drag the clock to {t} and switch the logic off to see why removing them, an [[attackics]] tactic called Inhibit Response Function, is the step that makes an attack dangerous.',
+      text: 'Alarm and shutdown logic catch a fault before it causes damage; drag the clock to {t} and switch the logic off to see why removing them, an [[attackics]] tactic called Inhibit Response Function, is the step that makes an attack dangerous.',
       title: 'A tank filling with a pump stuck on (made-up example)',
       state: { t: 40, alarm: true, trip: true },
       controls: [
@@ -444,17 +444,17 @@ LESSON({
     ch('Landmark incidents and what each teaches');
     const CASES = [
       { t: '2010', s: 'Stuxnet', path: 'USB drives and four Windows zero-days, then Siemens Step 7 engineering software', target: 'Siemens S7-315 PLCs driving centrifuge frequency converters', impact: 'Drive speeds pushed to 1,410 Hz, then 2 Hz, then 1,064 Hz; centrifuge damage widely reported', lesson: 'Air gaps get crossed by USB drives and contractors; malware can hide its changes from the engineers.', src: 'symantec', route: 'office' },
-      { t: '2015', s: 'Ukraine blackout', path: 'Stolen passwords, VPN, the operators\' own control software', target: 'Breakers at three distribution companies', impact: 'About 225,000 customers without power', lesson: 'Legitimate tools are enough; attackers also attack the recovery.', src: 'ua15', route: 'remote' },
-      { t: '2016', s: 'Industroyer, Kyiv', path: 'Inside the utility\'s network; malware that speaks grid protocols', target: 'A transmission substation', impact: 'Part of Kyiv without power for about an hour', lesson: 'Normal protocol commands are the weapon, so defenders must watch the protocol itself.', src: 'eset_ind', route: 'office' },
+      { t: '2015', s: 'Ukraine blackout', path: 'Stolen passwords, VPN, the operators\' own control software', target: 'Breakers at three distribution companies', impact: 'About 225,000 customers without power', lesson: 'Attackers can do damage with the operators\' own tools, and they may also attack the recovery.', src: 'ua15', route: 'remote' },
+      { t: '2016', s: 'Industroyer, Kyiv', path: 'Inside the utility\'s network; malware that speaks grid protocols', target: 'A transmission substation', impact: 'Part of Kyiv without power for about an hour', lesson: 'The attack used normal protocol commands, so defenders must watch the protocol traffic itself.', src: 'eset_ind', route: 'office' },
       { t: '2017', s: 'TRITON', path: 'Corporate network to the safety system\'s engineering workstation', target: 'Triconex safety controllers at a petrochemical plant in the Middle East', impact: 'Controllers tripped safe; the plant shut down', lesson: 'Safety systems are targets; keep them on their own network with the key switch in RUN.', src: 'triton', route: 'office' },
       { t: '2021', s: 'Oldsmar (claim)', path: 'Claimed: TeamViewer on a plant computer', target: 'Claimed: sodium hydroxide dose', impact: 'No harm; in 2023 the FBI said it could not confirm an intrusion', lesson: 'Early public claims can be wrong; the weak remote access was real either way.', src: 'oldsmar', route: 'remote' },
       { t: '2021', s: 'Colonial Pipeline', path: 'Legacy VPN profile with a password and no one-time code', target: 'Office (IT) systems only', impact: '5,500 miles of pipeline stopped for five days', lesson: 'IT ransomware stops OT when the operator cannot rule out spread.', src: 'blount', route: 'remote' },
       { t: '2022', s: 'PIPEDREAM', path: 'Toolkit for use once inside an OT network', target: 'Schneider and OMRON PLCs, OPC UA servers', impact: 'None: found before use', lesson: 'State attackers build reusable capability before they need it.', src: 'aa22', route: 'office' },
-      { t: '2023', s: 'Aliquippa, PA', path: 'Unitronics PLC on the internet, port 20256, default password 1111', target: 'A water booster station', impact: 'Screen defaced; station run by hand', lesson: 'A default password on an internet-facing device is an open door.', src: 'cbs_aliq][^unitronics][^aa23', route: 'direct' },
-      { t: '2024', s: 'FrostyGoop, Lviv', path: 'Internet-exposed router, then a flat network to the controllers', target: 'ENCO heating controllers over Modbus TCP', impact: 'Heating lost to over 600 apartment buildings for almost two days in sub-zero weather', lesson: 'A plain protocol on a flat network needs no exotic exploit.', src: 'frosty', route: 'direct' },
+      { t: '2023', s: 'Aliquippa, PA', path: 'Unitronics PLC on the internet, port 20256, default password 1111', target: 'A water booster station', impact: 'Screen defaced; station run by hand', lesson: 'Anyone who finds an internet-facing device that still has its default password can log in.', src: 'cbs_aliq][^unitronics][^aa23', route: 'direct' },
+      { t: '2024', s: 'FrostyGoop, Lviv', path: 'Internet-exposed router, then a flat network to the controllers', target: 'ENCO heating controllers over Modbus TCP', impact: 'Heating lost to over 600 apartment buildings for almost two days in sub-zero weather', lesson: 'On a flat network, ordinary protocol commands can reach the controllers without any special exploit.', src: 'frosty', route: 'direct' },
       { t: '2025', s: 'Poland, renewables', path: 'FortiGate VPNs without MFA; RTU accounts named "Default"', target: 'Over 30 wind and solar sites and a heat-and-power plant', impact: 'Grid communication lost at the farms; a wiper at the plant was blocked by EDR', lesson: 'Reusing the same accounts and passwords across many small sites, which CERT Polska calls common in the industry, means one stolen login could unlock them all.', src: 'certpl', route: 'remote' },
-      { t: '2026', s: 'July water waves', path: 'Controllers that answered from the internet', target: 'Over 2,000 Rockwell PLCs; over 100 US water utilities', impact: 'Lockouts, pressure loss, manual operation, boil-water advisories', lesson: 'Disruption at scale depends on exposure, not skill.', src: 'bc_turntag', route: 'direct' },
-      { t: '2026', s: 'French supermarkets', path: 'Refrigeration controllers on the internet with weak passwords', target: 'Danfoss, Copeland and Dixell controllers at about 700 stores', impact: 'Spoiled stock and at least 15 fires', lesson: 'Anything with a controller is OT, including fridges.', src: 'consilium', route: 'direct' },
+      { t: '2026', s: 'July water waves', path: 'Controllers that answered from the internet', target: 'Over 2,000 Rockwell PLCs; over 100 US water utilities', impact: 'Lockouts, pressure loss, manual operation, boil-water advisories', lesson: 'How many controllers answer from the internet decides how many victims one simple script can reach.', src: 'bc_turntag', route: 'direct' },
+      { t: '2026', s: 'French supermarkets', path: 'Refrigeration controllers on the internet with weak passwords', target: 'Danfoss, Copeland and Dixell controllers at about 700 stores', impact: 'Spoiled stock and at least 15 fires', lesson: 'Refrigeration controllers in shops are OT too.', src: 'consilium', route: 'direct' },
     ];
     st({
       text: 'Each landmark incident teaches one lesson that still applies; click an incident to see how the attackers got in, what they hit, what happened and what to take from it.',
@@ -535,7 +535,7 @@ LESSON({
     // ------------------------------------------------------------------ chapter 4: IT ransomware stops OT
     ch('Why ransomware in the office stops a pipeline');
     const COL = [
-      { t: 'Apr 29', s: 'Login to a legacy VPN profile with a password, no one-time code', src: 'carmakal' },
+      { t: 'Apr 29', s: 'Login to a legacy VPN profile with a password and without a one-time code', src: 'carmakal' },
       { t: 'May 7, ~05:00', s: 'Ransom note found on an IT system', src: 'blount' },
       { t: 'May 7, 06:10', s: 'All 5,500 miles of pipeline shut down, in about 15 minutes', src: 'blount' },
       { t: 'May 7–12', s: 'Staff move fuel by hand where possible and drive the line', src: 'blount' },
@@ -591,7 +591,7 @@ LESSON({
       state: { d: 2 },
       controls: [{ k: 'd', type: 'range', min: 0, max: 3, step: 1, label: 'Deepest level reached', fmt: (v) => ['Level 4', 'Level 3', 'Level 2', 'Level 1'][v] }],
       calc: (s) => ({ hit: PURDUE[s.d].hit }),
-      cap: 'Deepest effect: **{hit}**. Dragos found ransomware incidents being labelled "IT only" because responders saw Windows and missed that it ran SCADA software or an engineering workstation[^dragos_yir].',
+      cap: 'Deepest effect: **{hit}**. Dragos found ransomware incidents being labeled "IT only" because responders saw Windows and missed that it ran SCADA software or an engineering workstation[^dragos_yir].',
       draw: (f, s) => Layers(PURDUE.map((l, i) => ({ ...l, cls: i <= Math.min(s.d, 2) ? 'acc' : i === 3 ? 'blu' : '' })), { width: 420, lw: 170, bh: 56, cuts: [{ at: 1, label: 'IT–OT boundary', cls: 'blu' }] }),
     });
 
@@ -648,7 +648,7 @@ LESSON({
       stux: { name: 'Stuxnet', m: { TA0108: 'T0847 Replication Through Removable Media', TA0103: 'T0851 Rootkit', TA0106: 'T0836 Modify Parameter', TA0105: 'T0879 Damage to Property' } },
     };
     st({
-      text: 'In [[attackics]], two of the 12 tactics have no equivalent in IT: Inhibit Response Function (stop alarms and safety systems from reacting) and Impair Process Control (change what the process does); pick an attack to see where it falls[^mitre_ics].',
+      text: 'In [[attackics]], two of the 12 tactics do not have an equivalent in IT: Inhibit Response Function (stop alarms and safety systems from reacting) and Impair Process Control (change what the process does); pick an attack to see where it falls[^mitre_ics].',
       title: 'ATT&CK for ICS tactics, with one technique per tactic used',
       state: { a: 'wave2' },
       controls: [{ k: 'a', type: 'choice', label: 'Attack', options: Object.entries(MAP).map(([k, v]) => [k, v.name]) }],
@@ -687,7 +687,7 @@ LESSON({
       ['LA Metro, Mar 2026', 'Gambit Security (private firm): Iranian state; FBI declined comment', { s: 'vendor assessment', cls: '' }],
       ['Ships, 2026', 'US officials, anonymously: investigating possible Iranian link', { s: 'under investigation', cls: 'acc' }],
     ];
-    const ATTW = ['The advisory says the authoring agencies "assess" the group is Iranian-affiliated and notes prior reporting on CyberAv3ngers, also known as Shahid Kaveh[^aa26].', 'NPR: "The federal government has not accused any specific group or nation"; Dragos sees technical overlap with CyberAv3ngers but no clear link[^npr_water].', 'The EU Council listed Shahid Kaveh, Hamid Reza Lashgarian, head of the IRGC\'s Electronic and Cyber Centre, and two of Shahid Kaveh\'s leading officers on December 14, 2026[^consilium].', 'Reuters: Gambit tied a server holding Metro\'s stolen data to a known Iranian operation; Metro said it "will not speculate"[^metro].', 'NPR cites a US official, a former military cyber operator and an industry executive[^npr_ships].'];
+    const ATTW = ['The advisory says the authoring agencies "assess" the group is Iranian-affiliated and notes prior reporting on CyberAv3ngers, also known as Shahid Kaveh[^aa26].', 'NPR: "The federal government has not accused any specific group or nation"; Dragos sees technical overlap with CyberAv3ngers but does not see a clear link[^npr_water].', 'The EU Council listed Shahid Kaveh, Hamid Reza Lashgarian, head of the IRGC\'s Electronic and Cyber Centre, and two of Shahid Kaveh\'s leading officers on December 14, 2026[^consilium].', 'Reuters: Gambit tied a server holding Metro\'s stolen data to a known Iranian operation; Metro said it "will not speculate"[^metro].', 'NPR cites a US official, a former military cyber operator and an industry executive[^npr_ships].'];
     st({
       text: 'An analyst writes attribution as "who says so, with what evidence": in 2026 France and the EU formally named an Iranian unit for the French fridge attacks, while the larger US water attacks remained officially unattributed.',
       title: 'Attribution status, December 2026',

@@ -97,7 +97,7 @@ LESSON({
   defs: {
     qubit: ['qubit', 'quantum bit', 'The basic unit of a quantum computer. Its state is a pair of amplitudes for 0 and 1; measuring it gives 0 or 1 with probabilities equal to the squared amplitudes. n qubits carry 2^{n} amplitudes, but a measurement returns only one n-bit answer.'],
     amplitude: ['amplitude', 'quantity', 'A number, possibly negative or complex, attached to each possible outcome of a quantum state. Amplitudes add like waves: equal and opposite ones cancel. The probability of an outcome is the square of its amplitude\'s size.'],
-    interference: ['interference', 'quantum effect', 'Amplitudes from different computational paths adding up or cancelling. Quantum algorithms arrange the computation so that paths to wrong answers cancel and paths to the right answer add up.'],
+    interference: ['interference', 'quantum effect', 'Amplitudes from different computational paths adding up or canceling. Quantum algorithms arrange the computation so that paths to wrong answers cancel and paths to the right answer add up.'],
     logical: ['logical qubit', 'quantum computing term', 'A reliable qubit built from many error-prone physical qubits using quantum error correction. Cryptographic attacks are estimated in logical qubits; hardware is built from physical ones, often hundreds per logical qubit.'],
     crqc: ['CRQC', 'quantum computing term', 'A cryptographically relevant quantum computer: one large and reliable enough to run Shor\'s algorithm against real RSA or elliptic-curve keys. None exists as of December 2026.'],
     shor: ['Shor\'s algorithm', 'quantum algorithm', 'Peter Shor\'s 1994 quantum algorithm that factors integers and computes discrete logarithms in polynomial time by finding the period of a function. It breaks RSA, Diffie-Hellman and elliptic-curve cryptography.'],
@@ -409,7 +409,7 @@ LESSON({
         { cap: 'Start in 0: amplitude 1 on 0, 0 on 1.', hl: [4] },
         { cap: 'After one Hadamard gate: 0.707 on each. Measuring now would give 0 or 1 with 50% each.', hl: [6] },
         { cap: 'The second gate sends each amplitude into both outcomes: 0.5 + 0.5 arrive at 0, but 0.5 − 0.5 arrive at 1.', ms: 3200 },
-        { cap: 'Result: 0 with certainty. The 1 paths cancelled.', hl: [8] },
+        { cap: 'Result: 0 with certainty. The 1 paths canceled.', hl: [8] },
         { cap: 'Now flip the sign of the 1 part between the gates (a phase change): 0.707 and −0.707.' },
         { cap: 'The second gate now cancels the 0 paths instead: the result is 1 with certainty. Algorithms steer which answers cancel.', ms: 3200 },
       ],
@@ -449,7 +449,7 @@ LESSON({
     // ------------------------------------------------------------------ chapter 6 (detail)
     ch('Shor\'s algorithm in detail', { detail: true });
     st({
-      text: 'For a product of two odd primes, at least half of the bases a coprime to N give a usable period[^shor95]; the others fail because the period is odd or because a^{r/2} = −1 mod N, and the algorithm simply tries another a. Pick N, then click a base.',
+      text: 'For a product of two odd primes, at least half of the bases a coprime to N give a usable period[^shor95]; the others fail because the period is odd or because a^{r/2} = −1 mod N, and the algorithm tries another a. Pick N, then click a base.',
       title: 'Every base a for N, colored by outcome',
       state: { N: 21, a: 2 },
       controls: [{ k: 'N', type: 'choice', label: 'N', options: [[15, '15 = 3 × 5'], [21, '21 = 3 × 7'], [35, '35 = 5 × 7']] }],

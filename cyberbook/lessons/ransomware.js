@@ -137,13 +137,13 @@ LESSON({
         { cap: 'Akira\'s attackers often log in through a VPN that does not require [[mfa]][^cisaakira].', hl: [0] },
         { cap: 'With a [[domainadmin]] password the attacker controls every server joined to the domain.', hl: [1] },
         { cap: 'In some incidents, Akira\'s attackers had copied data out ([[exfil]]) just over two hours after getting in[^cisaakira].', hl: [2] },
-        { cap: 'Backups are deleted next, so the victim cannot simply restore.', hl: [3] },
+        { cap: 'Backups are deleted next, so the victim cannot restore from them.', hl: [3] },
         { cap: 'Encryption runs last, often at night or on a holiday, when fewer people are watching.', hl: [4] },
         { cap: 'A note in each folder gives a contact address. Akira\'s note does not state a price; the victim must make contact over Tor[^cisaakira].', hl: [5] },
         { cap: 'If talks fail, the group lists the victim with a countdown, then publishes the files.', hl: [6] },
       ],
       draw: (f) => Stages(STG, { on: f, done: true, bw: 100, perRow: 4, gap: 18 }),
-      art: { title: 'Alder County logs, condensed (example, UTC)', lang: 'log', body: '2026-12-12T02:04:51Z vpn01 auth user=jlee src=203.0.113.77 result=success mfa=none\n2026-12-12T06:04:41Z dc01  4624 logon user=ALDER\\adm_rgarcia type=3 src=10.20.250.14\n2026-12-13T04:04:10Z fs01  4688 proc=rclone.exe cmd="rclone copy \\\\FS01\\HR mega:alder-hr"\n2026-12-13T18:31:50Z bk01  job.delete user=ALDER\\itadmin job=Nightly-Servers points=31\n2026-12-14T06:09:49Z fs01  file.rename count=184212 proc=svc64.exe\n2026-12-14T06:09:50Z fs01  file.create path=\\\\FS01\\HR\\README_ALDER.txt\n2026-12-16T17:00:00Z leak  post victim="Alder County" countdown=3d' },
+      art: { title: 'Alder County logs, condensed (example, UTC)', lang: 'log', body: '2026-12-12T02:04:51Z asa01 auth user=jlee src=203.0.113.77 result=success mfa=none\n2026-12-12T06:04:41Z dc01  4624 logon user=ALDER\\adm_rgarcia type=3 src=10.20.250.14\n2026-12-13T04:04:10Z fs01  4688 proc=rclone.exe cmd="rclone copy \\\\FS01\\HR mega:alder-hr"\n2026-12-13T18:31:50Z bk01  job.delete user=ALDER\\itadmin job=Nightly-Servers points=31\n2026-12-14T06:09:49Z fs01  file.rename count=184212 proc=svc64.exe\n2026-12-14T06:09:50Z fs01  file.create path=\\\\FS01\\HR\\README_ALDER.txt\n2026-12-16T17:00:00Z leak  post victim="Alder County" countdown=3d' },
       note: '[[@intrusion|The intrusion lesson]] follows this made-up Alder County case hour by hour: the VPN login is on Friday at 18:04 Pacific time, and the encryption starts on Sunday at 22:04, 52 hours later. The log times are in UTC, 8 hours ahead of Pacific time.',
     });
 
@@ -253,8 +253,8 @@ LESSON({
     });
 
     const DESIGN = {
-      shared: { steps: ['One key encrypts every file', 'The key sits in memory or on disk'], verdict: 'Find the key, and every file opens.', cls: 'blu', act: 'Capture the memory of an infected machine before shutting it down; the key may still be in it.' },
-      server: { steps: ['The encryptor gets keys from the attacker\'s server', 'Keys pile up on that server'], verdict: 'Seize the server, and the keys go free.', cls: 'blu', act: 'A seizure frees every victim\'s key at once, as with Shade.' },
+      shared: { steps: ['One key encrypts every file', 'The key sits in memory or on disk'], verdict: 'Anyone who finds the key can open every file.', cls: 'blu', act: 'Capture the memory of an infected machine before shutting it down; the key may still be in it.' },
+      server: { steps: ['The encryptor gets keys from the attacker\'s server', 'Keys pile up on that server'], verdict: 'Seizing the server recovers every key stored on it.', cls: 'blu', act: 'A seizure frees every victim\'s key at once, as with Shade.' },
       wrap: { steps: ['A fresh key per file, locked with a public key built into the encryptor', 'Works offline and does not leave a usable key on the victim\'s side'], verdict: 'Only the attacker\'s private key decrypts.', cls: 'acc', act: 'Recovery depends on a backup, a flaw in the encryptor, or the attacker\'s private key.' },
     };
     st({
@@ -357,7 +357,7 @@ LESSON({
         { cap: 'The servers are encrypted, and the cloud sync folder copies the encrypted files over the good ones, as CISA warns can happen[^cisaguide].', hl: [6] },
       ],
       draw: (f) => Net(BKN(f), { cw: 150, rh: 116 }),
-      art: { title: 'Alder County: backup server audit log and related events (example, UTC)', lang: 'log', body: '2026-12-12T02:04:51Z vpn01 auth user=jlee result=success mfa=none\n2026-12-12T07:05:44Z dc01  4728 group.add member=ALDER\\itadmin group="Domain Admins"\n2026-12-13T18:29:58Z bk01  console.login user=ALDER\\itadmin src=10.20.31.114 result=success\n2026-12-13T18:30:21Z bk01  repository.list user=ALDER\\itadmin\n2026-12-13T18:31:50Z bk01  restorepoints.delete user=ALDER\\itadmin count=31\n2026-12-13T18:31:50Z bk01  job.delete user=ALDER\\itadmin job=Nightly-Servers\n2026-12-14T06:44:30Z sync  upload host=fs01 files=184212 content=encrypted' },
+      art: { title: 'Alder County: backup server audit log and related events (example, UTC)', lang: 'log', body: '2026-12-12T02:04:51Z asa01 auth user=jlee result=success mfa=none\n2026-12-12T07:05:44Z dc01  4728 group.add member=ALDER\\itadmin group="Domain Admins"\n2026-12-13T18:29:58Z bk01  console.login user=ALDER\\itadmin src=10.20.31.114 result=success\n2026-12-13T18:30:21Z bk01  repository.list user=ALDER\\itadmin\n2026-12-13T18:31:50Z bk01  restorepoints.delete user=ALDER\\itadmin count=31\n2026-12-13T18:31:50Z bk01  job.delete user=ALDER\\itadmin job=Nightly-Servers\n2026-12-14T06:44:30Z sync  upload host=fs01 files=184212 content=encrypted' },
     });
 
     const COPIES = (s) => [
@@ -470,7 +470,7 @@ LESSON({
     ];
     const OUT = (s) => (s.sanc ? ['Do not pay. Paying a sanctioned person can violate OFAC rules even without knowing. Call the FBI and counsel.', 'acc']
       : s.restore ? [s.stolen ? 'Restore and rebuild; there is no key to buy. Treat the theft as a data breach and notify people as the law requires.' : 'Restore and rebuild; there is nothing to buy.', 'blu']
-        : ['No clean copy. Leadership, counsel and the FBI weigh payment as a last resort; the key may be slow or broken, and stolen data stays stolen.', 'acc']);
+        : ['No clean copy. Leadership, counsel and the FBI weigh payment as a last resort; the key may be slow or broken, and paying does not get the stolen data back.', 'acc']);
     st({
       text: 'The US government strongly discourages paying, and paying a sanctioned person can violate [[ofac]] rules even if the payer did not know[^ofac]. Click a question to change its answer.',
       title: 'The questions, in the order they decide the answer',

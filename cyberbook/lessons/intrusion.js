@@ -160,7 +160,7 @@ LESSON({
         const outcome = s.mfa ? 'The stolen password fails at the MFA prompt; the only trace is one rejected login.'
           : k === 0 ? 'Contained at the moment of login: disable jlee\'s account and reset her password.'
           : k <= 3 ? 'Contained on one desktop: reset jlee\'s and the help-desk admin\'s passwords and rebuild PKS-WS-114.'
-          : k <= 5 ? 'The attacker held domain admin rights: reset every password, krbtgt twice, and check every server for back doors. Weeks of work, but no data lost.'
+          : k <= 5 ? 'The attacker held domain admin rights: reset every password, krbtgt twice, and check every server for back doors. The cleanup takes weeks, but no data is lost.'
           : k === 6 ? `${gib} GiB of HR and finance files stolen; nothing encrypted.`
           : k === 7 ? `All 380 GiB stolen; EDR removed, logs cleared and ${s.bk ? 'shadow copies' : 'backups'} deleted; nothing encrypted yet.`
           : `Every server encrypted and 380 GiB stolen. ${s.bk ? 'The isolated backups survive: weeks of restoring.' : 'No backups survive: every server is rebuilt from scratch.'}`;
@@ -272,7 +272,7 @@ reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\System\Audit" /
       choices: ['Nothing: the alarm fires before any data leaves', 'All 380 GiB of files, but nothing is encrypted', 'Everything: data stolen, backups deleted, servers encrypted'],
       a: 1,
       why: 'The alarm fires at hour 26 and the team acts at hour 38. The copy ran from hour 26 to 35, so it finished first; the backup deletion at hour 40 and the encryption at hour 52 never happen.',
-      hints: ['An alarm stops nothing by itself; the copy runs while the team gets to it.', '', 'Containment at hour 38 comes before the attacker turns on the backups at hour 40.'],
+      hints: ['An alarm does not stop anything by itself; the copy runs while the team gets to it.', '', 'Containment at hour 38 comes before the attacker turns on the backups at hour 40.'],
     });
 
     // ============================================================ chapter 2
@@ -360,7 +360,7 @@ vpn
     });
 
     st({
-      text: 'When the [[vpn|VPN]] gateway itself has an unpatched flaw, the attacker needs no password at all: exploits were the most common way in for the sixth year running in Mandiant\'s 2025 investigations, at 32% of cases[^mtrends].',
+      text: 'When the [[vpn|VPN]] gateway itself has an unpatched flaw, the attacker does not need a password at all: exploits were the most common way in for the sixth year running in Mandiant\'s 2025 investigations, at 32% of cases[^mtrends].',
       title: 'The other way in: exploiting the gateway (example)',
       frames: [
         { cap: 'The attacker scans the internet for VPN gateways that report a vulnerable software version.', ms: 2400 },
@@ -593,7 +593,7 @@ mimikatz # sekurlsa::logonpasswords
         const r = (s.bw * 3600) / 1024;
         return { gph: Math.round(r * 10) / 10, hrs: Math.round((380 / r) * 10) / 10, fires: r > s.thr, verdict: r > s.thr ? 'fires within the first hour' : 'never fires' };
       },
-      cap: (s) => (s.fires ? 'A volume alarm catches fast copying. The attacker\'s answer is to slow down, which costs time but still works.' : 'Slow copying stays under a volume alarm, so also alert on the rclone program itself and on uploads to storage services the county does not use.'),
+      cap: (s) => (s.fires ? 'A volume alarm catches fast copying. An attacker who copies more slowly than the threshold takes longer but does not set off the alarm.' : 'Slow copying stays under a volume alarm, so also alert on the rclone program itself and on uploads to storage services the county does not use.'),
       draw: (f, s) => V([
         Bars([{ label: 'Upload rate', v: s.gph, text: s.gph + ' GiB/h', cls: s.fires ? 'acc' : '' }, { label: 'Alarm threshold', v: s.thr, text: s.thr + ' GiB/h', cls: 'blu' }], { width: 220, max: 141 }),
         H([Stat(s.hrs + ' h', 'to copy 380 GiB'), Stat(s.fires ? 'alarm' : 'no alarm', s.fires ? 'in the first hour' : 'during the copy', { cls: s.fires ? 'blu' : 'acc' })], { gap: 48 }),
@@ -764,7 +764,7 @@ for host, ts, what in sorted(events, key=lambda e: to_utc(e[1])):
 
     const KC = [
       ['Reconnaissance', 'The broker picks Alder County from a pile of stolen logins.', 'watch leak and infostealer feeds for county accounts', 'keep staff from saving work passwords in home browsers'],
-      ['Weaponization', 'Nothing to build: a working password replaces a weapon.', '—', '—'],
+      ['Weaponization', 'Nothing to build: the attacker uses a working password instead of a weapon.', '—', '—'],
       ['Delivery', 'The VPN login as jlee from 203.0.113.77.', 'the new-address VPN query', 'MFA on the VPN'],
       ['Exploitation', 'None here: the VPN accepted a valid password. In a gateway attack, the exploit happens at this link.', 'alerts from the gateway vendor and threat feeds', 'patch the gateway'],
       ['Installation', 'The itadmin account and AnyDesk on FS01.', 'alarms on 4720, 4728 and new services (7045)', 'allow only approved remote access tools'],

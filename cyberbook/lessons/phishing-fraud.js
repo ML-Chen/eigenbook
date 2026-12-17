@@ -335,7 +335,7 @@ LESSON({
         { cap: 'MAIL FROM gives the envelope sender, where bounces go: here the attacker\'s own domain, bulk-mail.example, whose SPF record lists this server[^rfc7208].', hl: [3] },
         { cap: 'RCPT TO names the recipient, the county\'s accounts payable mailbox.', hl: [5] },
         { cap: 'After DATA, the message text arrives, and its From line names billing@oaklinepaving.example. The server typed that line like any other text.', hl: [9] },
-        { cap: 'Without DMARC, the county\'s server has no rule that connects the From domain to the checked envelope domain, so it accepts the message.', hl: [15] },
+        { cap: 'Without DMARC, the county\'s server does not have a rule that connects the From domain to the checked envelope domain, so it accepts the message.', hl: [15] },
       ],
       draw: (f) => Seq(SMTP_LANES, SMTP_MSGS.slice(0, f + 1), f, { gx: 230 }),
       art: { title: 'SMTP session (C = sending server, S = county MX)', lang: 'log', body: SMTP.join('\n') },
@@ -753,7 +753,7 @@ LESSON({
         const d = (s.dom || '').toLowerCase(), rows = KNOWN.map((k) => { const n = lev(d, k); return [k, n, n === 0 ? 'known sender' : n <= 2 ? 'LOOKALIKE' : '-']; });
         return { rows, hit: rows.find((r) => r[2] === 'LOOKALIKE'), known: rows.find((r) => r[1] === 0) };
       },
-      cap: (s) => (s.known ? 'An exact match: this is a known sender. That says nothing about whether its mailbox was taken over.' : s.hit ? `**Flagged:** ${s.dom || ''} is ${s.hit[1]} edit${s.hit[1] > 1 ? 's' : ''} from ${s.hit[0]}. A filter can add a warning banner or hold the message for review.` : 'Not close to any known domain by this measure. Lookalikes that add words ("oakline-paving-billing") need other checks, such as how recently the domain was registered.'),
+      cap: (s) => (s.known ? 'An exact match: this is a known sender. A match says nothing about whether the sender\'s mailbox was taken over.' : s.hit ? `**Flagged:** ${s.dom || ''} is ${s.hit[1]} edit${s.hit[1] > 1 ? 's' : ''} from ${s.hit[0]}. A filter can add a warning banner or hold the message for review.` : 'Not close to any known domain by this measure. Lookalikes that add words ("oakline-paving-billing") need other checks, such as how recently the domain was registered.'),
       draw: (f, s) => Table([['Known domain', 'Edits', 'Verdict'], ...s.rows.map(([k, n, v]) => [{ s: k, mono: true }, { s: String(n), mono: true }, { s: v, cls: v === 'LOOKALIKE' ? 'acc' : v === 'known sender' ? 'blu' : 'off' }])], { colW: [210, 60, 150], size: 12.5 }),
       art: {
         title: 'Python: flag domains within two edits of a known one',
@@ -857,7 +857,7 @@ LESSON({
       choices: ['Alder County, because the hostname starts with login.alder-county.example', 'Whoever registered account-verify.example', 'Nobody: the link will not open'],
       a: 1,
       why: 'Hostnames are read from the right: login.alder-county.example.account-verify.example is a subdomain of account-verify.example, and its owner can create any subdomain it likes.',
-      hints: ['The left part of a hostname is chosen freely by whoever owns the right part.', '', 'The link is valid; it just leads somewhere else.'],
+      hints: ['The left part of a hostname is chosen freely by whoever owns the right part.', '', 'The link is valid; it leads to a different site.'],
     });
 
     // ================================================================ 4
@@ -1071,7 +1071,7 @@ LESSON({
         { k: 'nested', type: 'toggle', label: 'Each service\'s record includes one more record' },
       ],
       calc: (s) => { const total = 1 + s.n * (s.nested ? 2 : 1); return { total, res: total > 10 ? 'permerror' : 'within the limit of 10' }; },
-      cap: (s) => `The full record needs ${s.total} lookups: one for mx and ${s.nested ? 'two' : 'one'} for ${s.n === 1 ? 'the one service' : 'each of the ' + s.n + ' services'}. ${s.total > 10 ? 'That is over 10, so any check that has to go past the tenth lookup, including every check of an address the record does not list, ends in permerror.' : 'That is within the limit.'} Terms such as ip4, ip6 and all need no lookup.`,
+      cap: (s) => `The full record needs ${s.total} lookups: one for mx and ${s.nested ? 'two' : 'one'} for ${s.n === 1 ? 'the one service' : 'each of the ' + s.n + ' services'}. ${s.total > 10 ? 'That is over 10, so any check that has to go past the tenth lookup, including every check of an address the record does not list, ends in permerror.' : 'That is within the limit.'} Terms such as ip4, ip6 and all do not need a lookup.`,
       draw: (f, s) => Scale({ min: 0, max: 26, width: 440, bands: [{ from: 0, to: 10, label: 'allowed', cls: 'blu' }, { from: 10, to: 26, label: 'permerror', cls: 'acc' }], marks: [{ v: s.total, label: s.total + ' lookups', cls: s.total > 10 ? 'acc' : 'blu' }], ticks: [0, 5, 10, 15, 20, 25] }),
       art: {
         title: 'Python: count the DNS-lookup terms',

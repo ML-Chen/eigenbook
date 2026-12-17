@@ -9,7 +9,7 @@ const DUTY = [
   ['ir', 'Incident response and recovery', 15, 'Conducts forensic analysis of compromised systems, networks, and digital evidence to identify the scope, impact, and root cause of the incident.', '"A county calls at 2 a.m. with encrypted files. What do you do in the first hour?" (chapter 3)'],
   ['oc', 'Outreach and consultation', 15, 'Clearly communicates complex technical information in a variety of formats and forums to stakeholders and executives.', '"Rewrite this paragraph for the county administrator." (chapter 6)'],
   ['dev', 'Professional development', 5, 'Maintains expertise in the latest trends, tools, and methodologies in cybersecurity, threat intelligence, and incident response.', '"What have you learned in the last month, and from where?"'],
-  ['oth', 'Other duties (marginal)', 5, 'Performs other job-related duties as required to fulfill Cal OES\'s mission, goals and objectives.', '"Could you work in the State Operations Center during a disaster?" (chapter 7)'],
+  ['oth', 'Other duties (marginal)', 5, 'Performs other job-related duties as required to fulfill Cal OES\'s mission, goals and objectives.', '"Have you given a talk about security?" (the marginal duties include public speaking)'],
 ];
 const ROLES = [
   ['dc', 'Security analyst', 'PD-WRL-001', 'Defensive Cybersecurity', 'Responsible for analyzing data collected from various cybersecurity defense tools to mitigate risks.', 'T1112: Validate network alerts', 'nicedc', 2],
@@ -34,7 +34,7 @@ const human = (s) => {
   return `${pyFmt1(s)} seconds`;
 };
 const NUMS = [
-  ['cvss', 'CVSS', 'How severe is the flaw?', '0.0 to 10.0', '**CVSS** describes a flaw: [[first|FIRST]] calls it "an open framework for communicating the characteristics and severity of software vulnerabilities"[^cvss4]. A 9.8 says the flaw would be bad if exploited; it does not say anyone is exploiting it.'],
+  ['cvss', 'CVSS', 'How severe is the flaw?', '0.0 to 10.0', '**CVSS** describes a flaw: [[first|FIRST]] calls it "an open framework for communicating the characteristics and severity of software vulnerabilities"[^cvss4]. A base score of 9.8 says the flaw would be bad if exploited; it does not say anyone is exploiting it.'],
   ['epss', 'EPSS', 'How likely is exploitation in the next 30 days?', '0 to 1', '**EPSS** "estimates the probability a vulnerability will be exploited in the wild within the next 30 days", and [[first|FIRST]] adds that it "is not a complete risk score"[^epssfaq].'],
   ['kev', 'KEV', 'Has it been exploited in the wild?', 'listed or not', '**KEV** is CISA\'s list of flaws with a CVE ID, reliable evidence of active exploitation and a clear fix; scanning and proof-of-concept code do not count as exploitation[^kev].'],
 ];
@@ -71,7 +71,7 @@ const HUNT = [
 ];
 const VOL = ['Registers, cache', 'Routing table, ARP cache, process table, kernel statistics, memory', 'Temporary file systems', 'Disk', 'Remote logging and monitoring data', 'Physical configuration, network topology', 'Archival media'];
 const CONTACTS = [
-  ['cisa', 'CISA', '**CISA** takes reports at cisa.gov/report or (888) 282-0870, and the guide says federal agencies offer "remote assistance to identify the extent of the compromise" with containment advice[^stopr].'],
+  ['cisa', 'CISA', '**CISA** takes reports at cisa.gov/report or 1-844-Say-CISA (1-844-729-2472), and the guide says federal agencies offer "remote assistance to identify the extent of the compromise" with containment advice[^stopr].'],
   ['fbi', 'FBI field office', '**FBI field office.** The guide leaves a blank for your local field office\'s phone and email; federal threat response includes "collecting evidence and gathering intelligence; providing attribution; linking related incidents"[^stopr].'],
   ['ic3', 'IC3', '**[[ic3|IC3]]**, the FBI\'s Internet Crime Complaint Center, takes reports at ic3.gov[^stopr][^ic3].'],
   ['usss', 'Secret Service', '**US Secret Service field office**, which the guide lists beside the FBI for reporting[^stopr].'],
@@ -128,7 +128,7 @@ const SCAN = {
   passive: ['Passive monitoring', 'Devices that are communicating, often with manufacturer, part number and firmware version', 'Devices that stay silent; encrypted traffic', 'None: it does not add traffic to the network', 'Any time; a scan often takes days'],
   safe: ['"Safe" active scanning', 'What passive monitoring finds, plus details asked for in each device\'s own protocol', 'Probably silent devices, since it starts by listening', 'Low: NIST describes it as gaining information "without risk to OT operations"', 'Any time'],
   outage: ['Active scan during a planned outage', 'Every device that answers a probe', 'Devices switched off for the outage', 'Contained: the process is already stopped', 'During a planned OT outage, as NIST advises'],
-  live: ['Active scan during operation', 'Every device that answers a probe', 'Devices that do not answer probes', 'High: NIST warns it "may cause device instability or interfere with the device process state"', 'NIST advises against it'],
+  live: ['Active scan during operation', 'Every device that answers a probe', 'Devices that do not answer probes', 'High: NIST warns it "may cause device instability or interfere with the device process state"', 'Only with extreme caution; NIST prefers planned outages'],
 };
 const PATHS = [
   ['inet', 'Scan the internet and find an HMI\'s VNC port', 'Remove OT connections to the public internet'],
@@ -161,8 +161,8 @@ const COND = [
   ['f700', 'Form 700', 'The position falls under the Conflict of Interest Code, so the new hire files a Form 700 within 30 days of appointment.', 'This position is designated under the Conflict of Interest Code and is required to complete Form 700 within 30 days of appointment.'],
   ['dmv', 'Driver\'s license', 'The posting requires a valid driver\'s license and participation in the DMV Pull Program.', 'Participation in the DMV Pull Program is required. The position(s) require(s) a valid Driver\'s License (DL).'],
   ['emer', 'Emergency deployments', 'Travel for emergency operations "may be extensive in nature (weeks to months), with little advance notice".', 'Travel requirements in support of emergency operations may be extensive in nature (weeks to months), with little advance notice, and you may be required to relocate to emergency sites.'],
-  ['soq', 'Written questions', 'Applicants send a Statement of Qualifications of up to two pages answering the posting\'s prompts, which preview the interview: one asks how you "ensure the accuracy and reliability of the intelligence you produce".', 'Explain the importance of the analysis and production stage in the intelligence cycle. How do you ensure the accuracy and reliability of the intelligence you produce?'],
-  ['tele', 'Hybrid work', 'The job is at the Mather Campus with up to two remote days a week.', 'This position is located at our Mather Campus and is eligible for a hybrid work schedule which may include up to two days of remote work per week. Additional in office days may be required based on the business need.'],
+  ['soq', 'Written questions', 'Applicants send a Statement of Qualifications of up to two pages answering the posting\'s prompts, which the hiring manager reviews; the prompts are good interview practice too (this lesson\'s advice): one asks how you "ensure the accuracy and reliability of the intelligence you produce".', 'Explain the importance of the analysis and production stage in the intelligence cycle. How do you ensure the accuracy and reliability of the intelligence you produce?'],
+  ['tele', 'Hybrid work', 'The job is at the Mather Campus and is eligible for hybrid work of up to two remote days a week; more office days may be required.', 'This position is located at our Mather Campus and is eligible for a hybrid work schedule which may include up to two days of remote work per week. Additional in office days may be required based on the business need.'],
 ];
 
 LESSON({
@@ -193,13 +193,13 @@ LESSON({
     ad: ['Active Directory', 'directory service', 'Microsoft\'s directory of users, computers and groups for a Windows domain, with Kerberos logon. Example: the domain alder-county.example.'],
     aes: ['AES', 'cipher', 'Advanced Encryption Standard, the standard modern block cipher. In Kerberos, AES keys come from the password through PBKDF2 with 4,096 rounds by default, so each password guess costs far more work than with RC4. Example: encryption type 0x12, AES256.'],
     first: ['FIRST', 'organization', 'The Forum of Incident Response and Security Teams, a global association of incident response teams. It maintains CVSS, EPSS and the Traffic Light Protocol.'],
-    ic3: ['IC3', 'FBI service', 'The FBI\'s Internet Crime Complaint Center, which takes online reports of cybercrime from victims at ic3.gov. Example: a county reports a ransomware attack with the variant name and ransom note.'],
+    ic3: ['IC3', 'FBI service', 'The FBI\'s Internet Crime Complaint Center, which takes online reports of cybercrime from victims at ic3.gov. Example: a county reports a ransomware attack with the variant name and the ransom demand.'],
     calcsirs: ['Cal-CSIRS', 'reporting system', 'The California Compliance and Security Incident Reporting System, where California state entities report security incidents. The reporting rule applies to state entities, not to counties or cities.'],
-    rfc: ['RFC', 'standards document', 'Request for Comments: a numbered document published by the RFC Editor for the Internet Engineering Task Force. Some are standards and some, like RFC 3227 on evidence collection, are guidance.'],
-    ip: ['IP address', 'network address', 'The number that identifies a device on an IP network, such as 203.0.113.45. Blocking one is quick, and an intruder can move to another just as quickly.'],
+    rfc: ['RFC', 'standards document', 'Request for Comments: a numbered document in the series the RFC Editor publishes, mostly for the Internet Engineering Task Force. Some are standards; others, like RFC 3227 on evidence collection (a Best Current Practice), are guidance.'],
+    ip: ['IP address', 'network address', 'The number that identifies a device on an IP network, such as 203.0.113.45, an address reserved for documentation. Blocking one is quick, and an intruder can move to another just as quickly.'],
     vnc: ['VNC', 'remote-access software', 'Virtual Network Computing: software that shows a computer\'s screen to a remote user and passes their mouse and keyboard back. Left open to the internet with a weak password, it lets anyone operate an HMI.'],
     nist: ['NIST', 'federal agency', 'The National Institute of Standards and Technology, the US agency that publishes security guides such as SP 800-82 on OT security and the NICE Framework.'],
-    sans: ['SANS Institute', 'training company', 'A US company that runs hands-on security courses and publishes free articles, such as its introduction to ICS security and the Purdue model.'],
+    sans: ['SANS Institute', 'training company', 'A cybersecurity training company, launched in 1989, that runs hands-on courses and GIAC certifications and publishes free articles, such as its introduction to ICS security and the Purdue model.'],
     hashcat: ['hashcat', 'tool', 'A free password-cracking program that uses graphics cards to test billions of guesses a second against captured hashes and tickets.'],
     vpn: ['VPN', 'network service', 'Virtual private network: an encrypted tunnel that lets remote staff or vendors connect into an internal network. Example: a county\'s internet-facing remote-access appliance.'],
     bod: ['BOD 26-04', 'federal directive', 'CISA\'s June 2026 Binding Operational Directive "Prioritizing Security Updates Based on Risk". It binds federal civilian agencies and sets fix deadlines from four decision points: exposure, KEV status, automation and technical impact.'],
@@ -210,7 +210,7 @@ LESSON({
     confidence: ['confidence level', 'analytic term', 'How strong the evidence and reasoning behind a judgment are, usually stated as low, moderate or high. It is separate from how likely the event itself is.'],
     ach: ['analysis of competing hypotheses', 'analytic method', 'Richards Heuer\'s method: list every reasonable hypothesis, test each piece of evidence against all of them, and favor the hypothesis with the least evidence against it.'],
     diamond: ['Diamond Model', 'analysis model', 'A 2013 model of an intrusion event with four corners: adversary, capability, infrastructure and victim. An analyst starts from one known corner and "pivots" to find the others.'],
-    pyramid: ['Pyramid of Pain', 'analysis model', 'David Bianco\'s 2013 ranking of indicators by how much it costs an intruder when defenders detect them: hash values at the bottom, tactics, techniques and procedures at the top.'],
+    pyramid: ['Pyramid of Pain', 'analysis model', 'David Bianco\'s ranking of indicators (2013, revised 2014) by how much it costs an intruder when defenders detect them: hash values at the bottom, tactics, techniques and procedures at the top.'],
     sigma: ['Sigma', 'detection rule format', 'An open, vendor-neutral format for writing log detection rules in YAML that can be converted into queries for many SIEM products.'],
     sp80082: ['SP 800-82', 'NIST guide', 'NIST\'s Guide to Operational Technology (OT) Security. Revision 3, published in September 2023, is the version this lesson quotes.'],
     passive: ['passive monitoring', 'OT practice', 'Finding devices by watching the traffic already on the network, without sending anything to the devices. Example: a sensor on a switch\'s mirror port in a water plant.'],
@@ -233,7 +233,7 @@ LESSON({
     hashcat: { t: 'Hashcat v6.2.6 benchmark on the Nvidia RTX 4090', by: 'Chick3nman (GitHub gist)', d: '2022-10-14', u: 'https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd' },
     cvss4: { t: 'CVSS v4.0 Specification Document', by: 'FIRST', d: '2023-11-01', u: 'https://www.first.org/cvss/v4.0/specification-document' },
     epssfaq: { t: 'EPSS Frequently Asked Questions', by: 'FIRST', d: '2026-12-17', u: 'https://www.first.org/epss/faq' },
-    kev: { t: 'Known Exploited Vulnerabilities Catalog', by: 'CISA', d: '2026-12-17', u: 'https://www.cisa.gov/known-exploited-vulnerabilities' },
+    kev: { t: 'Reducing the Significant Risk of Known Exploited Vulnerabilities (KEV catalog criteria)', by: 'CISA', d: '2026-12-17', u: 'https://www.cisa.gov/known-exploited-vulnerabilities' },
     bod2604: { t: 'BOD 26-04: Prioritizing Security Updates Based on Risk', by: 'CISA', d: '2026-06-10', u: 'https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk' },
     stopr: { t: '#StopRansomware Guide', by: 'CISA, MS-ISAC, NSA and FBI', d: '2023-09', u: 'https://www.cisa.gov/stopransomware/ransomware-guide' },
     ic3: { t: 'Ransomware', by: 'FBI Internet Crime Complaint Center (IC3)', d: '2026-12-17', u: 'https://www.ic3.gov/CrimeInfo/Ransomware' },
@@ -254,16 +254,16 @@ LESSON({
     // ================================================================
     ch('Preparing: what the job asks and how to answer');
     st({
-      text: 'A state cyber job\'s [[dutystmt|duty statement]] lists its essential functions and the share of time each takes, so it tells you what the interview will test; click a function in this 2024 threat analyst duty statement to see a question it suggests[^duty].',
+      text: 'A state cyber job\'s [[dutystmt|duty statement]] lists its essential functions and the share of time each takes, so it is the best guide to what the interview may test, and the posting tells applicants to review it[^jc436954]; click a function in this 2024 threat analyst duty statement to see a question it suggests[^duty].',
       title: 'Essential functions of a state Cyber Threat All Source Analyst (% of time)',
       state: { d: 'pd' },
       draw: (f, s) => Bars(DUTY.map(([k, n, p]) => ({ label: n, v: p, text: p + '%', cls: s.d === k ? 'blu' : '', set: ['d', k] })), { max: 30, width: 170 }),
       cap: (s) => { const d = DUTY.find((x) => x[0] === s.d); return `**${d[1]}, ${d[2]}% of the time.** The duty statement: "${d[3]}"[^duty] A question it suggests (this lesson's example): ${d[4]}`; },
       art: { title: 'The same duty statement (excerpts)', lang: 'text', body: DUTY.map(([, n, p, t]) => `${p}% ${n}: ${t}`).join('\n') + '\nEmergency operations: "May be required to work in the State Operations Center (SOC), Regional Emergency Operations Center (REOC), Joint Field Office (JFO) ..."', hl: (s) => [DUTY.findIndex((x) => x[0] === s.d)] },
-      note: 'The position sits in the [[calcsic|California Cybersecurity Integration Center]], part of [[caloes|Cal OES]]; the duty statement was updated June 12, 2024[^duty].',
+      note: 'The position sits in the [[calcsic|California Cybersecurity Integration Center]], part of [[caloes|Cal OES]]. The duty statement, updated June 12, 2024, belongs to posting JC-436954, and its separate emergency-operations section says the analyst may work in the State Operations Center (chapter 7)[^duty][^jc436954].',
     });
     st({
-      text: 'Public-sector cyber jobs map to [[nice|NICE Framework]] work roles, and chapters 2 to 5 take four of them in turn: security analyst, incident responder, threat intelligence analyst and [[ot|OT]] security; click a role to read how NICE describes it.',
+      text: 'Public-sector cyber jobs can be mapped to [[nice|NICE Framework]] work roles, and chapters 2 to 5 take four of them in turn: security analyst, incident responder, threat intelligence analyst and [[ot|OT]] security; click a role to read how NICE describes it.',
       title: 'Four roles and their NICE work roles (click one)',
       state: { r: 'dc' },
       draw: (f, s) => {
@@ -275,7 +275,7 @@ LESSON({
       note: 'Lessons behind each role: [[@detection]] and [[@active-directory]] for analysts, [[@incident-response]] and [[@ransomware]] for responders, [[@tradecraft]] and [[@sharing]] for threat intelligence, [[@ics-basics]] and [[@ot-defense]] for OT.',
     });
     st({
-      text: 'A strong answer to any question has three parts in a fixed order: the bottom line, the evidence for it, and what you would check or do next; watch one answer to a technical question being built.',
+      text: 'This lesson\'s advice: give every answer three parts in a fixed order: the bottom line, the evidence for it, and what you would check or do next; watch one answer to a technical question being built.',
       title: 'Building an answer in three parts',
       draw: (f) => Doc('Your answer', ANSWER.map(([k, t], i) => (i === 0 ? { s: `${k}: ${t}`, b: true } : i <= f ? { s: `${k}: ${t}`, cls: i === f ? 'acc' : '' } : { s: `${k}: ${t}`, dim: true })), { width: 420, icon: 'chat' }),
       frames: [
@@ -304,17 +304,17 @@ LESSON({
         { k: 'et', type: 'choice', label: 'TicketEncryptionType', options: [[18, '0x12 AES256'], [23, '0x17 RC4']] },
         { k: 'n', type: 'range', min: 1, max: 60, step: 1, label: 'Requests from 10.30.4.22 in 2 minutes', fmt: (v) => String(v) },
       ],
-      calc: (s) => { const rc = s.et === 23; const v = !rc ? 'routine' : s.n >= 10 ? 'likely Kerberoasting: escalate' : s.n >= 3 ? 'unusual: check the account and host' : 'check which service still needs RC4'; return { v, hex: rc ? '0x17' : '0x12', name: rc ? 'RC4-HMAC' : 'AES256-CTS-HMAC-SHA1-96' }; },
+      calc: (s) => { const rc = s.et === 23; const v = s.n >= 10 ? (rc ? 'likely Kerberoasting: escalate' : 'unusual volume: check the account') : !rc ? 'routine' : s.n >= 3 ? 'unusual: check the account and host' : 'check which service still needs RC4'; return { v, hex: rc ? '0x17' : '0x12', name: rc ? 'RC4-HMAC' : 'AES256-CTS-HMAC-SHA1-96' }; },
       draw: (f, s) => Doc('4769: A Kerberos service ticket was requested', [
         { s: 'TargetUserName  jlopez@ALDER-COUNTY.EXAMPLE', mono: true },
         { s: 'ServiceName     svc-sql01', mono: true },
         { s: `TicketEncryptionType  ${s.hex} (${s.et === 23 ? 'RC4' : 'AES256'})`, mono: true, cls: s.et === 23 ? 'acc' : '' },
         { s: 'IpAddress       ::ffff:10.30.4.22', mono: true },
-        { s: `Requests from this address in 2 minutes: ${s.n}`, cls: s.n >= 10 && s.et === 23 ? 'acc' : '' },
+        { s: `Requests from this address in 2 minutes: ${s.n}`, cls: s.n >= 10 ? 'acc' : '' },
         { s: `Verdict: ${s.v}`, b: true },
       ], { width: 420, icon: 'server', tag: s.et === 23 && s.n >= 10 ? 'escalate' : 'review', tagCls: s.et === 23 && s.n >= 10 ? 'acc' : 'ink' }),
-      cap: (s) => `Microsoft lists 0x12 as AES256-CTS-HMAC-SHA1-96 and 0x17 as RC4-HMAC, the "default suite for operating systems before Windows Server 2008 and Windows Vista"[^e4769]. [[attack|ATT&CK]]\'s analytic flags RC4 service tickets and "accounts requesting an unusual number of service tickets in a short period"[^t1558]. The thresholds here (3 and 10) are this lesson\'s example; set yours from your own baseline. Now: **${s.v}**.`,
-      art: { title: 'The same rule in code (example thresholds)', lang: 'py', body: (s) => `etype = ${s.hex}  # TicketEncryptionType in event 4769\nrequests = ${s.n}  # from 10.30.4.22 in 2 minutes\nNAMES = {0x12: "AES256", 0x17: "RC4-HMAC"}\nif etype != 0x17:\n    verdict = "routine"\nelif requests >= 10:\n    verdict = "likely Kerberoasting: escalate"\nelif requests >= 3:\n    verdict = "unusual: check the account and host"\nelse:\n    verdict = "check which service still needs RC4"\nprint(NAMES[etype], "-", verdict)\n# prints ${s.et === 23 ? 'RC4-HMAC' : 'AES256'} - ${s.v}`, hl: [0, 1] },
+      cap: (s) => `Microsoft lists 0x12 as AES256-CTS-HMAC-SHA1-96 and 0x17 as RC4-HMAC, the "default suite for operating systems before Windows Server 2008 and Windows Vista"[^e4769]. [[attack|ATT&CK]]\'s analytic flags RC4 service tickets and "accounts requesting an unusual number of service tickets in a short period"[^t1558]. Volume alone also counts: intruders have roasted [[aes|AES]] tickets too, which only makes the guessing slower[^t1558]. The thresholds here (3 and 10) are this lesson\'s example; set yours from your own baseline. Now: **${s.v}**.`,
+      art: { title: 'The same rule in code (example thresholds)', lang: 'py', body: (s) => `etype = ${s.hex}  # TicketEncryptionType in event 4769\nrequests = ${s.n}  # from 10.30.4.22 in 2 minutes\nNAMES = {0x12: "AES256", 0x17: "RC4-HMAC"}\nif requests >= 10 and etype == 0x17:\n    verdict = "likely Kerberoasting: escalate"\nelif requests >= 10:\n    verdict = "unusual volume: check the account"\nelif etype != 0x17:\n    verdict = "routine"\nelif requests >= 3:\n    verdict = "unusual: check the account and host"\nelse:\n    verdict = "check which service still needs RC4"\nprint(NAMES[etype], "-", verdict)\n# prints ${s.et === 23 ? 'RC4-HMAC' : 'AES256'} - ${s.v}`, hl: [0, 1] },
       note: '[[@active-directory]] explains Kerberos tickets and the move away from RC4; [[@detection]] covers baselines and thresholds.',
     });
     st({
@@ -366,7 +366,7 @@ LESSON({
       art: { title: 'One vulnerability record (example values)', lang: 'json', body: '{"cve": "CVE-YYYY-NNNN (example)",\n "cvss": {"version": "4.0", "score": 9.3},\n "epss": {"probability_30_days": 0.02},\n "kev": {"listed": false}}', hl: (s) => [{ cvss: 1, epss: 2, kev: 3 }[s.k]] },
     });
     st({
-      text: 'Rank three alerts from one night at Alder County (made up) by clicking them in the order you would work them, then compare with an experienced analyst\'s order, which follows the four decision points of [[bod|BOD 26-04]][^bod2604].',
+      text: 'Rank three alerts from one night at Alder County (made up) by clicking them in the order you would work them, then compare with an experienced analyst\'s order, which puts first the alert that two of [[bod|BOD 26-04]]\'s four decision points, internet exposure and [[kev|KEV]] status, mark as most urgent[^bod2604].',
       title: 'Three alerts, one analyst (made up)',
       state: { o: [] },
       controls: [{ type: 'button', label: 'Start over', set: { o: [] } }],
@@ -394,7 +394,7 @@ LESSON({
     // ================================================================
     ch('Incident responder questions');
     st({
-      text: 'The classic scenario question, "files are encrypted at 2 a.m.; what do you do in the first hour?", has a published answer: [[cisa|CISA]]\'s ransomware checklist says to isolate, power down only what cannot be isolated, then triage, and to "move through the first three steps in sequence"[^stopr].',
+      text: 'A common kind of scenario question (this lesson\'s example), "files are encrypted at 2 a.m.; what do you do in the first hour?", has a published answer: [[cisa|CISA]]\'s ransomware checklist says to isolate, power down only what cannot be isolated, then triage, and to "move through the first three steps in sequence"[^stopr].',
       title: 'The first hour at Alder County (made-up times)',
       draw: (f) => Timeline(HOUR.map(([t, s]) => ({ t, s })), { upto: f, on: f, width: 440 }),
       frames: [
@@ -409,7 +409,7 @@ LESSON({
       note: '[[@ransomware]] explains how these intrusions unfold; [[@incident-response]] covers the response plan itself; [[@tabletop]] rehearses a whole incident.',
     });
     st({
-      text: 'Interviewers listen for mistakes as much as for steps: click each sentence of this candidate\'s answer (made up) to see how an experienced responder would score it.',
+      text: 'Expect an interviewer to notice mistakes as well as missing steps (this lesson\'s advice): click each sentence of this candidate\'s answer (made up) to see how an experienced responder would score it.',
       title: 'A candidate\'s answer to the 2 a.m. question (made up; click a sentence)',
       state: { c: 0 },
       view: (f, s) => CRIT.map(([t, ok], i) => {
@@ -456,7 +456,7 @@ LESSON({
     });
     q({
       q: 'The county administrator asks you at 3 a.m.: "Should we pay?" Answer in three sentences.',
-      a: 'That decision belongs to the administrator with county counsel, and the FBI does not support paying, because payment "doesn\'t guarantee you or your organization will get any data back" and encourages more attacks[^ic3]. Before anyone decides, we will ask federal law enforcement whether a decryptor exists for this variant and confirm what the offline backups can restore[^stopr]. I will bring the list of affected systems and a restore estimate by 6 a.m.',
+      a: 'That decision belongs to county leadership with county counsel, not to the response team, and the FBI does not support paying, because payment "doesn\'t guarantee you or your organization will get any data back" and encourages more attacks[^ic3]. Before anyone decides, we will ask federal law enforcement whether a decryptor exists for this variant and confirm what the offline backups can restore[^stopr]. I will bring the list of affected systems and a restore estimate by 6 a.m.',
       why: 'The answer gives the bottom line, the evidence and a next step with a time, and it keeps the decision with the people who own it.',
     });
 
@@ -472,12 +472,12 @@ LESSON({
         { k: 'direct', type: 'toggle', label: 'You examined the logs yourself' },
         { k: 'assume', type: 'toggle', label: 'Rests on an untested assumption' },
       ],
-      calc: (s) => { const i = icdOf(s.p), sc = (s.two ? 1 : 0) + (s.direct ? 1 : 0) - (s.assume ? 1 : 0); return { term: ICD[i][0], rng: `${String(ICD[i][2]).padStart(2, '0')}–${ICD[i][3]}%`, conf: sc >= 2 ? 'high' : sc === 1 ? 'moderate' : 'low', row: i }; },
+      calc: (s) => { const i = icdOf(s.p), sc = (s.two ? 1 : 0) + (s.direct ? 1 : 0) - (s.assume ? 1 : 0); return { term: ICD[i][0], rng: `${String(ICD[i][2]).padStart(2, '0')}–${String(ICD[i][3]).padStart(2, '0')}%`, conf: sc >= 2 ? 'high' : sc === 1 ? 'moderate' : 'low', row: i }; },
       draw: (f, s) => V([
-        Table([['Likelihood words', 'Alternative', 'Range'], ...ICD.map(([a, b, lo, hi]) => [a, b, { s: `${String(lo).padStart(2, '0')}–${hi}%`, mono: true }])], { colW: [150, 140, 80], hi: { [s.row + 1]: 'blu' } }),
+        Table([['Likelihood words', 'Alternative', 'Range'], ...ICD.map(([a, b, lo, hi]) => [a, b, { s: `${String(lo).padStart(2, '0')}–${String(hi).padStart(2, '0')}%`, mono: true }])], { colW: [150, 140, 80], hi: { [s.row + 1]: 'blu' } }),
         Doc('Your two sentences', [`We assess it is ${s.term} (${s.rng}) that GreyHeron Front also attacked Pine Hollow.`, `We have ${s.conf} confidence in this judgment.`], { width: 380, icon: 'doc' }),
       ], { gap: 12, align: 'left' }),
-      cap: (s) => `[[icd203|ICD 203]] says products "must not combine a confidence level and a degree of likelihood" in the same sentence, because likelihood describes the event and confidence describes the basis for the judgment[^icd203]. The confidence rule here (count the evidence, subtract untested assumptions) is this lesson's example, not ICD 203's; now it gives **${s.conf}**. The ranges overlap at their edges in ICD 203 itself.`,
+      cap: (s) => `[[icd203|ICD 203]] says products "must not combine a confidence level and a degree of likelihood" in the same sentence, because likelihood describes the event and confidence describes the basis for the judgment[^icd203]. The confidence rule here (count the evidence, subtract untested assumptions) is this lesson's example, not ICD 203's; now it gives **${s.conf}**. The ranges overlap at their edges in ICD 203 itself. GreyHeron Front and Pine Hollow are made up, from the tabletop scenario.`,
       art: { title: 'The mapping in code', lang: 'py', body: (s) => `ICD = [("almost no chance", 1, 5),\n       ("very unlikely", 5, 20),\n       ("unlikely", 20, 45),\n       ("roughly even chance", 45, 55),\n       ("likely", 55, 80),\n       ("very likely", 80, 95),\n       ("almost certain", 95, 99)]\np = ${s.p}  # your estimate, in percent\nterm = next(w for w, lo, hi in ICD\n            if lo <= p <= hi)\n# example rule: evidence minus assumptions\nscore = ${s.two ? 1 : 0} + ${s.direct ? 1 : 0} - ${s.assume ? 1 : 0}\nif score >= 2:\n    conf = "high"\nelif score == 1:\n    conf = "moderate"\nelse:\n    conf = "low"\nprint(term)\nprint(conf)\n# prints ${s.term}\n# prints ${s.conf}`, hl: [7, 11] },
       note: '[[@tradecraft]] covers analytic standards and how to write an assessment.',
     });
@@ -509,7 +509,7 @@ LESSON({
         const cell = (v, on) => ({ s: { C: 'fits', I: 'against', N: 'neutral' }[v], cls: !on ? 'off' : v === 'I' ? 'acc' : '', b: v === 'I' && on });
         return Table([['Evidence', ...HYP], ...ACH.map(([k, t, v]) => [{ s: t, cls: s[k] ? '' : 'off' }, ...v.map((x) => cell(x, s[k]))]), [{ s: 'Evidence against', b: true }, ...s.inc.map((n) => ({ s: String(n), b: true, mono: true }))]], { colW: [160, 90, 90, 70], size: 12 });
       },
-      cap: (s) => `With this evidence, ${s.lead.length === 3 ? 'every hypothesis has the same amount of evidence against it' : 'the hypothesis with the least evidence against it is ' + s.lead.map((h) => h.toLowerCase()).join(' and ')}. The default password fits all three hypotheses, so in Heuer\'s term it does not have "diagnosticity"; he tells analysts to try to disprove hypotheses rather than prove them[^heuer]. The [[plc|PLC]] edit is diagnostic: the 2025 [[hacktivist]] advisory describes changes made through [[hmi|HMI]] screens[^aa25343], while the 2026 PLC advisory describes edited PLC logic[^aa26097].`,
+      cap: (s) => `With this evidence, ${s.lead.length === 3 ? 'every hypothesis has the same amount of evidence against it' : s.lead.length === 2 ? 'two hypotheses tie for the least evidence against them: ' + s.lead.map((h) => h.toLowerCase()).join(' and ') : 'the hypothesis with the least evidence against it is ' + s.lead[0].toLowerCase()}. The default password fits all three hypotheses, so in Heuer\'s term it does not have "diagnosticity"; he tells analysts to try to disprove hypotheses rather than prove them[^heuer]. The [[plc|PLC]] edit is diagnostic: the 2025 [[hacktivist]] advisory describes changes made through [[hmi|HMI]] screens[^aa25343], while the 2026 PLC advisory describes edited PLC logic[^aa26097].`,
       art: { title: 'Counting evidence against each hypothesis', lang: 'py', body: (s) => `hyp = ["hacktivist", "state", "insider"]\n# C = fits, I = against, N = neutral\nmatrix = {\n${ACH.map(([k, t, v]) => `    "${k}": "${v.join('')}",  # ${s[k] ? 'used' : 'off'}`).join('\n')}\n}\nused = [${ACH.filter(([k]) => s[k]).map(([k]) => `"${k}"`).join(', ')}]\nagainst = [0, 0, 0]\nfor e in used:\n    for j, mark in enumerate(matrix[e]):\n        if mark == "I":\n            against[j] += 1\nfor h, n in zip(hyp, against):\n    print(h, n)\n# prints hacktivist ${s.inc[0]}\n# prints state ${s.inc[1]}\n# prints insider ${s.inc[2]}` },
     });
     st({
@@ -541,7 +541,7 @@ LESSON({
       note: 'The [[sigma|Sigma]] rule catches the behavior whatever address or file hash the intruder uses next. [[@detection]] covers detection engineering.',
     });
     q({
-      q: 'Alder County IT receives a report marked TLP:AMBER+STRICT. Can it forward the report to the school districts it provides IT services to?',
+      q: 'Alder County IT receives a report marked TLP:AMBER+STRICT. Can it forward the report to the school districts whose networks it monitors and secures?',
       choices: ['Yes: under TLP, organizations it serves count as its clients.', 'No: AMBER+STRICT limits sharing to the receiving organization; ask the source for permission first.', 'Yes, if the source\'s name is removed first.'],
       a: 1,
       why: 'FIRST: TLP:AMBER allows sharing "within their organization and its clients", but "TLP:AMBER+STRICT restricts sharing to the organization only"[^tlp].',
@@ -556,7 +556,7 @@ LESSON({
     // ================================================================
     ch('OT security questions');
     st({
-      text: 'The usual opening [[ot|OT]] question, "how is OT security different from IT security?", has a short answer from [[nist|NIST]]: in OT, "human safety is paramount, followed by protection of the process"; click a category to compare IT and OT[^sp80082].',
+      text: 'A common [[ot|OT]] question (this lesson\'s advice), "how is OT security different from IT security?", has a short answer from [[nist|NIST]]: in OT, "human safety is paramount, followed by protection of the process"; click a category to compare IT and OT[^sp80082].',
       title: 'IT and OT compared, from NIST SP 800-82r3 Table 1',
       state: { c: 'risk' },
       controls: [{ k: 'c', type: 'choice', label: 'Category', options: ITOT.map((r) => [r[0], r[1]]) }],
@@ -605,7 +605,7 @@ LESSON({
     // ================================================================
     ch('Writing questions');
     st({
-      text: 'Writing tests often hand you a vague paragraph and ask for a rewrite: put the bottom line first, replace vague words with times and numbers, and end with the action and the next update; watch one rewrite[^icd203].',
+      text: 'A writing exercise may hand you a vague paragraph to rewrite (this lesson\'s example): put the bottom line first, replace vague words with times and numbers, and end with the action and the next update; [[icd203|ICD 203]] likewise asks for the main message up front[^icd203].',
       title: 'Rewriting a paragraph for the county administrator (made up)',
       draw: (f) => (f === 0
         ? Doc('Before', VAGUE.map((t) => ({ s: t, cls: 'acc' })), { width: 420, icon: 'doc', tag: VAGUE.join(' ').split(/\s+/).length + ' words', tagCls: 'acc' })
@@ -644,11 +644,11 @@ LESSON({
       draw: (f, s) => V(COND.map(([k, n]) => Box(n, { w: 260, h: 34, size: 13, set: ['c', k], cls: s.c === k ? 'blu' : '' })), { gap: 6 }),
       cap: (s) => { const c = COND.find((x) => x[0] === s.c); return `**${c[1]}.** ${c[2]}[^jc436954] Be ready to say plainly whether you can meet it.`; },
       art: { title: 'From posting JC-436954 (verbatim)', lang: 'text', body: (s) => COND.find((x) => x[0] === s.c)[3] },
-      note: 'The duty statement for a similar position adds that the analyst may be sent to the State Operations Center or a Joint Field Office during an emergency[^duty]. [[@certifications]] covers which certifications state postings name.',
+      note: 'The posting\'s own duty statement (position 163-420-1414, working title Cyber Threat All Source Analyst) adds that the analyst may be sent to the State Operations Center or a Joint Field Office during an emergency[^duty]. [[@certifications]] covers which certifications state postings name.',
     });
     q({
       q: 'A panel asks: "You do not hold a clearance yet. Is that a problem?" Answer in two sentences, using the posting.',
-      a: 'The posting asks candidates to apply for the SECRET clearance after hire and to be able to obtain and maintain it, so not holding one today is expected[^jc436954]. I am ready to complete the background investigation forms in my first week.',
+      a: 'The posting asks candidates to apply for the SECRET clearance after hire and to be able to obtain and maintain it, so not holding one today does not rule me out, although it lists a recent active clearance as a desirable qualification[^jc436954]. I am ready to complete the background investigation forms in my first week.',
       why: 'It answers the question in the first clause, cites the posting\'s own condition and ends with an action.',
     });
   },
