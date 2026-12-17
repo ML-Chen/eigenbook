@@ -7,7 +7,7 @@ LESSON({
   card: 'The 2027 deadlines for California state entities, how to find the cryptography you run, which systems to move first, and what to ask vendors.',
   summary: 'Who must do what by when, how to inventory TLS, VPN, SSH and certificates, how to rank systems by how long their data must stay secret, and how to keep the next algorithm change cheap.',
   keyPoints: [
-    'California state entities must inventory the cryptography of priority systems by February 15, 2027, and by March 8, 2027 move public certificates off P-256 certificate-authority chains and offer [[hybrid]] post-quantum key exchange at the network edge[^tl2605].',
+    'California state entities must inventory the cryptography of priority systems by February 15, 2027, and by March 8, 2027 move public certificates off P-256 certificate-authority chains and offer [[hybrid|hybrid post-quantum key exchange]] at the network edge[^tl2605].',
     'From March 15, 2027, Chrome rejects public website certificates whose chain includes an [[ecdsa]] P-256 certificate-authority key; in December 2026 about a quarter of unexpired certificates that Chrome trusts were in such chains[^chromeblog][^ccadb].',
     'Federal deadlines follow: post-quantum key establishment for high-value systems by the end of 2030 and signatures by the end of 2031; [[nist]] deprecates RSA and elliptic curves after 2030 and has said earlier dates are coming[^eo14412][^ir8547][^nistdec3].',
     'Move first the systems whose data must stay secret longest, because traffic recorded today can be decrypted later: [[mosca|Mosca\'s inequality]] says a system is exposed when years of secrecy plus years to migrate exceed the years until a quantum computer can break it[^ir8547].',

@@ -34,10 +34,14 @@ for (const id of Object.keys(LESSONS)) {
     if (live) for (const m of s.matchAll(/(?<![{^])\{([A-Za-z_]\w*)\}(?!\})/g)) if (!(m[1] in live)) err(id, `${where}: live value {${m[1]}} is not in state or calc`);
     if (/\[\[[^\]]*$/.test(s)) err(id, `${where}: unclosed [[`);
     // a term shown by its own name, followed by the same word again: "[[edge]] devices" reads "edge device devices"
-    for (const m of s.matchAll(/\[\[([\w-]+)\]\]\s+([A-Za-z]+)/g)) {
+    // also catches a repeat a few words later: "[[hybrid]] post-quantum key exchange" reads "hybrid key exchange post-quantum key exchange"
+    for (const m of s.matchAll(/\[\[([\w-]+)\]\]((?:[\s-]+[A-Za-z]+){1,4})/g)) {
       const d = DEF[m[1]]; if (!d) continue;
-      const last = d[0].split(/\s+/).pop().toLowerCase().replace(/s$/, ''), next = m[2].toLowerCase().replace(/s$/, '');
-      if (last.length > 2 && last === next) warn(id, `${where}: "[[${m[1]}]] ${m[2]}" reads "${d[0]} ${m[2]}"; write [[${m[1]}|shorter text]] or rephrase`);
+      const norm = (w) => w.toLowerCase().replace(/s$/, '');
+      const name = d[0].split(/[\s-]+/).map(norm), after = m[2].trim().split(/[\s-]+/).map(norm);
+      const last = name[name.length - 1], tail2 = name.slice(-2).join(' ');
+      const doubled = (last.length > 2 && after[0] === last) || (name.length > 1 && after.slice(0, 4).join(' ').includes(tail2));
+      if (doubled) warn(id, `${where}: "[[${m[1]}]]${m[2]}" reads "${d[0]}${m[2]}"; write [[${m[1]}|shorter text]] or rephrase`);
     }
   };
   markup('summary', L.summary); (L.keyPoints || []).forEach((k, i) => markup(`keyPoint ${i + 1}`, k));
@@ -117,7 +121,7 @@ for (const id of Object.keys(LESSONS)) {
           if (typeof body !== 'string') { err(id, `${w}: art body must be a string`); continue; }
           const lines = body.split('\n').length;
           const hl = it.frames && it.frames[f].hl ? it.frames[f].hl : typeof it.art.hl === 'function' ? it.art.hl(S) : it.art.hl;
-          for (const h of hl || []) if (h < 0 || h >= lines) err(id, `${w} frame ${f + 1}: highlight line ${h} is outside the artifact (${lines} lines)`);
+          for (const h of hl || []) if (h < 0 || h >= lines) err(id, `${w} frame ${f + 1}: highlight line ${h} is outside the artifact (${lines} lines, numbered 0 to ${lines - 1}; hl counts from 0)`);
         }
       }
       first = false;

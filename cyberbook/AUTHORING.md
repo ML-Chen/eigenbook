@@ -82,7 +82,7 @@ st({
   title: 'What the picture shows (example values)',    // optional
   draw: (f, s) => drawable,      // SVG picture; f = frame index, s = state + calc. Or:
   view: (f, s) => htmlString,    // an HTML picture (tables of logs, a search box result); escape values with esc()
-  frames: [{ cap: 'Caption for frame 0', hl: [0, 1], ms: 2200 }, …],   // animation; hl = artifact lines to highlight
+  frames: [{ cap: 'Caption for frame 0', hl: [0, 1], ms: 2200 }, …],   // animation; hl = artifact lines to highlight, counted from 0 (the first line is 0)
   cap: 'Caption with {live} values' | (s) => 'caption',                // for non-animated steps
   state: { pace: 48, mfa: false, who: 'county' },                       // makes the step interactive
   controls: [

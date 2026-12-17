@@ -8,6 +8,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const cw = (s, size = 13, mono = false, bold = false) => [...String(s)].length * size * (mono ? 0.62 : bold ? 0.58 : 0.55);
 const kA = (k) => (k ? ` data-k="${esc(k)}"` : '');
 const tcl = (c) => (/\bacc\b/.test(c || '') ? 'accT' : /\bblu\b/.test(c || '') ? 'bluT' : /\bink\b/.test(c || '') ? 'invT' : /\boff\b/.test(c || '') ? 'dim' : '');
+// text set beside or below a shape (not inside it): an ink item gets solid ink text, not the inverted text meant for inside a filled shape
+const ocl = (c) => tcl(c).replace('invT', 'inkT');
 const popc = (c) => (/\bpop\b/.test(c || '') ? ' pop' : '');
 const mkr = (c) => (/\bacc\b/.test(c || '') ? 'cbA' : /\bblu\b/.test(c || '') ? 'cbB' : 'cbN');
 // clickable shapes: o.set = [stateKey, value] sets a value of the step's state; o.tog = stateKey flips a true/false value
@@ -88,7 +90,7 @@ function Pill(s, o = {}) {
 // Arrow(o): o.len, o.label, o.cls, o.dir ('right' | 'down' | 'left' | 'up'), o.dash
 function Arrow(o = {}) {
   const dir = o.dir || 'right', vert = dir === 'down' || dir === 'up', len = o.len || (vert ? 30 : 44);
-  const lab = o.label ? T(o.label, { size: 11, cls: 'dim ' + tcl(o.cls), k: o.k }) : null;
+  const lab = o.label ? T(o.label, { size: 11, cls: 'dim ' + ocl(o.cls), k: o.k }) : null;
   const cl = o.cls || '', da = o.dash ? ' stroke-dasharray="5 4"' : '';
   if (vert) {
     const w = Math.max(16, lab ? lab.w * 2 + 16 : 16), h = len;
@@ -237,12 +239,12 @@ function Seq(lanes, msgs, f, o = {}) {
       const yy = y + top + 22 + k * rh, cur = !o.all && k === f, cl = cur ? (m.cls || 'acc') : (m.keep || (o.all ? m.cls || '' : '')), pc = cur ? ' pop' : '';
       if (m.note != null) {
         const nx = X(m.a), lab = esc(m.note);
-        s += `<g class="${pc.trim()}"><text x="${nx}" y="${yy + 4}" text-anchor="middle" font-size="12" class="${tcl(cl) || 'dim'} bold" style="${halo}">${lab}</text></g>`;
+        s += `<g class="${pc.trim()}"><text x="${nx}" y="${yy + 4}" text-anchor="middle" font-size="12" class="${ocl(cl) || 'dim'} bold" style="${halo}">${lab}</text></g>`;
       } else if (m.self != null) {
-        s += `<g class="${pc.trim()}"><rect x="${X(m.a) - 5}" y="${yy - 10}" width="10" height="20" rx="2" class="bx ${cl}"/><text x="${X(m.a) + (m.left ? -12 : 12)}" y="${yy + 4}" text-anchor="${m.left ? 'end' : 'start'}" font-size="12" class="mono ${tcl(cl)}" style="${halo}">${esc(m.self)}</text></g>`;
+        s += `<g class="${pc.trim()}"><rect x="${X(m.a) - 5}" y="${yy - 10}" width="10" height="20" rx="2" class="bx ${cl}"/><text x="${X(m.a) + (m.left ? -12 : 12)}" y="${yy + 4}" text-anchor="${m.left ? 'end' : 'start'}" font-size="12" class="mono ${ocl(cl)}" style="${halo}">${esc(m.self)}</text></g>`;
       } else {
         const dir = m.b > m.a ? 1 : -1, x1 = X(m.a) + 4 * dir, x2 = X(m.b) - 5 * dir;
-        s += `<g class="${pc.trim()}"><path d="M${x1} ${yy} H${x2}" class="ln ${cl}"${m.ret ? ' stroke-dasharray="5 3"' : ''} marker-end="url(#${mkr(cl)})"/><text x="${(X(m.a) + X(m.b)) / 2}" y="${yy - 6}" text-anchor="middle" font-size="12" class="${m.mono === false ? '' : 'mono'} ${tcl(cl)}" style="${halo}"${kA(m.k)}>${esc(m.label)}</text></g>`;
+        s += `<g class="${pc.trim()}"><path d="M${x1} ${yy} H${x2}" class="ln ${cl}"${m.ret ? ' stroke-dasharray="5 3"' : ''} marker-end="url(#${mkr(cl)})"/><text x="${(X(m.a) + X(m.b)) / 2}" y="${yy - 6}" text-anchor="middle" font-size="12" class="${m.mono === false ? '' : 'mono'} ${ocl(cl)}" style="${halo}"${kA(m.k)}>${esc(m.label)}</text></g>`;
       }
       if (m.time) s += `<text x="${X(lanes.length - 1) + lw / 2 + 8}" y="${yy + 4}" font-size="11.5" class="mono ${cur ? 'accT' : 'dim'}">${esc(m.time)}</text>`;
     });
@@ -293,7 +295,7 @@ function Timeline(events, o = {}) {
       if (!hidden) {
         s += `<g class="${(on ? 'pop' : '') + clk(r.e)}"${actA(r.e)}>` + (clk(r.e) ? `<rect x="${x}" y="${cy}" width="${W}" height="${r.h}" class="hitbox"/>` : '') + `<text x="${x + tw}" y="${cy + 14}" text-anchor="end" font-size="12" class="mono ${on ? 'accT' : 'dim'}">${esc(r.e.t)}</text>`;
         s += `<circle cx="${x + tw + 8}" cy="${cy + 9.5}" r="${on ? 6 : 4.5}" class="dot ${cls}"/>`;
-        r.L.forEach((l, k) => { s += `<text x="${x + tx}" y="${cy + 14 + k * 18}" font-size="13.5" class="bold ${tcl(cls)}"${kA(r.e.k)}>${esc(l)}</text>`; });
+        r.L.forEach((l, k) => { s += `<text x="${x + tx}" y="${cy + 14 + k * 18}" font-size="13.5" class="bold ${ocl(cls)}"${kA(r.e.k)}>${esc(l)}</text>`; });
         r.S.forEach((l, k) => { s += `<text x="${x + tx}" y="${cy + 14 + r.L.length * 18 + k * 16}" font-size="12" class="dim">${esc(l)}</text>`; });
         s += '</g>';
       }
@@ -414,7 +416,7 @@ function Bars(items, o = {}) {
   const w = labW + W + txW, h = items.length * rh;
   const core = Raw(w, h, (x, y) => items.map((it, i) => {
     const bw = Math.max(it.v === 0 ? 0 : 2, (W * Math.abs(it.v)) / max), cls = it.cls || '';
-    return `<g class="${(popc(cls) + clk(it)).trim()}"${actA(it)}><text x="${x + labW - 8}" y="${y + i * rh + 16}" text-anchor="end" font-size="12.5" class="${tcl(cls)}"${kA(it.k)}>${esc(it.label)}</text><rect x="${x + labW}" y="${y + i * rh + 4}" width="${bw}" height="${rh - 8}" rx="2" class="bar ${cls}"/>` + (it.text != null ? `<text x="${x + labW + bw + 6}" y="${y + i * rh + 16}" font-size="12" class="mono ${tcl(cls) || 'dim'}">${esc(it.text)}</text>` : '') + '</g>';
+    return `<g class="${(popc(cls) + clk(it)).trim()}"${actA(it)}><text x="${x + labW - 8}" y="${y + i * rh + 16}" text-anchor="end" font-size="12.5" class="${ocl(cls)}"${kA(it.k)}>${esc(it.label)}</text><rect x="${x + labW}" y="${y + i * rh + 4}" width="${bw}" height="${rh - 8}" rx="2" class="bar ${cls}"/>` + (it.text != null ? `<text x="${x + labW + bw + 6}" y="${y + i * rh + 16}" font-size="12" class="mono ${ocl(cls) || 'dim'}">${esc(it.text)}</text>` : '') + '</g>';
   }).join(''));
   return o.title ? V([T(o.title, { size: 12, cls: 'dim' }), core], { gap: 6, align: 'left' }) : core;
 }
@@ -445,7 +447,7 @@ function Scale(o = {}) {
     for (const t of o.ticks || []) s += `<text x="${x + X(t)}" y="${by + 50}" text-anchor="middle" font-size="10.5" class="mono dim">${esc(fmt(t))}</text>`;
     marks.forEach((m) => {
       const cls = m.cls || 'acc', mx = x + X(m.v);
-      s += `<g class="${popc(cls).trim()}"><path d="M${mx} ${y + 18} V${by - 3}" class="ln ${cls}" marker-end="url(#${mkr(cls)})"/><text x="${mx}" y="${y + 12}" text-anchor="${mx - x < 60 ? 'start' : W - (mx - x) < 60 ? 'end' : 'middle'}" font-size="12" class="bold ${tcl(cls)}" style="${halo}">${esc(m.label)}</text></g>`;
+      s += `<g class="${popc(cls).trim()}"><path d="M${mx} ${y + 18} V${by - 3}" class="ln ${cls}" marker-end="url(#${mkr(cls)})"/><text x="${mx}" y="${y + 12}" text-anchor="${mx - x < 60 ? 'start' : W - (mx - x) < 60 ? 'end' : 'middle'}" font-size="12" class="bold ${ocl(cls)}" style="${halo}">${esc(m.label)}</text></g>`;
     });
     return s;
   });
@@ -470,7 +472,7 @@ function Grid(rowLabels, colLabels, cells, o = {}) {
 }
 // Stat(value, label, o): a big number with a label under it. o.cls colours the number
 function Stat(value, label, o = {}) {
-  const size = o.size || 34, v = T(value, { size, cls: 'stat ' + (tcl(o.cls) || ''), k: o.k }), l = Lines(label, { size: 12, center: true, maxW: o.lw || 150, cls: 'dim' });
+  const size = o.size || 34, v = T(value, { size, cls: 'stat ' + (ocl(o.cls) || ''), k: o.k }), l = Lines(label, { size: 12, center: true, maxW: o.lw || 150, cls: 'dim' });
   return V([v, l], { gap: 2 });
 }
 // Doc(title, rows, o): a document, message or screen. rows [string | {s, cls, mono, b}]; o.width (default 440), o.icon, o.tag (pill text at the right of the title bar)
