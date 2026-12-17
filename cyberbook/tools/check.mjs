@@ -12,6 +12,7 @@ const { LESSONS, G, CURRICULUM, svg } = ctx.__;
 let errors = 0, warnings = 0;
 const err = (id, m) => { errors++; console.log(`  ✗ ${id}: ${m}`); };
 const warn = (id, m) => { warnings++; console.log(`  ! ${id}: ${m}`); };
+for (const id of want) if (!LESSONS[id]) err(id, `no lesson with this id was loaded: the file must be lessons/${id}.js and call LESSON({ id: '${id}', ... })`);
 
 for (const id of Object.keys(LESSONS)) {
   if (want.length && !want.includes(id)) continue;

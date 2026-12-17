@@ -11,8 +11,9 @@ const fonts = [
   font('InstrumentSans-normal.woff2', 'Instrument Sans', '400 600', 'normal'),
   font('InstrumentSans-italic.woff2', 'Instrument Sans', '400', 'italic'),
 ].join('\n');
-// only: lesson ids to include (default: every file in lessons/)
-export const lessonFiles = (only) => readdirSync(join(here, 'lessons')).filter((f) => f.endsWith('.js') && (!only || only.includes(f.replace(/\.js$/, '')))).sort();
+// only: lesson ids to include. Default: every file in lessons/ except examples named zz-*.js (lessons/zz-sample.js is the lesson 'sample').
+const fileId = (f) => f.replace(/\.js$/, '').replace(/^zz-/, '');
+export const lessonFiles = (only) => readdirSync(join(here, 'lessons')).filter((f) => f.endsWith('.js') && (only ? only.includes(fileId(f)) : !f.startsWith('zz-'))).sort();
 export const sourceParts = (only) => [
   ['src/kit.js', rd('src/kit.js')],
   ['src/registry.js', rd('src/registry.js')],
