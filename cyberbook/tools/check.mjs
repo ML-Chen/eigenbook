@@ -85,6 +85,7 @@ for (const id of Object.keys(LESSONS)) {
       try { const S0 = { ...s0, ...(it.calc ? it.calc(s0) : {}) }; out0 = it.view ? it.view(0, S0) : svg(it.draw(0, S0)); } catch {}
       const unesc = (v) => v.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
       const seen = new Set();
+      if (!ctrls.length && /data-set=|data-tog=/.test(String(out0))) nInter++;   // a picture you can click counts as interactive
       for (const mm of String(out0).matchAll(/data-set="([^"]+)"\s+data-v="([^"]*)"|data-tog="([^"]+)"/g)) {
         if (seen.size >= 80) break;
         let next;

@@ -301,7 +301,7 @@ function renderHome() {
   if (ESSENTIALS.length) h += `<section class="ess wrap"><h2>What matters most</h2><ol>${ESSENTIALS.map((x) => `<li><a href="#${x.l}"><span>${esc(x.s)}</span><span class="el">${esc(LESSONS[x.l] ? LESSONS[x.l].title : (CURRICULUM.find((c) => c.id === x.l) || {}).title || '')}</span></a></li>`).join('')}</ol></section>`;
   for (const t of TRACKS) {
     const ls = CURRICULUM.filter((c) => c.track === t.id); if (!ls.length) continue;
-    h += `<section class="trk wrap"><h2>${esc(t.title)}<span>${ls.filter((c) => LESSONS[c.id]).length} of ${ls.length} lessons ready</span></h2><div class="cards">${ls.map((c) => {
+    h += `<section class="trk wrap"><h2>${esc(t.title)}${ls.every((c) => LESSONS[c.id]) ? '' : `<span>${ls.filter((c) => LESSONS[c.id]).length} of ${ls.length} lessons ready</span>`}</h2><div class="cards">${ls.map((c) => {
       const L = LESSONS[c.id];
       if (!L) return `<div class="card soon"><span class="ct">${esc(c.title)}</span><span class="cs">Being written.</span></div>`;
       const tot = store.get('total-' + c.id, 0), seen = store.get('seen-' + c.id, 0), pct = tot ? Math.min(100, Math.round((seen / tot) * 100)) : 0;
