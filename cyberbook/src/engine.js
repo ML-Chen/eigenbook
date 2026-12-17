@@ -53,7 +53,7 @@ function stepHtml(it, num) {
   ${hasPic ? `<figure class="fig">${it.title ? `<p class="ft">${rich(it.title)}</p>` : ''}${it.controls && it.controlsTop ? `<div class="knobs top">${it.controls.map(controlHtml).join('')}</div>` : ''}<div class="pic${it.wide ? ' wide' : ''}"></div><p class="cap" aria-live="polite"></p>
     ${nf > 1 ? `<div class="ctrls"><button type="button" data-a="prev" aria-label="Previous frame">◀</button><button type="button" data-a="play" aria-label="Play">▶</button><button type="button" data-a="next" aria-label="Next frame">▶▶</button><span class="fc"></span><span class="dots">${'<span></span>'.repeat(nf)}</span></div>` : ''}
     ${it.controls && !it.controlsTop ? `<div class="knobs">${it.controls.map(controlHtml).join('')}</div>` : ''}</figure>` : (it.controls ? `<div class="fig"><div class="knobs" style="border:0;margin:0;padding:0">${it.controls.map(controlHtml).join('')}</div><p class="cap" aria-live="polite"></p></div>` : '')}
-  ${it.art ? `<div class="art"><div class="ah"><span>${esc(it.art.title || '')}</span><span>${esc(it.art.lang || '')}</span></div><pre${it.art.lang === 'text' || it.art.wrap ? ' class="wrap"' : ''}></pre></div>` : ''}
+  ${it.art ? `<div class="art"><div class="ah"><span>${esc(it.art.title || '')}</span><span>${esc(it.art.lang || '')}</span></div><pre${it.art.lang === 'text' || it.art.wrap ? ' class="pw"' : ''}></pre></div>` : ''}
   ${it.note ? `<p class="note">${rich(it.note)}</p>` : ''}
   <div class="st-foot"><button class="mark" type="button" aria-pressed="false">Had to re-read</button></div>
 </section>`;
