@@ -94,7 +94,8 @@ st({
   calc: (s) => ({ stop: …, outcome: '…' }),    // derived values; available to text, cap, draw, view and art
   art: { title: 'VPN log (example)', lang: 'log', body: '…' | (s) => '…', hl: [2] | (s) => [...] },
   note: 'Optional small print under the step.',
-  wide: true,                    // only for pictures that must stay wide and scroll on phones
+  controlsTop: true,             // put the controls above the picture: use it when the picture or view is tall, so the controls and the top of the result are on screen together
+  wide: true,                    // only for pictures that must keep their full size and scroll sideways on phones
 });
 ```
 
