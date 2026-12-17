@@ -7,11 +7,12 @@ LESSON({
   card: 'Pick a victim and an incident and see who must be told, by when, through which channel, and which rule says so.',
   summary: 'The reporting rules, clocks and responders for a cyber incident at a California state agency, county, school district, utility, company or AI developer, as of December 2026.',
   keyPoints: [
-    'A California state entity that finds an [[incident]] must report it immediately in [[calcsirs]], update the report every 48 hours, get approval before wiping affected machines, and must not pay a ransom before it has formally consulted [[calcsic]] and the [[fbi]][^simm].',
-    'One Cal-CSIRS report reaches three offices at once: the [[ois]] at [[cdt]], Cal-CSIC and the [[cciu]][^simm][^chp].',
-    'Counties, cities, school districts, utilities and companies have no single required state report; their duties come from separate laws, such as a notice to residents whose [[pi]] was taken (within 30 days for a business), a school report when a cyberattack affects more than 500 pupils or staff, and a 15-day report to [[caloes]] for a [[frontier]]\'s [[csi]][^civ82][^civ29][^ed35266][^bp22757].',
-    'State law makes Cal-CSIC, led by Cal OES and staffed with CDT, the [[chp]] and the California Military Department, the hub of the state\'s cyber response, and its [[cirt]] "California\'s primary unit to lead cyber threat detection, reporting, and response"[^gc8586][^csicrpt].',
-    'Federal help is thinner in 2026: [[cisa]] lost about a third of its staff, [[msisac]] lost its federal funding (Cal OES now pays for free membership for California public entities), the [[slcgp]] lapsed on September 30, 2026, and the [[circia]] reporting rule is still not in force[^fnn][^cisamsisac][^caloesms][^fdd][^meritalk].',
+    'A California state entity must report an [[incident]] in [[calcsirs]] immediately, update it every 48 hours, and get approval before reimaging affected machines[^simm].',
+    'One Cal-CSIRS report reaches three offices at once: the [[ois]] at [[cdt]], [[calcsic]] and the [[cciu]][^simm].',
+    'A state entity hit by [[ransomware]] may not pay for recovery keys until it has formally consulted Cal-CSIC and the [[fbi]][^simm].',
+    'Counties, cities, schools, utilities and companies have no duty to report every incident to the state; their duties come from separate laws, mainly breach notices when [[pi]] is taken[^civ29][^civ82][^ed35266].',
+    'State law makes Cal-CSIC, led by [[caloes]] and staffed by Cal OES, CDT, the [[chp]] and the Military Department, the hub of California\'s cyber response[^gc8586][^csicrpt].',
+    'Federal help is thinner in 2026: [[cisa]] lost a third of its staff, [[msisac]] lost federal funding, the [[slcgp]] lapsed, and [[circia]] reporting is not yet in force[^fnn][^cisamsisac][^fdd][^meritalk].',
   ],
   defs: {
     calcsirs: ['Cal-CSIRS', 'reporting system', 'The online system that California state entities must use to report information security incidents. Submitting one report notifies CDT\'s Office of Information Security, Cal-CSIC and the CHP Computer Crimes Investigation Unit at once.'],
@@ -100,10 +101,10 @@ LESSON({
       } else if (s.who === 'local') {
         voluntary();
         if (pi) notice29();
-        if (w === 'ransom' || (w === 'outage' && s.hrs > 24)) add('may', 'Cal OES, through the county\'s emergency services office', 'If the attack is beyond local control', 'Local emergency proclamation and a request for state help under SEMS', 'Gov. Code 8558 counts cyberterrorism as a cause of emergencies');
+        if (w === 'ransom' || (w === 'outage' && s.hrs > 24)) add('may', 'Cal OES, through the county\'s emergency services office', 'If the attack is beyond local control', 'Local emergency proclamation and a request for state help under SEMS', 'Gov. Code 8558');
       } else if (s.who === 'school') {
         if (w === 'ransom' || w === 'outage') {
-          if (s.n > 500) add('must', 'Cal-CSIC', 'No deadline in the law', 'Report of the cyberattack', 'Ed. Code 35266 (repealed January 1, 2027 unless extended)');
+          if (s.n > 500) add('must', 'Cal-CSIC', 'No deadline in the law', 'Report of the cyberattack', 'Ed. Code 35266, expires Jan 1, 2027');
           else add('not', 'No Ed. Code 35266 report', 'Not required', '500 or fewer pupils or staff affected', 'Ed. Code 35266');
         } else if (w === 'theft') add('may', 'Cal-CSIC', 'As soon as possible', 'Report; copying alone may not meet the law\'s definition of cyberattack', 'Ed. Code 35265 and 35266');
         voluntary();
@@ -113,25 +114,25 @@ LESSON({
           add('must', 'Cal OES', 'Within 15 days of discovery', 'Cal OES reporting mechanism for frontier developers', 'Bus. & Prof. Code 22757.13 (SB 53)');
           add('must', 'Police or another appropriate authority', 'Within 24 hours, if there is an imminent risk of death or serious injury', 'Direct disclosure', 'Bus. & Prof. Code 22757.13 (SB 53)');
         }
-        if (s.who === 'iou' && w !== 'aileak') add('must', 'Electricity ISAC and CISA (power grid operators only)', 'Within 1 hour of deciding the incident is reportable', 'First notice', 'NERC CIP-008-6');
+        if (s.who === 'iou' && ['ransom', 'theft', 'outage'].includes(w)) add('must', 'Electricity ISAC and CISA (power grid operators only)', 'Within 1 hour of deciding the incident is reportable', 'First notice', 'NERC CIP-008-6');
         voluntary();
         if (pi) notice82();
       }
-      add('not', 'CISA under CIRCIA', 'Not yet required', 'Final rule still under White House review', 'CIRCIA: 72 hours for incidents, 24 hours for ransom payments once in force');
+      add('not', 'CISA under CIRCIA', 'Not yet required', 'Final rule still under White House review', 'CIRCIA: 72 h for incidents, 24 h for ransom payments, once in force');
       return R;
     };
     const KCOL = { must: 'var(--acc)', may: 'var(--blu)', not: 'var(--line2)' };
     const KLAB = { must: 'Must', may: 'Should', not: 'Not required' };
-    const card = (r) => `<div style="border:1px solid var(--line2);border-left:5px solid ${KCOL[r.kind]};border-radius:8px;padding:7px 10px;margin:0 0 7px;background:var(--card);${r.kind === 'not' ? 'opacity:.7' : ''}">`
-      + `<div style="font-size:12px;font-weight:700;color:${r.kind === 'must' ? 'var(--accT)' : r.kind === 'may' ? 'var(--bluT)' : 'var(--ink3)'}">${KLAB[r.kind]}</div>`
-      + `<div style="font-weight:600;font-size:15px;line-height:1.3">${esc(r.to)}</div>`
-      + `<div style="font-size:13.5px;color:var(--ink2);line-height:1.35"><b>When:</b> ${esc(r.when)}<br><b>How:</b> ${esc(r.how)}<br><b>Rule:</b> ${esc(r.rule)}</div></div>`;
+    const card = (r) => `<div style="border:1px solid var(--line2);border-left:5px solid ${KCOL[r.kind]};border-radius:7px;padding:5px 9px;margin:0 0 6px;background:var(--card);line-height:1.3;${r.kind === 'not' ? 'opacity:.7' : ''}">`
+      + `<div style="font-size:14.5px"><b style="color:${r.kind === 'must' ? 'var(--accT)' : r.kind === 'may' ? 'var(--bluT)' : 'var(--ink3)'}">${KLAB[r.kind]}:</b> <b>${esc(r.to)}</b></div>`
+      + `<div style="font-size:13px;color:var(--ink2)">${esc(r.when)} · ${esc(r.how)} <span style="display:inline-block;font-size:11.5px;border:1px solid var(--line2);border-radius:9px;padding:0 7px;color:var(--ink3);">${esc(r.rule)}</span></div></div>`;
 
     ch('Route an incident: who must be told, by when');
     st({
       text: 'Pick who was hit and what happened: the list shows every organization that must or should be told, by when, through which channel, and the rule that says so.',
       title: 'Incident router (California, December 2026)',
       state: { who: 'state', what: 'ransom', pi: true, n: 1200, hrs: 3 },
+      controlsTop: true,
       controls: [
         { k: 'who', type: 'choice', label: 'Victim', options: WHO },
         { k: 'what', type: 'choice', label: 'Incident', options: WHAT },
@@ -279,9 +280,9 @@ LESSON({
         { cap: 'The entity uploads its draft notice into the Cal-CSIRS incident.', hl: [] },
         { cap: 'OIS reviews the draft and must approve it before release.', hl: [] },
         { cap: 'The notice goes to each affected resident, titled "Notice of Data Breach" with five set headings, in at least 10-point type.', hl: [0, 1, 3, 5, 7, 9] },
-        { cap: 'If more than 500 Californians get the notice, a sample copy goes to the Attorney General.', hl: [] },
+        { cap: 'If more than 500 Californians get the notice, the entity submits a sample copy to the Attorney General electronically[^oag].', hl: [] },
       ],
-      draw: (f) => Seq([['Entity', null, 'building'], ['OIS', null, 'shield'], ['Residents', null, 'users'], ['Attorney General', null, 'gov']],
+      draw: (f) => Seq([['Entity', null, 'building'], ['OIS', null, 'shield'], ['Residents', null, 'users'], ['Atty. General', null, 'gov']],
         [{ a: 0, b: 1, label: 'draft notice' }, { a: 1, b: 0, label: 'approved', ret: true }, { a: 0, b: 2, label: 'Notice of Data Breach' }, { a: 0, b: 3, label: 'sample (if > 500)' }], f, { gx: 118 }),
       art: { title: 'Required title and headings (Civil Code 1798.29(d), example text)', lang: 'email', body: 'Subject: Notice of Data Breach\nWhat Happened\n  On December 14, 2026 we found ransomware on file servers.\nWhat Information Was Involved\n  Your name and Social Security number.\nWhat We Are Doing\n  We rebuilt the servers and reset all staff passwords.\nWhat You Can Do\n  Place a fraud alert with a credit reporting agency.\nFor More Information\n  Call (916) 555-0142 (example number).' },
     });
@@ -366,13 +367,13 @@ LESSON({
       state: { lvl: 3 },
       controls: [{ k: 'lvl', type: 'range', min: 0, max: 5, step: 1, label: 'Severity level', fmt: (v) => 'Level ' + v }],
       calc: (s) => ({ name: LVL[s.lvl][1], act: LVL[s.lvl][3] }),
-      cap: 'Level {lvl}, **{name}**: {act}.',
+      cap: '{lvl}, **{name}**: {act}.',
       draw: (f, s) => Table([['Level', 'Impact', 'Coordination'], ...LVL.map((l, i) => [{ s: l[0] + ' ' + l[1], b: true, set: ['lvl', i] }, { s: l[2], set: ['lvl', i] }, { s: l[3], set: ['lvl', i] }])], { colW: [92, 170, 178], size: 12, hi: { [s.lvl + 1]: 'acc' } }),
       art: { title: 'CA-ESF 18 (January 2020), escalation', lang: 'text', body: 'When a cyber incident is ... categorized as (or when it is\nescalated to) "Severe" or "Emergency" severity, Cal-CSIC\nwill notify Cal OES of the change. This will enable Cal OES to:\n - Assess the need for partial or full activation of the SOC\n - Activate statewide continuity of operations or continuity\n   of government plans\n - Assist with issuing alerts and warnings to the public', hl: (s) => (s.lvl >= 4 ? [0, 1, 2, 3, 4, 5, 6] : []) },
     });
 
     st({
-      text: 'California\'s Emergency Services Act counts cyberterrorism as a cause of a state of emergency or a local emergency, so a governor or a county can proclaim an emergency over a cyberattack and unlock emergency powers and mutual aid[^gc8558][^esf18].',
+      text: 'California\'s Emergency Services Act counts cyberterrorism as a cause of a state of emergency or a local emergency, so a governor, or a county or city, can proclaim an emergency because of a cyberattack[^gc8558][^esf18].',
       title: 'Government Code 8558 and a December 2026 example',
       draw: () => V([
         Doc('Government Code 8558 (paraphrase)', [
@@ -393,14 +394,14 @@ LESSON({
       title: 'California\'s fusion centers',
       draw: () => Net({
         nodes: {
-          stac: { at: [1, 0], icon: 'eye', label: 'STAC', sub: 'state primary fusion center', cls: 'ink' },
-          chp: { at: [0, 1], icon: 'badge', label: 'CHP', sub: 'operates' },
-          oes: { at: [1, 1], icon: 'bell', label: 'Cal OES', sub: 'operates' },
-          doj: { at: [2, 1], icon: 'gov', label: 'Department of Justice', sub: 'operates' },
+          stac: { at: [1, 1], icon: 'eye', label: 'STAC', sub: 'state primary fusion center', cls: 'ink' },
+          chp: { at: [0, 0], icon: 'badge', label: 'CHP', sub: 'operates' },
+          oes: { at: [1, 0], icon: 'bell', label: 'Cal OES', sub: 'operates' },
+          doj: { at: [2, 0], icon: 'gov', label: 'Department of Justice', sub: 'operates' },
           reg: { at: [0, 2], icon: 'users', label: 'Four regional fusion centers' },
           uasi: { at: [2, 2], icon: 'building', label: 'One major urban area fusion center' },
         },
-        links: [{ a: 'chp', b: 'stac', plain: true }, { a: 'oes', b: 'stac', plain: true }, { a: 'doj', b: 'stac', plain: true }, { a: 'stac', b: 'reg', both: true, label: 'share threat information' }, { a: 'stac', b: 'uasi', both: true }],
+        links: [{ a: 'chp', b: 'stac', plain: true }, { a: 'oes', b: 'stac', plain: true }, { a: 'doj', b: 'stac', plain: true }, { a: 'stac', b: 'reg', both: true }, { a: 'stac', b: 'uasi', both: true }],
         zones: [{ from: [0, 0], to: [2, 2], label: 'State Threat Assessment System' }],
       }, { cw: 140, rh: 106 }),
       cap: 'Fusion centers share threat information among federal, state and local agencies; the STAC can be reached at STAC@CalOES.ca.gov or (916) 636-2900[^stac].',
@@ -415,7 +416,7 @@ LESSON({
 
     // ------------------------------------------------------------ everyone else
     ch('Counties, schools, utilities and companies');
-    const LAWS = ['SIMM 5340-A', 'Civ 1798.29', 'Civ 1798.82', 'Ed 35266', 'CIP-008', 'SB 53'];
+    const LAWS = ['SIMM 5340-A', 'Civil Code 1798.29', 'Civil Code 1798.82', 'Ed. Code 35266', 'NERC CIP-008', 'SB 53'];
     const VIC = [
       ['State entity', [1, 1, 0, 0, 0, 0], 'Report in Cal-CSIRS immediately (SIMM 5340-A); notify residents whose personal information was taken (Civil Code 1798.29).'],
       ['County, city, special district, public utility', [0, 1, 0, 0, 0, 0], 'Notify residents whose personal information was taken: Civil Code 1798.29 covers local agencies. Reports to Cal-CSIC, the FBI and CISA are voluntary.'],
@@ -425,12 +426,12 @@ LESSON({
       ['Frontier AI developer', [0, 0, 1, 0, 0, 1], 'Report a critical safety incident to Cal OES within 15 days, or to authorities within 24 hours if lives are at imminent risk (SB 53), plus Civil Code 1798.82.'],
     ];
     st({
-      text: 'Only state entities have one required reporting channel; every other victim\'s duties come from separate laws, and most victims owe a breach notice only when [[pi]] was taken[^simm][^civ29][^civ82][^ed35266][^cip008][^bp22757].',
+      text: 'State entities report every incident through one required channel; other victims\' duties come from separate laws, and most of them owe a breach notice only when [[pi]] was taken[^simm][^civ29][^civ82][^ed35266][^cip008][^bp22757].',
       title: 'Which rules bind which victim: click a row',
       state: { v: 1 },
       calc: (s) => ({ duty: VIC[s.v][2] }),
       cap: '**{duty}**',
-      draw: (f, s) => Table([['Victim', ...LAWS.map((l) => ({ s: l, mono: false }))], ...VIC.map((r, i) => [{ s: r[0], b: s.v === i, set: ['v', i], cls: s.v === i ? 'acc' : '' }, ...r[1].map((x) => ({ s: x === 1 ? 'yes' : x === 2 ? 'if grid' : '', set: ['v', i], cls: x && s.v === i ? 'acc' : x ? 'blu' : '' }))])], { colW: [130, 58, 58, 58, 52, 56, 46], size: 11.5 }),
+      draw: (f, s) => Table([['Victim', 'Rules that apply'], ...VIC.map((r, i) => [{ s: r[0], b: true, set: ['v', i] }, { s: r[1].map((x, j) => (x ? LAWS[j] + (x === 2 ? ' (if grid)' : '') : '')).filter(Boolean).join(', '), set: ['v', i] }])], { colW: [180, 260], hi: { [s.v + 1]: 'acc' } }),
     });
 
     st({
@@ -443,8 +444,8 @@ LESSON({
       ],
       calc: (s) => ({ verdict: s.copy ? 'Unclear: copying alone is not in the law\'s definition of a cyberattack, so report anyway' : s.n > 500 ? 'Report required' : 'No report required (500 or fewer)' }),
       cap: '{n} people at [[alderu]]: **{verdict}**[^ed35265].',
-      draw: (f, s) => Scale({ min: 0, max: 3000, width: 440, bands: [{ from: 0, to: 500, label: 'no duty' }, { from: 500, to: 3000, label: 'report to Cal-CSIC', cls: s.copy ? 'ghost' : 'acc' }], marks: [{ v: s.n, label: s.n + ' affected', cls: s.copy ? 'blu' : s.n > 500 ? 'acc' : 'blu' }], ticks: [0, 500, 1000, 2000, 3000] }),
-      art: { title: 'Education Code 35265 and 35266', lang: 'text', body: '35265(b) "Cyberattack" means either of the following:\n (1) Any alteration, deletion, damage, or destruction of a\n     computer system, computer network, computer program, or\n     data caused by unauthorized access.\n (2) The unauthorized denial of access to legitimate users ...\n35266(a) A local educational agency shall report any\n cyberattack impacting more than 500 pupils or personnel to\n the California Cybersecurity Integration Center.\nBoth: "Repealed as of January 1, 2027"', hl: (s) => (s.copy ? [1, 2, 3] : s.n > 500 ? [6, 7, 8] : [9]) },
+      draw: (f, s) => Scale({ min: 0, max: 3000, width: 440, bands: [{ from: 0, to: 500, label: 'no duty' }, { from: 500, to: 3000, label: 'report to Cal-CSIC', cls: s.copy ? 'ghost' : 'acc' }], marks: [{ v: s.n, label: s.n + ' affected', cls: s.copy ? 'blu' : s.n > 500 ? 'acc' : 'blu' }], ticks: [0, 500, 1000, 1500, 2000, 2500] }),
+      art: { title: 'Education Code 35265 and 35266', lang: 'text', body: '35265(b) "Cyberattack" means either of the following:\n (1) Any alteration, deletion, damage, or destruction of a\n     computer system, computer network, computer program, or\n     data caused by unauthorized access.\n (2) The unauthorized denial of access to legitimate users ...\n35266(a) A local educational agency shall report any\n cyberattack impacting more than 500 pupils or personnel to\n the California Cybersecurity Integration Center.\nBoth: "Repealed as of January 1, 2027"', hl: (s) => (s.copy ? [1, 2, 3] : [5, 6, 7]) },
     });
 
     const FIELDS = [['name', 'Name: Maria Lopez'], ['ssn', 'Social Security number: ***-**-1234'], ['med', 'Diagnosis code: J45.909'], ['login', 'Portal login: email and password']];
@@ -455,7 +456,7 @@ LESSON({
       controls: [{ k: 'enc', type: 'toggle', label: 'File was encrypted and the key was not taken' }],
       calc: (s) => { const t = !s.enc && ((s.name && (s.ssn || s.med)) || s.login); return { trig: t ? 'Notice required' : 'No notice required' }; },
       cap: '**{trig}.** Address and phone number alone never trigger a notice.',
-      draw: (f, s) => Doc('Stolen file: one record (made-up)', [...FIELDS.map(([k, l]) => ({ s: (s[k] ? 'in file:   ' : 'not in file:   ') + l, tog: k, cls: s[k] ? 'acc' : '', dim: !s[k], mono: false })), 'Address: 1200 Oak St, Alder (always in file)'], { width: 440, icon: 'db', tag: s.enc ? 'encrypted' : 'plain text', tagCls: s.enc ? 'blu' : 'acc' }),
+      draw: (f, s) => Doc('Stolen file: one record (made-up)', [...FIELDS.map(([k, l]) => ({ s: (s[k] ? '[x] ' : '[ ] ') + l, tog: k, cls: s[k] ? 'acc' : '', dim: !s[k], mono: false })), '[x] Address: 1200 Oak St, Alder (always in file)'], { width: 440, icon: 'db', tag: s.enc ? 'encrypted' : 'plain text', tagCls: s.enc ? 'blu' : 'acc' }),
       art: {
         title: 'The trigger rule as code (simplified from 1798.29(g) and 1798.82(h))', lang: 'py',
         body: (s) => {
@@ -470,7 +471,7 @@ LESSON({
     st({
       text: 'A utility\'s duties depend on who owns it: an investor-owned utility follows the business breach law, a public one follows the agency law, and any operator of the bulk power grid must notify the Electricity ISAC and [[cisa]] within an hour under [[cip008]][^civ82][^civ29][^cip008].',
       title: 'Utilities: owner decides the law',
-      draw: () => Table([['Utility', 'Breach notice', 'Extra rule'], ['Investor-owned water or power company', 'Civil Code 1798.82: 30 days', 'CIP-008 if it runs bulk power grid assets'], ['City utility or water district', 'Civil Code 1798.29: without unreasonable delay', 'CIP-008 if it runs bulk power grid assets'], [{ s: 'Alder Valley Water District (made-up)', b: true }, '1798.29, as a public district', 'None for water; reports to Cal-CSIC, CISA and the FBI are voluntary']], { colW: [150, 150, 140], hi: { 3: 'blu' } }),
+      draw: () => Table([['Utility', 'Breach notice', 'Extra rule'], ['Investor-owned water or power company', 'Civil Code 1798.82: 30 days', 'CIP-008 if it runs bulk power grid assets'], ['City utility or water district', 'Civil Code 1798.29: without unreasonable delay', 'CIP-008 if it runs bulk power grid assets'], [{ s: 'Alder Valley Water District (made-up)', b: true }, '1798.29, as a public district', 'Reports to Cal-CSIC, CISA and the FBI are voluntary']], { colW: [150, 150, 140], hi: { 3: 'blu' } }),
       cap: 'In June 2026, investor-owned Cal Water said it worked with state and federal government partners after the Iran-linked Handala group claimed a breach; Mandiant found access limited to accounts on two third-party platforms[^swcalwater].',
       art: { title: 'CIP-008-6, Table R4, Part 4.2', lang: 'text', body: 'After the Responsible Entity\'s determination ... provide\ninitial notification within the following timelines:\n - One hour after the determination of a Reportable Cyber\n   Security Incident.\n - By the end of the next calendar day after determination\n   that a Cyber Security Incident was an attempt to\n   compromise a system ...\nRecipients: the E-ISAC and the NCCIC (now part of CISA).' },
     });
@@ -546,7 +547,7 @@ LESSON({
     const FED = [
       { t: 'Jan 2025 to Jan 2026', s: 'CISA loses about 1,000 staff, a third of its workforce', sub: 'it began rehiring in spring 2026' },
       { t: 'Sept 30, 2025', s: 'Federal MS-ISAC funding ends' },
-      { t: 'Sept 30, 2026', s: 'State and Local Cybersecurity Grant Program lapses, its third lapse in a year' },
+      { t: 'Sept 30, 2026', s: 'State and Local Cybersecurity Grant Program lapses, its third lapse since September 2025' },
       { t: 'Oct 1, 2026', s: 'CIRCIA final rule goes to the White House for review' },
       { t: 'Dec 12, 2026', s: 'Stopgap law funds CISA and extends CISA 2015 information-sharing protections', sub: 'both now run to March 19, 2027' },
       { t: 'Dec 31, 2026', s: 'Cal OES report to the Legislature on SLCGP spending for fiscal year 2024-25 due' },
@@ -554,8 +555,11 @@ LESSON({
     st({
       text: 'Federal cyber support for state and local governments shrank or became uncertain between 2025 and December 2026[^fnn][^cisamsisac][^fdd][^insidepriv][^hr1520][^gc8586].',
       title: 'Federal support, 2025 to 2027',
-      frames: FED.map((e, i) => ({ cap: e.s + '.' })),
-      draw: (f) => Timeline(FED, { upto: f, on: f, width: 440 }),
+      state: { upto: 5 },
+      controls: [{ k: 'upto', type: 'range', min: 0, max: 5, step: 1, label: 'Events shown' }],
+      calc: (s) => ({ last: FED[s.upto].s }),
+      cap: 'Latest shown: **{last}**.',
+      draw: (f, s) => Timeline(FED, { upto: s.upto, on: s.upto, width: 440 }),
       note: 'CISA 2015 is the Cybersecurity Information Sharing Act of 2015, which protects organizations from liability when they share threat indicators; it is not the agency.',
     });
 
@@ -595,7 +599,7 @@ LESSON({
         { cap: 'Alder County, as the owner and a local agency, sends each employee a "Notice of Data Breach" under 1798.29.' },
         { cap: 'More than 500 employees are affected, so the county also sends a sample copy to the Attorney General.' },
       ],
-      draw: (f) => Seq([['Payroll vendor', null, 'server'], ['Alder County', null, 'gov'], ['Employees', null, 'users'], ['Attorney General', null, 'doc']],
+      draw: (f) => Seq([['Vendor', null, 'server'], ['Alder County', null, 'gov'], ['Employees', null, 'users'], ['Atty. General', null, 'doc']],
         [{ a: 0, b: 0, self: 'breach found' }, { a: 0, b: 1, label: 'immediately' }, { a: 1, b: 2, label: 'notice' }, { a: 1, b: 3, label: 'sample copy' }], f, { gx: 118 }),
     });
 

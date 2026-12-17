@@ -7,8 +7,8 @@ LESSON({
   card: 'Addresses, ports, firewalls, VPNs, DNS, TCP, TLS and NAT: the mechanics under every intrusion, and the logs each one leaves.',
   summary: 'What is exposed to the internet, how a firewall decides, why VPNs are the front door, how far segmentation lets an attacker go, and what DNS, TCP, TLS and NAT show a defender.',
   keyPoints: [
-    'A service is exposed when a [[firewall]] lets an internet address reach its [[port]]; Censys rescans the whole IPv4 internet on over 100 common ports continually, so assume attackers know about an exposed RDP, SMB, VPN or [[modbus]] port within a day[^censys].',
-    'VPNs and other [[edge|edge devices]] are the front door: in Verizon\'s 2025 breach report they were 22% of the targets of exploited vulnerabilities, up from 3% a year earlier, and CISA reports that the Akira [[ransomware]] group got in through VPNs that lacked [[mfa]], mostly by exploiting known flaws[^dbir][^akira].',
+    'A service is exposed when a [[firewall]] lets an internet address reach its [[port]]; Censys continually and rapidly scans the whole IPv4 internet on over 100 common ports, so assume attackers find an exposed RDP, SMB, VPN or [[modbus]] port soon after it opens[^censys].',
+    'VPNs and other [[edge|edge devices]] are the front door: they were 22% of exploited targets in Verizon\'s 2025 breach report, up from 3%, and the Akira [[ransomware]] group got in through VPNs that lacked [[mfa]][^dbir][^akira].',
     'A firewall applies the first rule that matches, so one broad rule near the top, such as "allow any to any on port 3389 for a vendor", overrides every careful rule below it.',
     '[[segmentation]] decides how far an attacker gets from the first machine; California\'s implementation guide says to isolate identity, backup, virtualization management and secrets systems first[^cdtguide].',
     'Every name lookup passes through the internal [[resolver]], so its log shows where each machine tried to go, including [[c2]] traffic and stolen data hidden inside DNS names[^t1071004].',
@@ -88,7 +88,7 @@ LESSON({
       state: { f: 3 },
       calc: (s) => ({ name: TUPLE[s.f][1] }),
       cap: (s) => `**${TUPLE[s.f][1]}**: ${TUPLE[s.f][2]}`,
-      draw: (f, s) => H(TUPLE.map(([v, lab], i) => Box([{ s: v, mono: true, size: 12.5 }], { sub: lab, w: 100, wrap: 88, cls: i === s.f ? 'acc' : '', set: ['f', i] })), { gap: 6 }),
+      draw: (f, s) => { const bx = TUPLE.map(([v, lab], i) => Box([{ s: v, mono: true, size: 12.5 }], { sub: lab, w: 108, wrap: 96, cls: i === s.f ? 'acc' : '', set: ['f', i] })); return V([H(bx.slice(0, 3), { gap: 8 }), H(bx.slice(3), { gap: 8 })], { gap: 8 }); },
       art: { title: 'Packet capture summary line, tcpdump format (example)', lang: 'log', body: '22:04:51.103412 IP 10.20.4.118.51544 > 198.51.100.10.443: Flags [S], seq 2814097361, win 64240, options [mss 1460,nop,wscale 8,nop,nop,sackOK], length 0' },
       note: 'tcpdump writes each address with its port after a fifth dot: 10.20.4.118.51544 is address 10.20.4.118, port 51544. Windows picks source ports from 49152 to 65535[^winports][^rfc6335].',
     });
@@ -117,18 +117,18 @@ LESSON({
       cap: (s) => (!s.ok ? 'Type four numbers from 0 to 255 separated by dots.' : s.plen ? `**${s.kind}**: the first ${s.plen} bits (highlighted) match the block ${s.net}, written as a [[cidr]].` : `**${s.kind}**. Not in any private or reserved block.`),
       draw: (f, s) => {
         const a = String(s.ip || '').trim(), ok = validIp(a), oct = ok ? a.split('.') : ['?', '?', '?', '?'], bits = ok ? bitsOf(a) : ['????????', '????????', '????????', '????????'];
-        const cwid = 14, og = 12, W = 32 * cwid + 3 * og;
-        return Raw(W, 58, (x, y) => {
+        const cwid = 17, og = 18, W = 16 * cwid + og, rowH = 52;
+        return Raw(W, 2 * rowH + 14, (x, y) => {
           let out = '';
           for (let o = 0; o < 4; o++) {
-            const ox = x + o * (8 * cwid + og);
-            out += `<text x="${ox + 4 * cwid}" y="${y + 13}" text-anchor="middle" font-size="14" class="mono bold">${esc(oct[o])}</text>`;
+            const ox = x + (o % 2) * (8 * cwid + og), oy = y + Math.floor(o / 2) * rowH;
+            out += `<text x="${ox + 4 * cwid}" y="${oy + 13}" text-anchor="middle" font-size="14" class="mono bold">${esc(oct[o])}</text>`;
             for (let b = 0; b < 8; b++) {
               const i = o * 8 + b, on = ok && i < s.plen;
-              out += `<rect x="${ox + b * cwid}" y="${y + 22}" width="${cwid - 2}" height="20" rx="2" class="cl ${on ? 'acc' : ''}"/><text x="${ox + b * cwid + (cwid - 2) / 2}" y="${y + 36}" text-anchor="middle" font-size="11.5" class="mono ${on ? 'accT' : ''}">${esc(bits[o][b])}</text>`;
+              out += `<rect x="${ox + b * cwid}" y="${oy + 20}" width="${cwid - 2}" height="22" rx="2" class="cl ${on ? 'acc' : ''}"/><text x="${ox + b * cwid + (cwid - 2) / 2}" y="${oy + 35.5}" text-anchor="middle" font-size="12" class="mono ${on ? 'accT' : ''}">${esc(bits[o][b])}</text>`;
             }
           }
-          out += `<text x="${x}" y="${y + 56}" font-size="11.5" class="dim">bit 1</text><text x="${x + W}" y="${y + 56}" text-anchor="end" font-size="11.5" class="dim">bit 32</text>`;
+          out += `<text x="${x}" y="${y + 2 * rowH + 10}" font-size="11.5" class="dim">bits 1 to 16 on the first row, 17 to 32 on the second</text>`;
           return out;
         });
       },
@@ -200,7 +200,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       title: 'Ports that matter when exposed to the internet',
       state: { e: 0 },
       cap: (s) => EXPOSED[s.e].cap,
-      draw: (f, s) => Table([['Port', 'Service', 'Why attackers look for it'], ...EXPOSED.map((x, i) => [{ s: String(x.p), mono: true, set: ['e', i] }, { s: x.n, set: ['e', i] }, { s: x.why, set: ['e', i] }])], { colW: [62, 112, 300], hi: { [s.e + 1]: 'acc' } }),
+      draw: (f, s) => Table([['Port', 'Service', 'Why attackers look for it'], ...EXPOSED.map((x, i) => [{ s: String(x.p), mono: true, set: ['e', i] }, { s: x.n, set: ['e', i] }, { s: x.why, set: ['e', i] }])], { colW: [56, 104, 250], hi: { [s.e + 1]: 'acc' } }),
       art: {
         title: 'Scanner record, modeled on a Censys host record (made-up host)', lang: 'json',
         body: (s) => JSON.stringify({ ip: '198.51.100.23', services: [{ port: EXPOSED[s.e].p, ...EXPOSED[s.e].rec, scan_time: '2026-12-10T14:02:11Z' }] }, null, 2),
@@ -210,20 +210,20 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
 
     const SCAN = [
       { t: 'Tue 09:00', s: 'A technician opens port 3389 on a county server so a vendor can connect', sub: 'Firewall rule "allow any to any on 3389", added in a hurry.' },
-      { t: 'within 24 h', s: 'Internet scanners record the open port and the server\'s name', sub: 'Censys rescans over 100 common ports across all of IPv4 continually and refreshes known services daily.' },
+      { t: 'Tue night', s: 'Internet scanners record the open port and the server\'s name', sub: 'Censys scans over 100 common ports across all of IPv4 continually and rechecks known services daily.' },
       { t: 'Wed 02:10', s: 'Password guessing starts from addresses all over the world', cls: 'acc', sub: 'Thousands of attempts on the Administrator account.' },
       { t: 'Thu 22:47', s: 'One guess works; the attacker is on the server', cls: 'acc' },
     ];
     st({
-      text: '[[scanner|Internet scanners]] such as Censys and Shodan probe every public IPv4 address on common ports continually and publish what answers, so a port opened by mistake is public knowledge within about a day[^censys][^shodan].',
+      text: '[[scanner|Internet scanners]] such as Censys and Shodan probe every public IPv4 address on common ports continually and publish what answers, so a port opened by mistake soon becomes public knowledge[^censys][^shodan].',
       title: 'An RDP port opened for a vendor (example timeline)',
       frames: [
         { cap: 'Tuesday 09:00: the port is opened. Nothing has happened yet.', hl: [] },
-        { cap: 'Within a day, scanners list the server. Censys refreshes known services every 24 hours; Shodan\'s random crawl is designed to cover the internet once a week.', hl: [] },
+        { cap: 'Scanners list the server. Censys scans the most common ports across all of IPv4 continually and rechecks known services daily; Shodan\'s crawl is designed to cover the internet once a week.', hl: [] },
         { cap: 'Automated password guessing begins. The firewall logs every attempt it lets through.', hl: [0, 1, 2] },
         { cap: 'A guess succeeds. Nobody was watching the log, and RDP had no second factor.', hl: [3] },
       ],
-      draw: (f) => Timeline(SCAN, { upto: f, on: f, width: 470 }),
+      draw: (f) => Timeline(SCAN, { upto: f, on: f, width: 380 }),
       art: {
         title: 'Firewall log, FortiGate style, trimmed (example)', lang: 'log',
         body: 'date=2026-12-09 time=02:10:44 srcip=203.0.113.77 dstip=10.20.2.30 dstport=3389 action="accept" policyid=1\ndate=2026-12-09 time=02:10:46 srcip=198.51.100.66 dstip=10.20.2.30 dstport=3389 action="accept" policyid=1\ndate=2026-12-09 time=02:10:51 srcip=192.0.2.140 dstip=10.20.2.30 dstport=3389 action="accept" policyid=1\ndate=2026-12-10 time=22:47:03 srcip=203.0.113.9 dstip=10.20.2.30 dstport=3389 action="accept" policyid=1',
@@ -233,7 +233,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       q: 'A scanner shows a county server answering on TCP 3389 from the internet. What is the best first action?',
       choices: ['Wait for the next quarterly vulnerability scan', 'Close the port at the firewall, then check the server\'s logins since the port opened', 'Change the server to answer on port 33389 instead'],
       a: 1,
-      why: 'Exposed RDP is found within a day, so assume guessing has started: remove the exposure, then look for successful logins (Windows event 4624 with logon type 10) since the rule was added.',
+      why: 'Scanners find exposed RDP quickly, so assume guessing has started: remove the exposure, then look for successful logins (Windows event 4624 with logon type 10) since the rule was added.',
       hints: ['Scanners and attackers will not wait a quarter.', '', 'Moving the port hides it only from lazy scans; Censys and Shodan identify services on non-standard ports too.'],
     });
 
@@ -270,16 +270,16 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       controls: [
         { k: 'src', type: 'choice', label: 'From', options: SRCS.map(([ip, n]) => [ip, n]) },
         { k: 'dst', type: 'choice', label: 'To', options: DSTS.map(([ip, n]) => [ip, n]) },
-        { k: 'port', type: 'choice', label: 'Port', options: PORTS.map((p) => [p, String(p)]) },
+        { k: 'port', type: 'choice', label: 'Port', options: PORTS.map((p) => [p, String(p)]), fmt: (v) => String(v) },
         { k: 'vendor', type: 'toggle', label: 'Add a vendor\'s rule at the top: allow any to any on 3389' },
       ],
-      calc: (s) => { const d = decide(rulesOf(s.vendor), s.src, s.dst, s.port); return { rule: d.n, verdict: d.a === 'allow' ? 'allowed' : 'denied' }; },
-      cap: (s) => `Rule {rule} is the first match, so the connection is **{verdict}**.${s.vendor && s.rule === 1 && s.src === '203.0.113.77' ? ' The vendor rule lets the whole internet reach RDP on every server.' : ''}`,
+      calc: (s) => { const rules = rulesOf(s.vendor), d = decide(rules, s.src, s.dst, s.port); return { rule: d.n, purpose: rules[d.n - 1].n, verdict: d.a === 'allow' ? 'allowed' : 'denied' }; },
+      cap: (s) => `Rule {rule} ("{purpose}") is the first match, so the connection is **{verdict}**.${s.vendor && s.rule === 1 && s.src === '203.0.113.77' ? ' The vendor rule lets the whole internet reach RDP on every server.' : ''}`,
       draw: (f, s) => {
         const rules = rulesOf(s.vendor), d = decide(rules, s.src, s.dst, s.port), hi = {};
         rules.forEach((r, i) => { if (i + 1 === d.n) hi[i + 1] = d.a === 'allow' ? 'acc' : 'blu'; else if (i + 1 > d.n) hi[i + 1] = 'off'; });
-        const pkt = H([Box([{ s: `${s.src} → ${s.dst}  port ${s.port}`, mono: true }], { cls: 'ink' }), Pill(`${d.a === 'allow' ? 'ALLOW' : 'DENY'} · rule ${d.n}`, { cls: d.a === 'allow' ? 'acc' : 'blu' })], { gap: 10 });
-        const tbl = Table([['#', 'Action', 'Source', 'Destination', 'Port', 'Purpose'], ...rules.map((r, i) => [String(i + 1), r.a, { s: r.s, mono: true }, { s: r.d, mono: true }, { s: String(r.p), mono: true }, r.n])], { colW: [28, 56, 112, 120, 46, 130], hi, size: 12 });
+        const pkt = V([Box([{ s: `${s.src} → ${s.dst}  port ${s.port}`, mono: true }], { cls: 'ink' }), Pill(`${d.a === 'allow' ? 'ALLOW' : 'DENY'} · rule ${d.n}`, { cls: d.a === 'allow' ? 'acc' : 'blu' })], { gap: 8 });
+        const tbl = Table([['#', 'Action', 'Source', 'Destination', 'Port'], ...rules.map((r, i) => [String(i + 1), r.a, { s: r.s, mono: true }, { s: r.d, mono: true }, { s: String(r.p), mono: true }])], { colW: [26, 54, 108, 116, 46], hi, size: 12 });
         return V([pkt, tbl], { gap: 14 });
       },
       art: { title: 'Python: first-match evaluation, with your packet (prints what the comment says)', lang: 'py', body: (s) => fwCode(s).body, hl: (s) => fwCode(s).hl },
@@ -291,12 +291,12 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       title: 'Reachability from the rule table (example)',
       state: { port: 3389, vendor: true },
       controls: [
-        { k: 'port', type: 'choice', label: 'Port', options: PORTS.map((p) => [p, String(p)]) },
+        { k: 'port', type: 'choice', label: 'Port', options: PORTS.map((p) => [p, String(p)]), fmt: (v) => String(v) },
         { k: 'vendor', type: 'toggle', label: 'Vendor rule at the top' },
       ],
       calc: (s) => { let n = 0; for (const [a] of SRCS) for (const [b] of DSTS) if (decide(rulesOf(s.vendor), a, b, s.port).a === 'allow') n++; return { open: n }; },
       cap: 'Allowed paths on port {port}: **{open} of 12**. Orange cells are allowed.',
-      draw: (f, s) => Grid(SRCS.map(([, n]) => n), DSTS.map(([, n]) => n.replace('Domain controller', 'DC').replace('Backup server', 'Backups')), SRCS.map(([a]) => DSTS.map(([b]) => { const d = decide(rulesOf(s.vendor), a, b, s.port); return { cls: d.a === 'allow' ? 'acc' : '', s: d.a === 'allow' ? 'yes' : '·' }; })), { cs: 34, cwd: 84 }),
+      draw: (f, s) => Grid(SRCS.map(([, n]) => n), DSTS.map(([, n]) => n.replace('Domain controller', 'DC').replace('Backup server', 'Backups')), SRCS.map(([a]) => DSTS.map(([b]) => { const d = decide(rulesOf(s.vendor), a, b, s.port); return { cls: d.a === 'allow' ? 'acc' : '', s: d.a === 'allow' ? 'yes' : '·' }; })), { cs: 34, cwd: 72 }),
       art: {
         title: 'The vendor rule as a FortiGate policy (example)', lang: 'text',
         body: 'config firewall policy\n    edit 1\n        set name "vendor-support"\n        set srcintf "wan1"\n        set dstintf "internal"\n        set srcaddr "all"\n        set dstaddr "all"\n        set action accept\n        set service "RDP"\n        set schedule "always"\n    next\nend',
@@ -325,6 +325,33 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       view: (f, s) => `<pre class="mono" style="margin:0;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere">${FWLOG.filter((l) => l.includes(s.q || '')).map(esc).join('\n') || 'no match'}</pre>`,
       note: 'policyid=1 is the vendor rule; 5 is the final deny. The same address, 203.0.113.77, was denied at 23:41 and allowed three hours later, after the vendor rule was added.',
     });
+    st({
+      text: 'A stateful [[firewall]] records each connection it allows and lets the replies back in, so malware that connects out from inside to its [[c2]] server needs no inbound rule; only outbound (egress) rules can stop it.',
+      title: 'Malware calling out (example)',
+      state: { egress: false },
+      controls: [{ k: 'egress', type: 'toggle', label: 'Egress rule: only the web proxy may connect out' }],
+      cap: (s) => (s.egress ? 'The laptop\'s direct connection hits the final deny on its way out, so it never opens. Web browsing still works through the proxy, which logs every site and can block known C2 domains.' : 'The connection starts inside, so the firewall allows it and records it; the C2 server\'s replies match that record and come straight back in.'),
+      draw: (f, s) => Net({
+        nodes: {
+          lap: { at: [0, 0], icon: 'laptop', label: 'Infected laptop', sub: '10.20.4.118', cls: 'acc' },
+          fw: { at: [1, 0], icon: 'firewall', label: 'Firewall', cls: s.egress ? 'blu' : 'acc' },
+          c2: { at: [2, 0], icon: 'attacker', label: 'C2 server', sub: '203.0.113.80', cls: s.egress ? 'off' : 'acc' },
+          px: { at: [1, 1], icon: 'server', label: 'Web proxy', sub: 'logs every site', cls: s.egress ? 'blu' : 'off' },
+        },
+        links: [
+          { a: 'lap', b: 'fw', label: '443 out', cls: s.egress ? 'blu' : 'acc' },
+          { a: 'fw', b: 'c2', label: s.egress ? 'denied' : 'allowed', cls: s.egress ? 'blu' : 'acc', dash: s.egress, both: !s.egress },
+          { a: 'lap', b: 'px', label: 'browsing', cls: s.egress ? 'blu' : 'off', dash: !s.egress },
+        ],
+      }, { cw: 124, rh: 108 }),
+      art: {
+        title: 'Firewall session table and log (example)', lang: 'log',
+        body: (s) => (s.egress
+          ? 'date=2026-12-11 time=22:20:17 srcip=10.20.4.118 srcport=51702 dstip=203.0.113.80 dstport=443 action="deny" policyid=5'
+          : 'session proto=6 10.20.4.118:51702 -> 203.0.113.80:443 state=ESTABLISHED replies=allowed\ndate=2026-12-11 time=22:20:17 srcip=10.20.4.118 srcport=51702 dstip=203.0.113.80 dstport=443 action="accept" policyid=9'),
+      },
+      note: 'Many networks allow any inside machine to connect out to any address on 443. An egress rule that forces web traffic through a proxy turns every direct call-out into a logged deny.',
+    });
     q({
       q: 'With the rules above (no vendor rule), the clerk laptop 10.20.4.118 tries to reach the backup server 10.20.2.20 on port 445. Which rule decides?',
       choices: ['Rule 4, because the laptop is in 10.20.4.0/24', 'Rule 5, the final deny', 'No rule: the firewall allows traffic it has no rule for'],
@@ -339,8 +366,8 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       text: 'In Verizon\'s 2025 report, exploiting a [[vuln]] was the way in for 20% of breaches, and VPNs and other [[edge|edge devices]] were 22% of the exploited targets, up from 3% the year before[^dbir].',
       title: 'Verizon 2025 Data Breach Investigations Report',
       draw: () => V([
-        Bars([{ label: 'Credential abuse', v: 22, text: '22%' }, { label: 'Exploited vulnerability', v: 20, text: '20%', cls: 'acc' }, { label: 'Phishing', v: 16, text: '16%' }], { title: 'How breaches started (known initial access vector)', width: 220, max: 25 }),
-        Bars([{ label: '2024 report', v: 3, text: '3%' }, { label: '2025 report', v: 22, text: '22%', cls: 'acc' }], { title: 'Share of exploited targets that were VPNs and edge devices', width: 220, max: 25 }),
+        Bars([{ label: 'Credential abuse', v: 22, text: '22%' }, { label: 'Exploited vulnerability', v: 20, text: '20%', cls: 'acc' }, { label: 'Phishing', v: 16, text: '16%' }], { title: 'How breaches started (known initial access vector)', width: 180, max: 25 }),
+        Bars([{ label: '2024 report', v: 3, text: '3%' }, { label: '2025 report', v: 22, text: '22%', cls: 'acc' }], { title: 'Share of exploited targets that were VPNs and edge devices', width: 180, max: 25 }),
       ], { gap: 18, align: 'left' }),
       art: { title: 'Verizon 2025 DBIR (quote)', lang: 'text', body: '"The percentage of edge devices and VPNs as a target on our\nexploitation of vulnerabilities action was 22%, and it grew\nalmost eight-fold from the 3% found in last year\'s report."' },
       note: 'The same report found only about 54% of those edge-device vulnerabilities fully fixed during the year, after a median of 32 days[^dbir].',
@@ -356,16 +383,16 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       draw: (f, s) => Net({
         nodes: {
           a1: { at: [0, 0], icon: 'attacker', label: 'Attacker A', sub: 'stolen password', cls: s.mfa ? 'off' : 'acc' },
-          a2: { at: [0, 1], icon: 'attacker', label: 'Attacker B', sub: 'exploit for a VPN flaw', cls: s.patched ? 'off' : 'acc' },
-          vpn: { at: [1, 0.5], icon: 'vpn', label: 'VPN gateway', cls: !s.mfa || !s.patched ? 'acc' : 'blu' },
-          lan: { at: [2, 0.5], icon: 'building', label: 'County network', cls: !s.mfa || !s.patched ? 'acc' : '' },
+          a2: { at: [2, 0], icon: 'attacker', label: 'Attacker B', sub: 'VPN exploit', cls: s.patched ? 'off' : 'acc' },
+          vpn: { at: [1, 1.5], icon: 'vpn', label: 'VPN gateway', cls: !s.mfa || !s.patched ? 'acc' : 'blu' },
+          lan: { at: [1, 2.55], icon: 'building', label: 'County network', cls: !s.mfa || !s.patched ? 'acc' : '' },
         },
         links: [
-          { a: 'a1', b: 'vpn', label: s.mfa ? 'blocked: MFA' : 'password', cls: s.mfa ? 'blu' : 'acc', dash: s.mfa },
-          { a: 'a2', b: 'vpn', label: s.patched ? 'blocked: patched' : 'exploit', cls: s.patched ? 'blu' : 'acc', dash: s.patched },
+          { a: 'a1', b: 'vpn', label: s.mfa ? 'MFA blocks' : 'password', cls: s.mfa ? 'blu' : 'acc', dash: s.mfa },
+          { a: 'a2', b: 'vpn', label: s.patched ? 'patch blocks' : 'exploit', cls: s.patched ? 'blu' : 'acc', dash: s.patched },
           { a: 'vpn', b: 'lan', cls: !s.mfa || !s.patched ? 'acc' : '', dash: s.mfa && s.patched },
         ],
-      }, { cw: 150, rh: 104 }),
+      }, { cw: 124, rh: 100 }),
       art: {
         title: 'VPN gateway log (example)', lang: 'log',
         body: (s) => [
@@ -375,7 +402,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
         ].join('\n'),
         hl: (s) => [...(s.mfa ? [] : [0]), ...(s.patched ? [] : [2])],
       },
-      note: 'CISA and the FBI report that Akira ransomware actors got in mostly through VPNs without MFA, using known Cisco VPN flaws, and later SonicWall flaws and stolen or brute-forced VPN passwords[^akira].',
+      note: 'CISA and the FBI report that Akira ransomware actors got in through VPNs that lacked MFA, mostly by exploiting known Cisco VPN flaws, and later through SonicWall flaws and stolen or brute-forced VPN passwords[^akira].',
     });
 
     const vpnNet = (f) => Net({
@@ -431,12 +458,12 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       cap: 'The laptop reaches **{n} of 5** systems. From there the attacker can **{risk}**.',
       draw: (f, s) => Net({
         nodes: {
-          lap: { at: [0, 1], icon: 'laptop', label: 'Compromised laptop', cls: 'acc' },
-          pcs: { at: [1, 2], icon: 'desktop', label: 'Other PCs', cls: 'acc' },
-          fs: { at: [1, 0], icon: 'server', label: 'File server', cls: 'acc' },
-          dc: { at: [2, 0], icon: 'server', label: 'Domain controller', cls: s.dc ? 'blu' : 'acc', tog: 'dc' },
-          bk: { at: [2, 1], icon: 'db', label: 'Backup server', cls: s.bk ? 'blu' : 'acc', tog: 'bk' },
-          vc: { at: [2, 2], icon: 'server', label: 'vCenter', cls: s.vc ? 'blu' : 'acc', tog: 'vc' },
+          lap: { at: [0, 1], icon: 'laptop', label: 'Laptop', cls: 'acc' },
+          pcs: { at: [0, 2], icon: 'desktop', label: 'Other PCs', cls: 'acc' },
+          fs: { at: [0, 0], icon: 'server', label: 'File server', cls: 'acc' },
+          dc: { at: [1, 1], icon: 'server', label: 'Domain controller', cls: s.dc ? 'blu' : 'acc', tog: 'dc' },
+          bk: { at: [1, 0], icon: 'db', label: 'Backup server', cls: s.bk ? 'blu' : 'acc', tog: 'bk' },
+          vc: { at: [1, 2], icon: 'server', label: 'vCenter', cls: s.vc ? 'blu' : 'acc', tog: 'vc' },
         },
         links: [
           { a: 'lap', b: 'pcs', cls: 'acc' }, { a: 'lap', b: 'fs', cls: 'acc' },
@@ -444,8 +471,8 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
           { a: 'lap', b: 'bk', cls: s.bk ? 'blu' : 'acc', dash: s.bk, label: s.bk ? 'denied' : '' },
           { a: 'lap', b: 'vc', cls: s.vc ? 'blu' : 'acc', dash: s.vc, label: s.vc ? 'denied' : '' },
         ],
-        zones: [s.dc && { from: [2, 0], to: [2, 0], cls: 'blu' }, s.bk && { from: [2, 1], to: [2, 1], cls: 'blu' }, s.vc && { from: [2, 2], to: [2, 2], cls: 'blu' }].filter(Boolean),
-      }, { cw: 150, rh: 100 }),
+        zones: [s.dc && { from: [1, 1], to: [1, 1], cls: 'blu' }, s.bk && { from: [1, 0], to: [1, 0], cls: 'blu' }, s.vc && { from: [1, 2], to: [1, 2], cls: 'blu' }].filter(Boolean),
+      }, { cw: 176, rh: 104 }),
       art: {
         title: 'Python: what the laptop can reach (prints what the comment says)', lang: 'py',
         body: (s) => {
@@ -469,7 +496,7 @@ print(reach)  # [${reach.map((x) => `'${x}'`).join(', ')}]`;
         { label: 'Business network', items: [['laptop', 'email'], ['server', 'billing']] },
         { label: 'Plant DMZ', items: [['server', 'historian copy'], ['server', 'jump host']] },
         { label: 'Control network', items: [['hmi', 'HMI'], ['plc', 'PLC :502']], cls: 'acc' },
-      ], { cuts: [{ at: 0, label: 'firewall: nothing inbound to OT' }, { at: 2, label: 'firewall: only the jump host' }], width: 460, lw: 150 }),
+      ], { cuts: [{ at: 0, label: 'firewall: nothing inbound to OT' }, { at: 2, label: 'firewall: only the jump host' }], width: 360, lw: 128 }),
       art: { title: 'AA26-097A, key actions (quote)', lang: 'text', body: '"Remove PLCs from direct internet exposure via secure gateway\nand firewall ... check available logs for suspicious traffic on\nthe ports associated with OT devices, including 44818, 2222,\n102, and 502, especially traffic originating from foreign\nhosting providers."' },
       note: 'The control-system lessons cover this in depth: [[@ot-protocols]] and [[@ot-defense]].',
     });
@@ -483,7 +510,7 @@ print(reach)  # [${reach.map((x) => `'${x}'`).join(', ')}]`;
 
     // ---------------------------------------------------------------- chapter 5
     ch('DNS: names, and a channel for attackers');
-    const DNSL = [['Laptop', null, 'laptop'], ['Resolver', null, 'server'], ['Root', null, 'globe'], ['.org', null, 'server'], ['example.org', null, 'server']];
+    const DNSL = [['Laptop', null, 'laptop'], ['Resolver', null, 'server'], ['Root', null, 'globe'], ['.org', null, 'server'], ['Domain', null, 'server']];
     const DNSM = [
       { a: 0, b: 1, label: 'A? www.example.org' },
       { a: 1, b: 2, label: 'A? www.example.org' },
@@ -503,11 +530,11 @@ print(reach)  # [${reach.map((x) => `'${x}'`).join(', ')}]`;
         { cap: 'The root does not know the answer; it refers the resolver to the servers for .org.', hl: [1] },
         { cap: 'The resolver asks a .org server.', hl: [2] },
         { cap: 'The .org server refers it to the servers that hold example.org\'s records.', hl: [2] },
-        { cap: 'The resolver asks example.org\'s name server.', hl: [3] },
+        { cap: 'The resolver asks example.org\'s own name server (the Domain lane).', hl: [3] },
         { cap: 'That server is authoritative: it answers with the address and sets the AA (authoritative answer) flag.', hl: [3] },
         { cap: 'The resolver returns the address to the laptop and caches it for the record\'s time-to-live.', hl: [4] },
       ],
-      draw: (f) => Seq(DNSL, DNSM, f, { gx: 112, rh: 32 }),
+      draw: (f) => Seq(DNSL, DNSM, f, { gx: 84, lw: 72, rh: 32 }),
       art: { title: 'Who answered what', lang: 'text', body: 'laptop     -> resolver 10.20.0.53 (county, example address)\nresolver   -> a.root-servers.net 198.41.0.4: referral, org. NS v0n0.pir-ns.org\nresolver   -> v0n0.pir-ns.org 199.19.56.1: referral, example.org. NS katelyn.ns.cloudflare.com\nresolver   -> katelyn.ns.cloudflare.com: www.example.org. A 104.20.26.136\nresolver   -> laptop: www.example.org. A 104.20.26.136' },
     });
 
@@ -526,7 +553,7 @@ print(reach)  # [${reach.map((x) => `'${x}'`).join(', ')}]`;
           auth: { at: [2, 2], icon: 'server', label: 'example.org', cls: s.hit ? 'off' : 'acc' },
         },
         links: [{ a: 'lap', b: 'res', cls: 'acc', both: true }, { a: 'res', b: 'root', cls: s.hit ? 'off' : 'acc', dash: s.hit }, { a: 'res', b: 'tld', cls: s.hit ? 'off' : 'acc', dash: s.hit }, { a: 'res', b: 'auth', cls: s.hit ? 'off' : 'acc', dash: s.hit }],
-      }, { cw: 140, rh: 96 }),
+      }, { cw: 124, rh: 96 }),
       art: {
         title: 'County resolver query log (example)', lang: 'log',
         body: (s) => `2026-12-11T22:04:50Z client=10.20.4.118 query=www.example.org type=A answer=104.20.26.136 ttl=300 cache=miss\n2026-12-11T${['22:04:50', '22:05:20', '22:05:50', '22:06:20', '22:06:50', '22:07:20', '22:07:50', '22:08:20', '22:08:50', '22:09:20', '22:09:50', '22:10:20', '22:10:50', '22:11:20', '22:11:50', '22:12:20', '22:12:50', '22:13:20', '22:13:50', '22:14:20', '22:14:50'][s.sec / 30]}Z client=10.20.4.118 query=www.example.org type=A answer=104.20.26.136 ttl=${s.sec < 300 ? 300 - s.sec : 300} cache=${s.sec < 300 ? 'hit' : 'miss'}`,
@@ -559,7 +586,7 @@ print(reach)  # [${reach.map((x) => `'${x}'`).join(', ')}]`;
           { a: 'lap', b: 'res', label: 'query', cls: f >= 1 ? 'acc' : '', pkt: f === 1 ? 0.55 : null, both: f >= 3 },
           { a: 'res', b: 'ns', label: f >= 3 ? 'TXT reply' : 'query', cls: f >= 2 ? 'acc' : '', pkt: f === 2 ? 0.55 : f === 3 ? 0.35 : null, both: f >= 3 },
         ],
-      }, { cw: 160, rh: 110 }),
+      }, { cw: 124, rh: 110 }),
       art: { title: 'County resolver query log (example)', lang: 'log', body: TUN.join('\n') },
     });
 
@@ -575,8 +602,8 @@ print(reach)  # [${reach.map((x) => `'${x}'`).join(', ')}]`;
       },
       cap: 'First label: {len} characters, {bits} bits per character. **{verdict}**. Content-delivery names such as d3k2x9q7v1m8p4.cloudfront.net also look random, so a rule like this needs an allow list.',
       draw: (f, s) => V([
-        Scale({ min: 0, max: 5, width: 460, bands: [{ from: 0, to: 3, label: 'ordinary' }, { from: 3, to: 5, label: 'random-looking (≥ 3 bits)', cls: 'acc' }], marks: [{ v: Math.min(5, s.bits), label: `entropy ${s.bits}` }], ticks: [0, 1, 2, 3, 4, 5] }),
-        Scale({ min: 0, max: 63, width: 460, bands: [{ from: 0, to: 20, label: 'short' }, { from: 20, to: 63, label: 'long (≥ 20 characters; 63 is the maximum)', cls: 'acc' }], marks: [{ v: Math.min(63, s.len), label: `length ${s.len}` }], ticks: [0, 20, 40, 63] }),
+        Scale({ min: 0, max: 5, width: 360, bands: [{ from: 0, to: 3, label: 'ordinary' }, { from: 3, to: 5, label: 'random (≥ 3 bits)', cls: 'acc' }], marks: [{ v: Math.min(5, s.bits), label: `entropy ${s.bits}` }], ticks: [0, 1, 2, 3, 4, 5] }),
+        Scale({ min: 0, max: 63, width: 360, bands: [{ from: 0, to: 20, label: 'short' }, { from: 20, to: 63, label: 'long (≥ 20 characters)', cls: 'acc' }], marks: [{ v: Math.min(63, s.len), label: `length ${s.len}` }], ticks: [0, 20, 40, 63] }),
       ], { gap: 12 }),
       art: {
         title: 'Python: the same rule (prints what the comment says)', lang: 'py',
@@ -607,17 +634,17 @@ print(len(label), bits, len(label) >= MIN_LEN and bits >= MIN_BITS)
       draw: (f, s) => Net({
         nodes: {
           lap: { at: [0, 0.5], icon: 'laptop', label: 'Infected laptop', cls: 'acc' },
-          res: { at: [1, 0], icon: 'server', label: 'County resolver', sub: 'logs every query', cls: s.doh ? 'off' : 'acc' },
-          pub: { at: [1, 1], icon: 'cloud', label: 'Public DoH resolver', sub: 'HTTPS, port 443', cls: s.doh ? 'acc' : 'off' },
+          res: { at: [1, 0], icon: 'server', label: 'County resolver', sub: 'UDP 53; logs every query', cls: s.doh ? 'off' : 'acc' },
+          pub: { at: [1, 1], icon: 'cloud', label: 'Public DoH resolver', sub: 'HTTPS on TCP 443', cls: s.doh ? 'acc' : 'off' },
           ns: { at: [2, 0.5], icon: 'attacker', label: 'Attacker\'s name server', cls: 'acc' },
         },
         links: [
-          { a: 'lap', b: 'res', cls: s.doh ? 'off' : 'acc', dash: s.doh, label: 'UDP 53' },
-          { a: 'lap', b: 'pub', cls: s.doh ? 'acc' : 'off', dash: !s.doh, label: 'TCP 443' },
+          { a: 'lap', b: 'res', cls: s.doh ? 'off' : 'acc', dash: s.doh },
+          { a: 'lap', b: 'pub', cls: s.doh ? 'acc' : 'off', dash: !s.doh },
           { a: 'res', b: 'ns', cls: s.doh ? 'off' : 'acc', dash: s.doh },
           { a: 'pub', b: 'ns', cls: s.doh ? 'acc' : 'off', dash: !s.doh },
         ],
-      }, { cw: 150, rh: 116 }),
+      }, { cw: 128, rh: 116 }),
       art: {
         title: 'What the logs show (example)', lang: 'log',
         body: (s) => (s.doh
@@ -652,7 +679,7 @@ print(len(label), bits, len(label) >= MIN_LEN and bits >= MIN_BITS)
         { cap: 'ACK: the laptop acknowledges the server\'s number plus one. The connection is open; a SYN alone never is.', hl: [2] },
         { cap: 'Data flows. The first 517 bytes are the TLS ClientHello, numbered from 2814097362.', hl: [3] },
       ],
-      draw: (f) => Seq(TCPL, TCPM, f, { gx: 300, rh: 36 }),
+      draw: (f) => Seq(TCPL, TCPM, f, { gx: 210, rh: 36 }),
       art: {
         title: 'tcpdump -S (absolute sequence numbers), example', lang: 'log',
         body: '22:04:51.103412 IP 10.20.4.118.51544 > 198.51.100.10.443: Flags [S], seq 2814097361, win 64240, options [mss 1460,nop,wscale 8,nop,nop,sackOK], length 0\n22:04:51.121987 IP 198.51.100.10.443 > 10.20.4.118.51544: Flags [S.], seq 1932004417, ack 2814097362, win 65535, options [mss 1460,nop,nop,sackOK,nop,wscale 7], length 0\n22:04:51.122101 IP 10.20.4.118.51544 > 198.51.100.10.443: Flags [.], ack 1932004418, win 1026, length 0\n22:04:51.122480 IP 10.20.4.118.51544 > 198.51.100.10.443: Flags [P.], seq 2814097362:2814097879, ack 1932004418, win 1026, length 517',
@@ -676,7 +703,7 @@ print(len(label), bits, len(label) >= MIN_LEN and bits >= MIN_BITS)
       title: 'The SYN\'s TCP header, byte by byte (checksum is an example)',
       state: { fld: 5 },
       cap: (s) => `**${HDR[s.fld].label}** = ${HDR[s.fld].sub}. ${HDR[s.fld].why}`,
-      draw: (f, s) => Bytes(HDR.map((h, i) => ({ ...h, set: ['fld', i] })), { on: s.fld, perRow: 10, bw: 40 }),
+      draw: (f, s) => Bytes(HDR.map((h, i) => ({ ...h, set: ['fld', i] })), { on: s.fld, perRow: 8, bw: 44 }),
       art: {
         title: 'Python: parse the 20 bytes (prints what the comment says)', lang: 'py',
         body: 'import struct\n\nsyn = bytes.fromhex("c95801bba7bbb7d10000000080 02faf03c1e0000".replace(" ", ""))\nsrc, dst, seq, ack, off, flags, win, csum, urg = struct.unpack("!HHIIBBHHH", syn)\nprint(src, dst, seq, ack, off >> 4, f"{flags:08b}", win)\n# 51544 443 2814097361 0 8 00000010 64240',
@@ -731,7 +758,7 @@ print(len(label), bits, len(label) >= MIN_LEN and bits >= MIN_BITS)
         { cap: 'The client\'s Finished confirms that both sides saw the same handshake.' },
         { cap: 'The request, the URL path, cookies and the password typed on the page all travel encrypted.' },
       ],
-      draw: (f) => Seq([['Laptop', null, 'laptop'], ['Web server', null, 'server']], TLSM, f, { gx: 320, rh: 34 }),
+      draw: (f) => Seq([['Laptop', null, 'laptop'], ['Web server', null, 'server']], TLSM, f, { gx: 280, rh: 34 }),
       art: {
         title: 'What a network sensor writes: Zeek ssl.log, JSON (example)', lang: 'json',
         body: '{"ts":"2026-12-11T22:04:51.122Z","id.orig_h":"10.20.4.118","id.orig_p":51544,\n "id.resp_h":"198.51.100.10","id.resp_p":443,"version":"TLSv13",\n "cipher":"TLS_AES_128_GCM_SHA256","server_name":"portal.alder-county.example",\n "established":true}',
@@ -781,15 +808,15 @@ print(len(label), bits, len(label) >= MIN_LEN and bits >= MIN_BITS)
       ],
       draw: (f) => Net({
         nodes: {
-          lap: { at: [0, 0], icon: 'laptop', label: 'Laptop', sub: '10.20.4.118:51544', cls: f === 0 || f === 3 ? 'acc' : '' },
-          fw: { at: [1, 0], icon: 'firewall', label: 'Firewall (NAT)', sub: '198.51.100.20', cls: f === 1 || f === 3 ? 'acc' : '' },
-          srv: { at: [2, 0], icon: 'server', label: 'Server', sub: '203.0.113.50:443', cls: f === 2 ? 'acc' : '' },
+          lap: { at: [0, 0], icon: 'laptop', label: 'Laptop', sub: '10.20.4.118', cls: f === 0 || f === 3 ? 'acc' : '' },
+          fw: { at: [0, 1], icon: 'firewall', label: 'Firewall (NAT)', sub: 'public 198.51.100.20', cls: f === 1 || f === 3 ? 'acc' : '' },
+          srv: { at: [0, 2], icon: 'server', label: 'Server', sub: '203.0.113.50:443', cls: f === 2 ? 'acc' : '' },
         },
         links: [
           { a: 'lap', b: 'fw', label: f === 3 ? 'to 10.20.4.118:51544' : 'from 10.20.4.118:51544', cls: f === 0 || f === 3 ? 'acc' : '', pkt: f === 0 ? 0.6 : f === 3 ? 0.3 : null, both: f === 3 },
           { a: 'fw', b: 'srv', label: f === 3 ? 'to 198.51.100.20:40001' : 'from 198.51.100.20:40001', cls: f >= 1 ? 'acc' : '', pkt: f === 1 ? 0.3 : f === 2 ? 0.8 : f === 3 ? 0.2 : null, both: f === 3 },
         ],
-      }, { cw: 170, rh: 110 }),
+      }, { cw: 330, rh: 124 }),
       art: { title: 'NAT table on the firewall (example)', lang: 'text', body: 'inside                 outside                remote\n10.20.4.118:51544  <-> 198.51.100.20:40001 <-> 203.0.113.50:443\n10.20.4.51:62011   <-> 198.51.100.20:40002 <-> 192.0.2.80:443\n10.20.6.12:50440   <-> 198.51.100.20:40003 <-> 203.0.113.50:443' },
     });
 
@@ -811,7 +838,7 @@ print(len(label), bits, len(label) >= MIN_LEN and bits >= MIN_BITS)
       controls: [{ k: 'rep', type: 'choice', label: 'The report says', options: [['full', 'Port 40001, 22:04:51'], ['port', 'Port 40007, 22:05:30'], ['vague', 'No port, "around 22:05"']] }],
       calc: (s) => { const hits = NATLOG.filter(REPORTS[s.rep].m); return { hits: hits.length, who: hits.length === 1 ? hits[0][1] : hits.length + ' candidates' }; },
       cap: (s) => `Report: ${REPORTS[s.rep].txt}. Match: **{who}**.${s.hits > 1 ? ' Ask the reporter for the source port and the exact time with its time zone.' : ''}`,
-      draw: (f, s) => { const hi = {}; NATLOG.forEach((r, i) => { if (REPORTS[s.rep].m(r)) hi[i + 1] = 'acc'; }); return Table([['Time (UTC)', 'Inside address', 'Port', 'Outside port', 'Remote'], ...NATLOG.map((r) => r.map((c) => ({ s: c, mono: true })))], { hi, colW: [86, 110, 58, 92, 116], size: 12 }); },
+      draw: (f, s) => { const hi = {}; NATLOG.forEach((r, i) => { if (REPORTS[s.rep].m(r)) hi[i + 1] = 'acc'; }); return Table([['Time (UTC)', 'Inside address', 'Port', 'Outside port', 'Remote'], ...NATLOG.map((r) => r.map((c) => ({ s: c, mono: true })))], { hi, colW: [74, 100, 52, 66, 108], size: 12 }); },
       art: {
         title: 'Firewall traffic log with NAT fields, FortiGate style, trimmed (example)', lang: 'log',
         body: NATLOG.map((r) => `date=2026-12-11 time=${r[0]} srcip=${r[1]} srcport=${r[2]} dstip=${r[4]} dstport=443 trandisp="snat" transip=198.51.100.20 transport=${r[3]} action="accept"`).join('\n'),

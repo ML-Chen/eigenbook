@@ -8,10 +8,10 @@ LESSON({
   summary: 'What NIST standardized, the math under it worked by hand, how many bytes each algorithm adds to a connection, and which parts are not ready yet.',
   keyPoints: [
     'Three post-quantum standards are final, all published on August 13, 2024: [[mlkem]] (FIPS 203) for agreeing on keys, and [[mldsa]] (FIPS 204) and [[slhdsa]] (FIPS 205) for signatures[^fips203][^fips204][^fips205]. [[nist]] recommends ML-KEM-768 as the default parameter set[^ir8547].',
-    'ML-KEM and ML-DSA rest on [[lwe]]: linear equations modulo a number q, with small secret noise added to each one. The noise makes the equations hard to solve, and it must stay small enough for the key holder to decrypt: ML-KEM-768 is tuned so that decryption fails about once in 2^164.8 tries[^fips203].',
+    'ML-KEM and ML-DSA rest on [[lwe]]: equations modulo a number q with small secret noise added. The noise stops anyone from solving the equations, yet stays small enough that ML-KEM-768 decryption fails only about once in 2^{164.8} tries[^fips203].',
     'Post-quantum keys and signatures are large. An ML-KEM-768 encapsulation key is 1,184 bytes against 32 bytes for an [[x25519]] key, and an ML-DSA-44 signature is 2,420 bytes against 64 bytes for Ed25519[^fips203][^fips204][^rfc8032].',
     'Most browser traffic is already protected by the [[hybrid]] X25519MLKEM768, standardized in RFC 10024 (August 2026), which keeps a session secret as long as either X25519 or ML-KEM holds. About 73% of human HTTPS connections to Cloudflare used post-quantum key agreement in December 2026[^rfc10024][^radar].',
-    'Authentication has not moved yet: web connections still prove identity with classical certificates, Chrome expects [[mtc]] in early 2027, and NIST has not published the FN-DSA or HQC standards even as drafts[^radar][^chromeblog][^ir8547][^fnplan].',
+    'Authentication has not moved yet: web connections still prove identity with classical certificates, Chrome expects [[mtc]] in early 2027, and NIST has not published the FN-DSA or HQC standards even as drafts[^radar][^chromeblog][^csrcfips].',
   ],
   defs: {
     nist: ['NIST', 'US federal agency', 'The National Institute of Standards and Technology, part of the US Department of Commerce. It writes the cryptographic standards (FIPS) and guidance (the SP 800 series) that federal agencies must follow and most vendors implement.'],
@@ -61,6 +61,8 @@ LESSON({
     nistdec3: { t: 'NIST Statement on Implications of Recent Research on Cryptographic Security', by: 'NIST', d: '2026-12-03', u: 'https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security' },
     fnplan: { t: 'New plan for FN-DSA (pqc-forum post by Ray Perlner for the NIST FIPS 206 team)', by: 'NIST', d: '2026-09-28', u: 'https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/7z-y5qp-W2Y/m/a11CmUsuBQAJ' },
     hqcsel: { t: 'NIST Selects HQC as Fifth Algorithm for Post-Quantum Encryption', by: 'NIST', d: '2025-03-11', u: 'https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption' },
+    eo14412: { t: 'Executive Order 14412: Securing the Nation Against Advanced Cryptographic Attacks', by: 'The White House', d: '2026-06-22', u: 'https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/' },
+    csrcfips: { t: 'Federal Information Processing Standards (FIPS) list, filtered to Final and Draft', by: 'NIST Computer Security Resource Center', d: '2026-12-17 (accessed)', u: 'https://csrc.nist.gov/publications/fips' },
     falcon: { t: 'Falcon: Fast-Fourier Lattice-based Compact Signatures over NTRU (specification site)', by: 'Falcon team', d: '2020', u: 'https://falcon-sign.info/' },
   },
   build(ch, st, q) {
@@ -89,37 +91,38 @@ LESSON({
     const decodeLine = (qq, d, ok, w = 440) => Scale({
       min: 0, max: qq, width: w,
       bands: [{ from: 0, to: qq / 4, label: 'reads as 0' }, { from: qq / 4, to: (3 * qq) / 4, label: 'reads as 1', cls: 'blu' }, { from: (3 * qq) / 4, to: qq, label: 'as 0' }],
-      marks: [{ v: d, label: 'd = ' + d, cls: ok ? 'ink' : 'acc' }],
+      marks: [{ v: d, label: 'd = ' + d, cls: ok ? 'blu' : 'acc' }],
       ticks: [0, Math.round(qq / 4), Math.floor(qq / 2), Math.round((3 * qq) / 4), qq],
     });
     const eqTable = (r, s, opts = {}) => Table([
       ['#', 'public A', 'secret noise e', 'public b'],
       ...A.map((a, i) => [String(i + 1), { s: `(${a[0]}, ${a[1]})`, mono: true }, { s: opts.hideNoise ? '?' : sg(r.e[i]), mono: true, cls: opts.hideNoise ? '' : r.e[i] ? 'acc' : '' }, { s: String(r.b[i]), mono: true, b: true }]),
     ], { hi: opts.hi || {} });
+    const pc = (code, comment) => (comment ? (code.length < 36 ? code.padEnd(38) : code + '   ') + '# ' + comment : code);
     const pyLWE = (S) => {
       const r = S.r;
       return [
-        `q = ${S.q}                         # modulus: arithmetic wraps around at q`,
-        `s = (${S.s1}, ${S.s2})                  # secret key`,
-        `E = ${S.E}                         # size of the secret noise`,
-        'A = [(12, 45), (60, 8), (33, 71), (90, 25)]   # public',
-        'e = [E, -E, 0, E]                  # secret noise, one per equation',
+        pc(`q = ${S.q}`, 'modulus: arithmetic wraps around at q'),
+        pc(`s = (${S.s1}, ${S.s2})`, 'secret key'),
+        pc(`E = ${S.E}`, 'size of the secret noise'),
+        pc('A = [(12, 45), (60, 8), (33, 71), (90, 25)]', 'public'),
+        pc('e = [E, -E, 0, E]', 'secret noise, one per equation'),
         'b = [(a1*s[0] + a2*s[1] + ei) % q for (a1, a2), ei in zip(A, e)]',
-        `print("public key b:", b)          # ${list(r.b)}`,
+        pc('print("public key b:", b)', list(r.b)),
         '',
-        `bit, rows = ${S.bit ? 1 : 0}, [0, 1, 3]          # add up equations 1, 2 and 4`,
+        pc(`bit, rows = ${S.bit ? 1 : 0}, [0, 1, 3]`, 'add up equations 1, 2 and 4'),
         'u = [sum(A[i][j] for i in rows) % q for j in (0, 1)]',
         'v = (sum(b[i] for i in rows) + bit * (q // 2)) % q',
-        `print("ciphertext:", u, v)         # ${list(r.u)} ${r.v}`,
+        pc('print("ciphertext:", u, v)', `${list(r.u)} ${r.v}`),
         '',
-        'd = (v - u[0]*s[0] - u[1]*s[1]) % q   # = noise E + bit * (q // 2)',
-        `print("d =", d, "-> bit", 1 if q/4 < d < 3*q/4 else 0)   # d = ${r.d} -> bit ${r.dec}`,
+        pc('d = (v - u[0]*s[0] - u[1]*s[1]) % q', '(E + bit * (q // 2)) mod q'),
+        pc('print("d =", d, "-> bit", 1 if q/4 < d < 3*q/4 else 0)', `d = ${r.d} -> bit ${r.dec}`),
         '',
         '# attacker: solve equations 1 and 2 as if there were no noise',
         'det = (A[0][0]*A[1][1] - A[0][1]*A[1][0]) % q',
-        'iv = pow(det, -1, q)               # inverse of det modulo q',
+        pc('iv = pow(det, -1, q)', 'inverse of det modulo q'),
         'g = ((A[1][1]*b[0] - A[0][1]*b[1]) * iv % q, (A[0][0]*b[1] - A[1][0]*b[0]) * iv % q)',
-        `print("attacker's guess:", g)     # (${r.g1}, ${r.g2})`,
+        pc('print("attacker\'s guess:", g)', `(${r.g1}, ${r.g2})`),
       ].join('\n');
     };
 
@@ -136,8 +139,8 @@ LESSON({
       kem: '[[mlkem]] is a [[kem]] built on module lattices; NIST recommends ML-KEM-768 as the default parameter set[^ir8547].',
       dsa: '[[mldsa]] is the general-purpose post-quantum signature, also built on module lattices[^fips204].',
       slh: '[[slhdsa]] rests only on hash functions, so a break in lattice math would not touch it; its signatures are 7,856 bytes or more[^fips205].',
-      fn: '[[fndsa]] is still being specified: in September 2026 NIST proposed rewriting it with fixed-point arithmetic, and no draft has been published[^fnplan][^ir8547].',
-      hqc: '[[hqc]] uses error-correcting codes instead of lattices; NIST says its standard is "under development"[^hqcsel][^ir8547].',
+      fn: '[[fndsa]] is still being specified: in September 2026 NIST proposed rewriting it with fixed-point arithmetic, and no draft had been published by December 2026[^fnplan][^csrcfips].',
+      hqc: '[[hqc]] uses error-correcting codes instead of lattices; NIST says its standard is "under development", and no draft had been published by December 2026[^hqcsel][^ir8547][^csrcfips].',
     };
     st({
       text: '[[nist]] has three final post-quantum standards, all published on August 13, 2024: [[mlkem]] (FIPS 203) for agreeing on keys, and [[mldsa]] (FIPS 204) and [[slhdsa]] (FIPS 205) for signatures[^fips203][^fips204][^fips205].',
@@ -178,18 +181,18 @@ LESSON({
       { t: '2027 (expected)', s: 'Merkle Tree Certificates in Chrome', sub: 'The first post-quantum authentication for public websites.' },
     ];
     st({
-      text: 'The standards arrived in pieces: key exchange and two signatures in 2024, the TLS hybrid in 2026, and post-quantum web certificates not before 2027[^fips203][^hqcsel][^rfc10024][^fnplan][^ir8547][^nistdec3][^chromeblog].',
+      text: 'The standards arrived in pieces: key exchange and two signatures in 2024, the TLS hybrid in 2026, and post-quantum web certificates not before 2027.',
       title: 'Milestones of the post-quantum standards',
       frames: [
-        { cap: 'August 2024: the three core standards are final.', ms: 2000 },
-        { cap: 'March 2025: NIST picks HQC as a backup built on different math.', ms: 2000 },
-        { cap: 'August 2026: the hybrid used by browsers becomes an IETF standard.', ms: 2000 },
-        { cap: 'September 2026: NIST changes course on FN-DSA, delaying it again.', ms: 2000 },
-        { cap: 'October 2026: NIST sets the end dates for RSA and elliptic curves.', ms: 2000 },
-        { cap: 'December 2026: after reviewing new research, NIST keeps its standards and promises earlier end dates.', ms: 2400 },
-        { cap: 'Early 2027: browsers expect the first post-quantum certificates.', ms: 2400 },
+        { cap: 'August 2024: the three core standards are final[^fips203].', ms: 2000 },
+        { cap: 'March 2025: NIST picks HQC as a backup built on different math[^hqcsel].', ms: 2000 },
+        { cap: 'August 2026: the hybrid used by browsers becomes an IETF standard[^rfc10024].', ms: 2000 },
+        { cap: 'September 2026: NIST changes its plan for FN-DSA; there is still no draft[^fnplan].', ms: 2000 },
+        { cap: 'October 2026: NIST sets the end dates for RSA and elliptic curves[^ir8547].', ms: 2000 },
+        { cap: 'December 2026: after reviewing new research, NIST keeps its standards and promises earlier end dates[^nistdec3].', ms: 2400 },
+        { cap: 'Early 2027: Chrome expects the first post-quantum certificates for public websites[^chromeblog].', ms: 2400 },
       ],
-      draw: (f) => Timeline(MIL, { upto: f, on: f, width: 470 }),
+      draw: (f) => Timeline(MIL, { on: f, width: 470 }),
     });
 
     // ================================================================ 2
@@ -243,6 +246,7 @@ LESSON({
         ], { gap: 10, align: 'left' });
       },
       art: { title: 'toy_lwe.py: the numbers in the picture', lang: 'py', body: pyLWE, hl: (s) => [0, 1, 2, 14, 20] },
+      controlsTop: true,
       note: 'Toy sizes and a fixed noise pattern (+E, −E, 0, +E) so the numbers can be checked by hand; real schemes draw fresh random noise for every key and every message.',
     });
     st({
@@ -264,7 +268,7 @@ LESSON({
       state: { n: 768 },
       controls: [{ k: 'n', type: 'range', min: 2, max: 1024, step: 2, label: 'Secret coefficients n', fmt: (v) => String(v) }],
       calc: (s) => ({ digits: Math.floor(s.n * Math.log10(5)) + 1, kem: s.n === 512 ? 'ML-KEM-512 has 512 (each between −3 and 3)' : s.n === 768 ? 'ML-KEM-768 has 768' : s.n === 1024 ? 'ML-KEM-1024 has 1,024' : 'ML-KEM uses 512, 768 or 1,024' }),
-      cap: '5^n candidates: **{digits} digits**. {kem}. Lattice attacks do far better than trying every key, which is why NIST rates ML-KEM-768 by comparison with an AES-192 key search (category 3)[^ir8547].',
+      cap: '5^{n} candidates: **{digits} digits**. {kem}. Lattice attacks do far better than trying every key, which is why NIST rates ML-KEM-768 by comparison with an AES-192 key search (category 3)[^ir8547].',
       draw: (f, s) => H([Stat(String(s.digits), 'digits in the number of possible secrets', { cls: s.n >= 512 ? 'blu' : 'acc' }), Stat(String(s.n), 'secret coefficients', {})], { gap: 40 }),
       art: { title: 'count.py', lang: 'py', body: (s) => `n = ${s.n}                          # secret coefficients, each in -2..2\nprint(len(str(5 ** n)), "digits")   # ${s.digits} digits` },
     });
@@ -277,20 +281,20 @@ LESSON({
     const KEMM = [{ a: 0, b: 0, self: 'KeyGen → ek, dk' }, { a: 0, b: 1, label: 'ek (1,184 bytes)' }, { a: 1, b: 1, self: 'Encaps(ek) → K, ct', left: true }, { a: 1, b: 0, label: 'ct (1,088 bytes)', ret: true }, { a: 0, b: 0, self: 'Decaps(dk, ct) → K' }];
     const LANES = [['Browser', null, 'laptop'], ['Server', null, 'server']];
     st({
-      text: 'A [[kem]] replaces [[dh]]: instead of both sides sending independent public keys, the client sends an encapsulation key and the server answers with a ciphertext that only the client\'s decapsulation key opens[^fips203].',
+      text: 'A [[kem]] replaces [[dh]]: instead of both sides sending independent 32-byte public keys, the client sends an encapsulation key and the server answers with a ciphertext that only the client\'s decapsulation key opens[^rfc7748][^fips203].',
       title: 'X25519 Diffie-Hellman (top) and ML-KEM-768 (bottom), message by message',
       frames: [
         { cap: 'Each side starts from fresh random secrets. With a KEM, the client runs KeyGen: ek is public, dk stays private.', hl: [0] },
-        { cap: 'The client sends its public value: 32 bytes for X25519, 1,184 bytes for an ML-KEM-768 encapsulation key.', hl: [1] },
-        { cap: 'The difference: a Diffie-Hellman server picks its own secret; a KEM server runs Encaps on the client\'s key, producing the shared secret K and a ciphertext.', hl: [2] },
-        { cap: 'The server replies: 32 bytes for X25519, a 1,088-byte ciphertext for ML-KEM-768.', hl: [3] },
-        { cap: 'The client recovers the same secret: a·B for X25519, Decaps(dk, ct) for ML-KEM. Both now hold a 32-byte K.', hl: [4] },
+        { cap: 'The client sends its public value: 32 bytes for X25519, 1,184 bytes for an ML-KEM-768 encapsulation key.', hl: [0] },
+        { cap: 'The difference: a Diffie-Hellman server picks its own secret; a KEM server runs Encaps on the client\'s key, producing the shared secret K and a ciphertext.', hl: [1] },
+        { cap: 'The server replies: 32 bytes for X25519, a 1,088-byte ciphertext for ML-KEM-768.', hl: [1] },
+        { cap: 'The client recovers the same secret: a·B for X25519, Decaps(dk, ct) for ML-KEM. Both now hold a 32-byte K.', hl: [2] },
       ],
       draw: (f) => V([
         T('Diffie-Hellman (X25519)', { size: 12.5, cls: 'bold dim' }), Seq(LANES, DH, f, { gx: 230, rh: 30 }),
         T('Key encapsulation (ML-KEM-768)', { size: 12.5, cls: 'bold dim' }), Seq(LANES, KEMM, f, { gx: 230, rh: 30 }),
       ], { gap: 6, align: 'left' }),
-      art: { title: 'The three ML-KEM algorithms (FIPS 203, Section 7)', lang: 'text', body: 'ML-KEM.KeyGen()        -> (ek, dk)     encapsulation key, decapsulation key\nML-KEM.Encaps(ek)      -> (K, c)       shared secret key, ciphertext\nML-KEM.Decaps(dk, c)   -> K\'           equals K unless there was tampering\n                                       or a decapsulation failure (2^-164.8)' },
+      art: { title: 'The three ML-KEM algorithms (FIPS 203, Section 7)', lang: 'text', body: 'KeyGen()       -> (ek, dk)\nEncaps(ek)     -> (K, c)\nDecaps(dk, c)  -> K\'\n\nek: encapsulation key (public); dk: decapsulation key (private); K: 32-byte shared secret key; c: ciphertext. K\' equals K unless the ciphertext was altered or decapsulation failed.' },
     });
     const PS = { 512: { k: 2, ek: 800, dk: 1632, ct: 768, cat: 1, fail: '2^-138.8' }, 768: { k: 3, ek: 1184, dk: 2400, ct: 1088, cat: 3, fail: '2^-164.8' }, 1024: { k: 4, ek: 1568, dk: 3168, ct: 1568, cat: 5, fail: '2^-174.8' } };
     st({
@@ -300,10 +304,10 @@ LESSON({
       calc: (s) => { const p = PS[s.ps]; return { p, x: Math.round(p.ek / 32), who: s.ps === 768 ? 'NIST\'s default' : s.ps === 1024 ? 'required by [[cnsa2]]' : 'security category 1' }; },
       cap: 'ML-KEM-{ps} ({who}): the encapsulation key is **{x} times** the size of an X25519 public key.',
       draw: (f, s) => V([
-        Table([['', 'encaps. key', 'decaps. key', 'ciphertext', 'secret', 'category'], ...[512, 768, 1024].map((n) => ['ML-KEM-' + n, fmt(PS[n].ek), fmt(PS[n].dk), fmt(PS[n].ct), '32', String(PS[n].cat)].map((c, j) => ({ s: c, set: ['ps', n], b: j === 0, mono: j > 0, cls: s.ps === n ? 'blu' : '' })))]),
+        Table([['', 'encaps. key', 'decaps. key', 'ciphertext', 'shared secret', 'category'], ...[512, 768, 1024].map((n) => ['ML-KEM-' + n, fmt(PS[n].ek), fmt(PS[n].dk), fmt(PS[n].ct), '32', String(PS[n].cat)].map((c, j) => ({ s: c, set: ['ps', n], b: j === 0, mono: j > 0, cls: s.ps === n ? 'blu' : '' })))], { colW: [104, 72, 72, 90, 64, 74] }),
         Bars([{ label: 'X25519 public key', v: 32, text: '32' }, { label: `ML-KEM-${s.ps} encaps. key`, v: s.p.ek, text: fmt(s.p.ek), cls: 'blu' }, { label: `ML-KEM-${s.ps} ciphertext`, v: s.p.ct, text: fmt(s.p.ct), cls: 'blu' }], { max: 1600, width: 220 }),
       ], { gap: 14, align: 'left' }),
-      art: { title: 'FIPS 203, Table 3: sizes (in bytes) of keys and ciphertexts of ML-KEM', lang: 'text', body: '             encapsulation key   decapsulation key   ciphertext   shared secret key\nML-KEM-512          800                1632              768            32\nML-KEM-768         1184                2400             1088            32\nML-KEM-1024        1568                3168             1568            32', hl: (s) => [{ 512: 1, 768: 2, 1024: 3 }[s.ps]] },
+      art: { title: 'FIPS 203, Table 3: sizes in bytes', lang: 'text', body: '              ek     dk     ct  secret\nML-KEM-512    800   1632    768     32\nML-KEM-768   1184   2400   1088     32\nML-KEM-1024  1568   3168   1568     32\n\nek: encapsulation key, dk: decapsulation key, ct: ciphertext, secret: shared secret key.', hl: (s) => [{ 512: 1, 768: 2, 1024: 3 }[s.ps]] },
     });
     st({
       text: 'An ML-KEM encapsulation key is k polynomials of 256 coefficients at 12 bits each, plus a 32-byte seed that regenerates the public matrix, so it is 384k + 32 bytes[^fips203].',
@@ -312,25 +316,24 @@ LESSON({
       controls: [{ k: 'k', type: 'choice', label: 'Parameter set', options: [[2, 'ML-KEM-512 (k = 2)'], [3, 'ML-KEM-768 (k = 3)'], [4, 'ML-KEM-1024 (k = 4)']] }],
       calc: (s) => ({ ek: 384 * s.k + 32, ct: 32 * ((s.k === 4 ? 11 : 10) * s.k + (s.k === 4 ? 5 : 4)) }),
       cap: 'Encapsulation key: 384 × {k} + 32 = **{ek} bytes**. Ciphertext: {ct} bytes.',
-      draw: (f, s) => Split([...Array(s.k)].map((_, i) => ({ label: `polynomial ${i + 1}: 384 B`, v: 384, cls: ['blu', 'ink', 'blu', 'ink'][i] })).concat([{ label: 'seed 32 B', v: 32, cls: 'acc' }]), { width: 480, pct: false, stagger: true }),
+      draw: (f, s) => V([Split([...Array(s.k)].map((_, i) => ({ label: `polynomial ${i + 1}: 384 B`, v: 384, cls: ['blu', 'ink', 'blu', 'ink'][i] })).concat([{ label: '', v: 32, cls: 'acc' }]), { width: 480, pct: false, stagger: true }), T('last 32 bytes: the seed ρ that regenerates A', { size: 12, cls: 'accT' })], { gap: 2, align: 'right' }),
       art: { title: 'sizes.py: FIPS 203 sizes from the parameters', lang: 'py', body: 'for name, k, du, dv in [("ML-KEM-512", 2, 10, 4), ("ML-KEM-768", 3, 10, 4), ("ML-KEM-1024", 4, 11, 5)]:\n    ek = 384 * k + 32          # k polynomials x 256 coefficients x 12 bits, + 32-byte seed\n    dk = 768 * k + 96          # decryption key, a copy of ek, a hash of ek, and the value z\n    ct = 32 * (du * k + dv)    # compressed: du bits per coefficient for u, dv bits for v\n    print(name, ek, dk, ct)\n# ML-KEM-512 800 1632 768\n# ML-KEM-768 1184 2400 1088\n# ML-KEM-1024 1568 3168 1568', hl: (s) => [{ 2: 5, 3: 6, 4: 7 }[s.k]] },
     });
     st({
-      text: 'ML-KEM chooses its noise so that decryption fails rarely: about once in 2^164.8 key exchanges for ML-KEM-768, against once in 2^138.8 for ML-KEM-512[^fips203].',
+      text: 'ML-KEM chooses its noise so that decryption fails rarely: about once in 2^{164.8} key exchanges for ML-KEM-768, against once in 2^{138.8} for ML-KEM-512[^fips203].',
       title: 'Decapsulation failure rates (FIPS 203, Table 1)',
       state: { ps: 768 },
-      calc: (s) => ({ rate: PS[s.ps].fail }),
-      cap: 'ML-KEM-{ps}: a failure about once in **{rate}** exchanges. In the toy, the same failure happened whenever the noise passed q/4.',
-      draw: (f, s) => Table([['Parameter set', 'Failure rate', 'As a decimal'], ...[512, 768, 1024].map((n) => [{ s: 'ML-KEM-' + n, b: true, set: ['ps', n] }, { s: PS[n].fail, mono: true, set: ['ps', n] }, { s: { 512: '≈ 2.1e-42', 768: '≈ 2.5e-50', 1024: '≈ 2.4e-53' }[n], mono: true, set: ['ps', n], cls: s.ps === n ? 'blu' : '' }])], { colW: [140, 120, 130] }),
-      art: { title: 'rates.py', lang: 'py', body: 'for name, e in [("ML-KEM-512", 138.8), ("ML-KEM-768", 164.8), ("ML-KEM-1024", 174.8)]:\n    print(name, f"{2 ** -e:.1e}")\n# ML-KEM-512 2.1e-42\n# ML-KEM-768 2.5e-50\n# ML-KEM-1024 2.4e-53' },
+      cap: (s) => `ML-KEM-${s.ps}: a failure about once in **2^{${PS[s.ps].fail.slice(3)}}** exchanges. In the toy, the same failure happened whenever the noise passed q/4.`,
+      draw: (f, s) => Table([['Parameter set (click)', 'Failure rate', 'As a decimal'], ...[512, 768, 1024].map((n) => [{ s: 'ML-KEM-' + n, b: true, set: ['ps', n] }, { s: PS[n].fail, mono: true, set: ['ps', n] }, { s: { 512: '≈ 1.6e-42', 768: '≈ 2.5e-50', 1024: '≈ 2.4e-53' }[n], mono: true, set: ['ps', n] }])], { colW: [160, 120, 130], hi: { [[512, 768, 1024].indexOf(s.ps) + 1]: 'blu' } }),
+      art: { title: 'rates.py', lang: 'py', body: 'for name, e in [("ML-KEM-512", 138.8), ("ML-KEM-768", 164.8), ("ML-KEM-1024", 174.8)]:\n    print(name, f"{2 ** -e:.1e}")\n# ML-KEM-512 1.6e-42\n# ML-KEM-768 2.5e-50\n# ML-KEM-1024 2.4e-53' },
     });
     q({ q: 'A vendor says its VPN "supports ML-KEM" and uses ML-KEM-512. A state agency must follow NIST\'s default recommendation. What should it ask for?', choices: ['ML-KEM-512 is fine; all three sets are the same', 'ML-KEM-768', 'RSA-4096'], a: 1, why: 'NIST IR 8547 recommends ML-KEM-768 as the default parameter set; 512 is category 1, 768 category 3.', hints: ['The sets differ in security category: 1, 3 and 5.', '', 'A bigger RSA key does not help against a quantum computer.'] });
 
     // ================================================================ 4
     ch('Hybrid key exchange in TLS 1.3');
     const KS = {
-      client: [{ b: '11 EC', label: 'group', sub: 'X25519MLKEM768' }, { b: '04 C0', label: 'length', sub: '1,216' }, { b: '5a 03 c7 … e1', label: 'ML-KEM-768 key', sub: '1,184 bytes' }, { b: '9f … 4b', label: 'X25519', sub: '32 bytes' }],
-      server: [{ b: '11 EC', label: 'group', sub: 'X25519MLKEM768' }, { b: '04 60', label: 'length', sub: '1,120' }, { b: 'c2 8e 10 … 7d', label: 'ML-KEM ciphertext', sub: '1,088 bytes' }, { b: '31 … a6', label: 'X25519', sub: '32 bytes' }],
+      client: [{ b: '11 EC', label: 'group', sub: '4588' }, { b: '04 C0', label: 'length', sub: '1,216' }, { b: '5a 03 c7 … e1', label: 'ML-KEM-768 key', sub: '1,184 bytes' }, { b: '9f … 4b', label: 'X25519', sub: '32 bytes' }],
+      server: [{ b: '11 EC', label: 'group', sub: '4588' }, { b: '04 60', label: 'length', sub: '1,120' }, { b: 'c2 8e 10 … 7d', label: 'ML-KEM ciphertext', sub: '1,088 bytes' }, { b: '31 … a6', label: 'X25519', sub: '32 bytes' }],
     };
     const KSCAP = [
       'Group 0x11EC (4588) is X25519MLKEM768 in the IANA registry, marked Recommended[^rfc10024].',
@@ -368,7 +371,7 @@ LESSON({
         { cap: 'The server proves its identity with a certificate and a signature. Those are still classical (ECDSA or RSA) in December 2026.', ms: 2800 },
       ],
       draw: (f) => Seq(LANES, HS, f, { gx: 270, rh: 34 }),
-      art: { title: 'IANA TLS Supported Groups entries (RFC 10024, Section 7)', lang: 'text', body: 'Value  Description          Recommended\n4587   SecP256r1MLKEM768    N\n4588   X25519MLKEM768       Y\n4589   SecP384r1MLKEM1024   N', hl: [2] },
+      art: { title: 'IANA TLS Supported Groups entries (RFC 10024, Section 7)', lang: 'text', body: 'Value  Description         Recommended\n4587   SecP256r1MLKEM768   N\n4588   X25519MLKEM768      Y\n4589   SecP384r1MLKEM1024  N', hl: [2] },
     });
     st({
       text: 'A hybrid session stays secret as long as either algorithm holds: an attacker who records the handshake must break both ML-KEM and X25519 to recover the 64-byte secret[^rfc10024][^ir8547].',
@@ -379,7 +382,7 @@ LESSON({
       cap: 'Result: **{res}**. A recorded session protected by X25519 alone falls as soon as X25519 does: [[hndl]].',
       draw: (f, s) => V([
         H([Box(['ML-KEM-768 secret', '32 bytes'], { w: 170, cls: s.kemBroken ? 'acc' : 'blu', sub: s.kemBroken ? 'known to attacker' : 'unknown' }), Box(['X25519 secret', '32 bytes'], { w: 170, cls: s.xBroken ? 'acc' : 'blu', sub: s.xBroken ? 'known to attacker' : 'unknown' })], { gap: 20 }),
-        Arrow({ dir: 'down', len: 26, label: 'concatenate, then HKDF' }),
+        Arrow({ dir: 'down', len: 26, label: 'concatenate, then derive keys' }),
         Box(['session keys'], { w: 200, cls: s.kemBroken && s.xBroken ? 'acc' : 'blu', sub: s.kemBroken && s.xBroken ? 'attacker can derive them' : 'attacker cannot derive them' }),
       ], { gap: 6 }),
       art: { title: 'NIST IR 8547, Section 3.2', lang: 'text', body: 'These hybrid solutions are typically designed to remain secure if at least\none of the component algorithms is secure.\n... hybrid solutions are typically expected to be temporary measures that\nlead to a second transition to cryptographic tools that use only PQC\nalgorithms.', hl: [0, 1] },
@@ -387,7 +390,7 @@ LESSON({
     const KEX = { X25519: [32, 32], X25519MLKEM768: [1216, 1120], SecP384r1MLKEM1024: [1665, 1665] };
     const SIG = { 'ECDSA P-256': [65, 64], 'RSA-2048': [256, 256], 'ML-DSA-44': [1312, 2420], 'ML-DSA-65': [1952, 3309], 'SLH-DSA-128s': [32, 7856], 'FN-DSA-512 (draft)': [897, 666] };
     st({
-      text: 'With classical cryptography, the key shares, public keys and signatures in a TLS 1.3 handshake total {total} bytes for {kex} with {sig}; the server alone sends {server}.',
+      text: 'The key shares, public keys and signatures in one TLS 1.3 handshake add up to 386 bytes with X25519 and ECDSA P-256, and to {total} bytes with {kex} and {sig}, of which the server sends {server}.',
       title: 'Public-key bytes in one TLS 1.3 handshake (leaf + intermediate certificate)',
       state: { kex: 'X25519MLKEM768', sig: 'ML-DSA-44' },
       controls: [
@@ -409,7 +412,7 @@ LESSON({
       text: 'Hybrid key exchange is already the default in major software: OpenSSL 3.5 offers X25519MLKEM768 first, Chrome has used ML-KEM since version 131, and about 73% of human HTTPS connections to Cloudflare were post-quantum in December 2026, up from about 60% in January[^openssl35][^chromepol][^radar].',
       title: 'Share of human HTTPS connections to Cloudflare with post-quantum key agreement',
       draw: () => V([Split([{ label: 'post-quantum (X25519MLKEM768)', v: 73, cls: 'blu' }, { label: 'classical only', v: 27, cls: 'off' }], { width: 460 }), T('December 2026 (about 60% in January 2026)', { size: 12, cls: 'dim' })], { gap: 6, align: 'left' }),
-      art: { title: 'Two Python 3.15 programs with default settings (OpenSSL 3.5.7), run on our own test server', lang: 'py', body: 'import socket, ssl\nctx = ssl.create_default_context(cafile="test-root.pem")   # our test CA\nwith socket.create_connection(("localhost", 8443)) as raw:\n    with ctx.wrap_socket(raw, server_hostname="localhost") as tls:\n        print(tls.version(), tls.cipher()[0], tls.group())\n# TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768', hl: [5] },
+      art: { title: 'A Python 3.15 client with default settings (OpenSSL 3.5.7), connecting to our own test server', lang: 'py', body: 'import socket, ssl\nctx = ssl.create_default_context(cafile="test-root.pem")   # our test CA\nwith socket.create_connection(("localhost", 8443)) as raw:\n    with ctx.wrap_socket(raw, server_hostname="localhost") as tls:\n        print(tls.version(), tls.cipher()[0], tls.group())\n# TLSv1.3 TLS_AES_256_GCM_SHA384 X25519MLKEM768', hl: [5] },
       note: 'SSLSocket.group() is new in Python 3.15[^pydoc]. The 73% counts connections from browsers to Cloudflare; it says nothing about VPNs, internal applications or industrial devices.',
     });
     st({
@@ -419,7 +422,7 @@ LESSON({
       controls: [{ k: 'hy', type: 'toggle', label: 'Offer the hybrid key share' }],
       calc: (s) => ({ size: s.hy ? 1531 : 517, pk: s.hy ? 'two packets on a link with a 1,500-byte limit' : 'one packet' }),
       cap: '[[clienthello]] record: **{size} bytes**, {pk}.',
-      draw: (f, s) => Bars([{ label: 'ClientHello', v: s.size, text: fmt(s.size) + ' B', cls: s.hy ? 'acc' : 'blu' }, { label: 'Ethernet frame payload', v: 1500, text: '1,500 B', cls: 'off' }], { max: 1700, width: 260 }),
+      draw: (f, s) => Bars([{ label: 'ClientHello', v: s.size, text: fmt(s.size) + ' B', cls: s.hy ? 'acc' : 'blu' }, { label: 'One packet (typical)', v: 1500, text: '1,500 B', cls: 'off' }], { max: 1700, width: 240 }),
       art: { title: 'hello_size.py (Python 3.15)', lang: 'py', body: 'import ssl\ndef client_hello_size(groups=None):\n    ctx = ssl.create_default_context()\n    if groups:\n        ctx.set_groups(groups)\n    out = ssl.MemoryBIO()\n    tls = ctx.wrap_bio(ssl.MemoryBIO(), out, server_hostname="www.alder-county.example")\n    try:\n        tls.do_handshake()          # writes the ClientHello, then waits for a reply\n    except ssl.SSLWantReadError:\n        pass\n    return len(out.read())          # bytes on the wire, with the 5-byte record header\nprint(client_hello_size())          # 1531   (X25519MLKEM768 + X25519 shares)\nprint(client_hello_size("X25519"))  # 517', hl: (s) => [s.hy ? 12 : 13] },
     });
     q({ q: 'A county\'s TLS-inspecting firewall drops some connections from new browsers but not from old ones. What is the most likely cause?', choices: ['The browsers use AES-256', 'The firewall mishandles the larger hybrid ClientHello', 'ML-KEM is broken'], a: 1, why: 'Hybrid key shares push the ClientHello past one packet; Chrome found middleboxes with hard-coded size limits that failed on it. The fix is a firewall update, not turning off post-quantum key exchange.', hints: ['AES-256 is not new and does not change message sizes.', '', 'Nothing in the symptoms points to a cryptographic break; old clients work because they send small ClientHellos.'] });
@@ -431,13 +434,13 @@ LESSON({
       text: 'ML-DSA signatures are 2,420 to 4,627 bytes and public keys 1,312 to 2,592 bytes, against 64 and 32 bytes for Ed25519[^fips204][^rfc8032].',
       title: 'Signature and public-key sizes in bytes (click a parameter set)',
       state: { ds: 65 },
-      calc: (s) => ({ p: DSA[s.ds], ratio: Math.round(DSA[s.ds][2] / 64) }),
+      calc: (s) => ({ p: DSA[s.ds], cat: DSA[s.ds][3], ratio: Math.round(DSA[s.ds][2] / 64) }),
       cap: 'ML-DSA-{ds} (category {cat}): its signature is **{ratio} times** an Ed25519 signature.',
       draw: (f, s) => V([
         Table([['', 'private key', 'public key', 'signature', 'category'], ...[44, 65, 87].map((n) => ['ML-DSA-' + n, fmt(DSA[n][0]), fmt(DSA[n][1]), fmt(DSA[n][2]), String(DSA[n][3])].map((c, j) => ({ s: c, set: ['ds', n], b: j === 0, mono: j > 0, cls: s.ds === n ? 'blu' : '' }))), ['Ed25519', '32', '32', '64', '–'].map((c, j) => ({ s: c, b: j === 0, mono: j > 0 }))]),
         Bars([{ label: 'Ed25519 signature', v: 64, text: '64' }, { label: `ML-DSA-${s.ds} signature`, v: s.p[2], text: fmt(s.p[2]), cls: 'blu' }], { max: 4700, width: 220 }),
       ], { gap: 14, align: 'left' }),
-      art: { title: 'FIPS 204, Table 2: sizes (in bytes) of keys and signatures of ML-DSA', lang: 'text', body: '             Private Key   Public Key   Signature Size\nML-DSA-44       2560          1312          2420\nML-DSA-65       4032          1952          3309\nML-DSA-87       4896          2592          4627', hl: (s) => [{ 44: 1, 65: 2, 87: 3 }[s.ds]] },
+      art: { title: 'FIPS 204, Table 2: sizes in bytes', lang: 'text', body: '            private  public  signature\nML-DSA-44      2560    1312       2420\nML-DSA-65      4032    1952       3309\nML-DSA-87      4896    2592       4627', hl: (s) => [{ 44: 1, 65: 2, 87: 3 }[s.ds]] },
     });
     const SLH = { '128s': [32, 7856, 1], '128f': [32, 17088, 1], '192s': [48, 16224, 3], '192f': [48, 35664, 3], '256s': [64, 29792, 5], '256f': [64, 49856, 5] };
     st({
@@ -450,8 +453,8 @@ LESSON({
       ],
       calc: (s) => { const p = SLH[s.lvl + s.var]; return { pk: p[0], sig: fmt(p[1]), cat: p[2], name: `SLH-DSA-SHA2-${s.lvl}${s.var}` }; },
       cap: '{name}: public key {pk} bytes, signature **{sig} bytes**. The "f" sets sign faster but produce signatures about twice as large.',
-      draw: (f, s) => Bars(Object.entries(SLH).map(([k, p]) => ({ label: 'SLH-DSA-' + k, v: p[1], text: fmt(p[1]), cls: k === s.lvl + s.var ? 'blu' : '', set: ['lvl', k.slice(0, 3)] })).concat([{ label: 'ML-DSA-65', v: 3309, text: '3,309', cls: 'off' }]), { max: 50000, width: 240 }),
-      art: { title: 'FIPS 205, Table 2 (excerpt): SLH-DSA parameter sets', lang: 'text', body: '                       n   security category   pk bytes   sig bytes\nSLH-DSA-SHA2-128s     16          1                32        7 856\nSLH-DSA-SHA2-128f     16          1                32       17 088\nSLH-DSA-SHA2-192s     24          3                48       16 224\nSLH-DSA-SHA2-192f     24          3                48       35 664\nSLH-DSA-SHA2-256s     32          5                64       29 792\nSLH-DSA-SHA2-256f     32          5                64       49 856', hl: (s) => [['128s', '128f', '192s', '192f', '256s', '256f'].indexOf(s.lvl + s.var) + 1] },
+      draw: (f, s) => Bars(Object.entries(SLH).map(([k, p]) => ({ label: 'SLH-DSA-' + k, v: p[1], text: fmt(p[1]), cls: k === s.lvl + s.var ? 'blu' : '' })).concat([{ label: 'ML-DSA-65', v: 3309, text: '3,309', cls: 'off' }]), { max: 50000, width: 240 }),
+      art: { title: 'FIPS 205, Table 2 (SHA2 sets; SHAKE sets are the same size)', lang: 'text', body: '                   category  pk  signature\nSLH-DSA-SHA2-128s     1      32      7856\nSLH-DSA-SHA2-128f     1      32     17088\nSLH-DSA-SHA2-192s     3      48     16224\nSLH-DSA-SHA2-192f     3      48     35664\nSLH-DSA-SHA2-256s     5      64     29792\nSLH-DSA-SHA2-256f     5      64     49856', hl: (s) => [['128s', '128f', '192s', '192f', '256s', '256f'].indexOf(s.lvl + s.var) + 1] },
     });
     const USE = [
       ['Website certificates and TLS handshakes', 'ML-DSA-44 or -65; later Merkle Tree Certificates', 'Every byte is sent on every connection, and the 2,420-byte ML-DSA-44 signature is the smallest standardized one. Merkle Tree Certificates aim to remove most signatures from the handshake[^chromeblog].'],
@@ -472,7 +475,7 @@ LESSON({
       text: 'On December 3, 2026, NIST said it had assessed new research reported by Anthropic and "remains confident in the security of our post-quantum cryptography standards"[^nistdec3].',
       title: 'NIST statement, December 3, 2026 (excerpt)',
       view: () => `<div style="max-width:470px;font-size:14px;line-height:1.5"><p style="margin:0 0 8px"><b>NIST has assessed the recent research results reported by Anthropic and remains confident in the security of our post-quantum cryptography standards.</b></p><p style="margin:0 0 8px">First, organizations should aggressively accelerate their planned transition to post quantum cryptography (PQC) …</p><p style="margin:0">NIST is assessing the adequacy of current quantum-vulnerable encryption standards and will soon release a revised and more aggressive deprecation timeline …</p></div>`,
-      art: { title: 'Two hedges against a break in lattice math', lang: 'text', body: 'ML-KEM, ML-DSA   module lattices (Learning With Errors)\nSLH-DSA          hash functions only (FIPS 205)\nHQC              error-correcting codes (selected 2025, standard not yet published)' },
+      art: { title: 'Two hedges against a break in lattice math', lang: 'text', body: 'ML-KEM, ML-DSA   module lattices\nSLH-DSA          hash functions only\nHQC              error-correcting codes' },
       note: 'NIST\'s statement does not describe the research; the migration lesson covers what the December 2026 statements said about classical algorithms.',
     });
     q({ q: 'A water district is buying controllers expected to run until 2045. Their firmware-signature check is burned into the chip. Which signature should the purchase require?', choices: ['ECDSA P-256, because it is small', 'A quantum-resistant one, such as LMS, XMSS or ML-DSA', 'Any; it can be changed later'], a: 1, why: 'NIST IR 8547 warns that when verification code cannot be updated after manufacture, devices that may outlive the arrival of a quantum computer must require quantum-resistant signatures from the start.', hints: ['P-256 is quantum-vulnerable, and Chrome is already dropping trust in P-256 certificate authorities.', '', 'The check is burned in: it cannot be changed later.'] });
@@ -483,7 +486,7 @@ LESSON({
       text: 'Post-quantum web connections still prove the server\'s identity with classical certificates; Chrome expects [[mtc]] to be available "very early next year" (2027), and Cloudflare plans to issue its first ones in early 2027[^radar][^chromeblog][^leap].',
       title: 'A web connection today and with Merkle Tree Certificates',
       state: { mtc: false },
-      controls: [{ k: 'mtc', type: 'toggle', label: 'With Merkle Tree Certificates (2027, expected)' }],
+      controls: [{ k: 'mtc', type: 'toggle', label: 'Merkle Tree Certificates (2027)' }],
       calc: (s) => ({ auth: s.mtc ? 'post-quantum' : 'classical (ECDSA or RSA)' }),
       cap: 'Key exchange: post-quantum. Authentication: **{auth}**.',
       draw: (f, s) => V([
@@ -492,14 +495,14 @@ LESSON({
       art: { title: 'Cloudflare, December 16, 2026', lang: 'text', body: 'Post-quantum connections still rely on classical certificates to prove a\nsite\'s identity.' },
     });
     st({
-      text: '[[fndsa]] (planned FIPS 206) would give much smaller signatures, 666 bytes for Falcon-512, but NIST has not published even a draft, and in September 2026 it proposed specifying the algorithm with fixed-point arithmetic only[^falcon][^fnplan][^ir8547].',
+      text: '[[fndsa]] (planned FIPS 206) would give much smaller signatures, 666 bytes for Falcon-512, but NIST has not published even a draft, and in September 2026 it proposed specifying the algorithm with fixed-point arithmetic only[^falcon][^fnplan][^csrcfips].',
       title: 'Public key plus signature, in bytes',
       draw: () => Bars([{ label: 'Falcon-512 (draft FN-DSA)', v: 897 + 666, text: '1,563', cls: 'blu' }, { label: 'ML-DSA-44', v: 1312 + 2420, text: '3,732' }, { label: 'Ed25519', v: 96, text: '96', cls: 'off' }], { max: 4000, width: 240 }),
-      art: { title: 'NIST\'s FIPS 206 team on pqc-forum, September 28, 2026 (excerpt)', lang: 'text', body: 'we hope to work together with the Falcon team to produce a draft (and\neventually a final version) of FIPS 206 that:\n- Specifies a single version of the signing procedure ...\n- Specifies the use of fixed-point arithmetic in both key generation and\n  signing.', hl: [4, 5] },
-      note: 'Falcon\'s signing samples from a Gaussian distribution; done with floating-point hardware, that is hard to make constant-time and portable, which is why NIST wants fixed-point arithmetic.',
+      art: { title: 'NIST\'s FIPS 206 team on pqc-forum, September 28, 2026 (excerpt)', lang: 'text', body: 'we hope to work together with the Falcon team to produce a draft (and\neventually a final version) of FIPS 206 that:\n- Specifies a single version of the signing procedure ...\n- Specifies the use of fixed-point arithmetic in both key generation and\n  signing.', hl: [3, 4] },
+      note: 'Under the plan, NIST would approve exactly one signing procedure, validated by exactly matching a set of known-answer test values; on September 28, 2026 it had approved none[^fnplan]. NIST\'s list of FIPS publications, drafts included, showed no FIPS 206 on December 17, 2026[^csrcfips].',
     });
     st({
-      text: '[[hqc]], the backup key-encapsulation mechanism, was selected in March 2025 with a draft planned "in about a year"; in October 2026 NIST still described its standard as under development[^hqcsel][^ir8547].',
+      text: '[[hqc]], the backup key-encapsulation mechanism, was selected in March 2025 with a draft planned "in about a year"; by December 2026 no draft had been published[^hqcsel][^ir8547][^csrcfips].',
       title: 'Planned and actual (December 2026)',
       draw: () => Table([['Step', 'NIST plan (March 2025)', 'Status, December 2026'], ['Selection', 'March 11, 2025', { s: 'done', cls: 'blu' }], ['Draft for comment', 'about March 2026', { s: 'not published', cls: 'acc' }], ['Final standard', '2027', { s: 'pending', cls: '' }]], { colW: [130, 170, 150] }),
       art: { title: 'NIST IR 8547 (October 2026), Section 4.1.2', lang: 'text', body: 'At this time, ML-KEM is the only approved post-quantum key-establishment\nscheme based on public-key cryptography. ... As an alternative to ML-KEM,\nthe algorithm HQC was selected for standardization. After publication, HQC\nwill also be an approved post-quantum key-establishment scheme.', hl: [0, 1] },
@@ -521,7 +524,7 @@ LESSON({
         Grid([...Array(s.k)].map(() => ''), ['s'], [...Array(s.k)].map(() => [{ cls: 'acc', s: '256' }]), { cs: 42, cwd: 52 }),
         T('+ e', { size: 18, cls: 'accT bold' }),
       ], { gap: 10 }),
-      art: { title: 'FIPS 203, Table 2: approved parameter sets for ML-KEM', lang: 'text', body: '              n     q     k   eta1  eta2  du   dv   required RBG strength (bits)\nML-KEM-512   256  3329    2    3     2    10    4    128\nML-KEM-768   256  3329    3    2     2    10    4    192\nML-KEM-1024  256  3329    4    2     2    11    5    256', hl: (s) => [s.k - 1] },
+      art: { title: 'FIPS 203, Table 2: approved parameter sets', lang: 'text', body: '             k  eta1  eta2  du  dv\nML-KEM-512   2    3     2   10   4\nML-KEM-768   3    2     2   10   4\nML-KEM-1024  4    2     2   11   5\n\nAll three: n = 256 coefficients, q = 3329.', hl: (s) => [s.k - 1] },
     });
     st({
       text: 'ML-KEM shrinks its ciphertext by rounding each coefficient to du or dv bits; rounding adds a small error, the same kind of noise the decoder already tolerates[^fips203].',
@@ -529,8 +532,8 @@ LESSON({
       state: { x: 1000, d: 4 },
       controls: [{ k: 'x', type: 'range', min: 0, max: 3328, step: 1, label: 'Coefficient x' }, { k: 'd', type: 'choice', label: 'Bits kept d', options: [[1, '1'], [4, '4 (dv)'], [10, '10 (du)'], [11, '11']] }],
       calc: (s) => { const Q = 3329, y = Math.floor((2 ** (s.d + 1) * s.x + Q) / (2 * Q)) % 2 ** s.d, back = Math.floor((2 * Q * y + 2 ** s.d) / 2 ** (s.d + 1)); const err = Math.min(md(back - s.x, Q), md(s.x - back, Q)); return { y, back, err }; },
-      cap: 'x = {x} → stored as {y} in {d} bits → read back as {back}: off by **{err}**.',
-      draw: (f, s) => Scale({ min: 0, max: 3329, width: 460, bands: [{ from: 0, to: 3329, label: '' }], marks: [{ v: s.x, label: 'x = ' + s.x, cls: 'ink' }, { v: s.back, label: 'back = ' + s.back, cls: s.err ? 'acc' : 'blu' }].sort((a, b) => a.v - b.v).map((m, i, a) => (i && Math.abs(m.v - a[0].v) < 500 ? { ...m, label: '' } : m)), ticks: [0, 832, 1665, 2497, 3329] }),
+      cap: (s) => 'x = {x} → stored as {y} in {d} bits → read back as {back}: off by **{err}**.' + (s.d === 1 ? ' With 1 bit, every value reads back as 0 or 1,665 (about q/2): the toy\'s decoding rule. ML-KEM encodes each message bit this way.' : ''),
+      draw: (f, s) => Scale({ min: 0, max: 3329, width: 460, bands: [{ from: 0, to: 3329, label: 'q = 3329 possible values' }], marks: Math.abs(s.x - s.back) < 700 ? [{ v: s.back, label: `${s.x} → ${s.back}`, cls: s.err ? 'acc' : 'blu' }] : [{ v: s.x, label: 'x = ' + s.x, cls: 'blu' }, { v: s.back, label: 'back: ' + s.back, cls: 'acc' }], ticks: [0, 832, 1665, 2497] }),
       art: { title: 'compress.py: FIPS 203 Compress and Decompress, exact integer rounding', lang: 'py', body: (s) => `q = 3329\ndef compress(x, d):   return (2**(d+1) * x + q) // (2*q) % 2**d    # round(2^d * x / q) mod 2^d\ndef decompress(y, d): return (2*q*y + 2**d) // 2**(d+1)            # round(q * y / 2^d)\nx, d = ${s.x}, ${s.d}\ny = compress(x, d)\nprint(y, decompress(y, d))       # ${s.y} ${s.back}`, hl: [5] },
     });
     const FO = [
@@ -541,17 +544,17 @@ LESSON({
       { a: 0, b: 0, self: 'c\' ≠ c ?  → J(z ‖ c)' },
     ];
     st({
-      text: 'ML-KEM\'s Decaps re-encrypts what it decrypted and compares the result with the ciphertext it received; on a mismatch it returns a pseudorandom key derived from a secret value z, without signalling an error ("implicit rejection")[^fips203].',
+      text: 'ML-KEM\'s Decaps re-encrypts what it decrypted and compares the result with the ciphertext it received; on a mismatch it returns a pseudorandom key derived from a secret value z, without signaling an error ("implicit rejection")[^fips203].',
       title: 'ML-KEM.Decaps_internal (FIPS 203, Algorithm 18), step by step',
       frames: [
-        { cap: 'Decrypt the ciphertext with the secret key to get the 32-byte message m\'.' },
-        { cap: 'Hash m\' with h (the hash of the encapsulation key) to get a candidate key K\' and the randomness r\' the sender should have used.' },
-        { cap: 'Encrypt m\' again with r\'. An honest ciphertext reproduces itself exactly.' },
-        { cap: 'If c\' equals c, output K\'.', },
-        { cap: 'If not, output J(z ‖ c), a key the attacker cannot predict. The handshake then fails later, and the attacker never learns which check failed.', ms: 3000 },
+        { cap: 'Decrypt the ciphertext with the secret key to get the 32-byte message m\'.', hl: [0] },
+        { cap: 'Hash m\' with h (the hash of the encapsulation key) to get a candidate key K\' and the randomness r\' the sender should have used.', hl: [1] },
+        { cap: 'Encrypt m\' again with r\'. An honest ciphertext reproduces itself exactly.', hl: [3] },
+        { cap: 'If c\' equals c, output K\'.', hl: [4] },
+        { cap: 'If not, output J(z ‖ c), a key the attacker cannot predict. The handshake then fails later, and the attacker never learns which check failed.', ms: 3000, hl: [2, 5] },
       ],
       draw: (f) => Seq([['Decaps (key holder)', null, 'key']], FO, f, { rh: 34, tw: 210 }),
-      art: { title: 'FIPS 203, Algorithm 18 (lines 5 to 10)', lang: 'text', body: '5: m\' <- K-PKE.Decrypt(dk_PKE, c)\n6: (K\', r\') <- G(m\' || h)\n7: Kbar <- J(z || c)\n8: c\' <- K-PKE.Encrypt(ek_PKE, m\', r\')\n9: if c != c\' then\n10:    K\' <- Kbar        # "implicitly reject"', hl: [0] },
+      art: { title: 'FIPS 203, Algorithm 18 (lines 5 to 10)', lang: 'text', body: '5: m\' <- K-PKE.Decrypt(dk_PKE, c)\n6: (K\', r\') <- G(m\' || h)\n7: Kbar <- J(z || c)\n8: c\' <- K-PKE.Encrypt(ek_PKE, m\', r\')\n9: if c != c\' then\n10:    K\' <- Kbar   ("implicitly reject")', hl: [0] },
     });
     st({
       text: 'NIST rates post-quantum parameter sets in five [[seccat|security categories]], each defined by an attack on AES or SHA that is at least as hard[^ir8547].',
@@ -561,6 +564,6 @@ LESSON({
       cap: 'Category {cat}: **{ex}**.',
       draw: (f, s) => Table([['Category', 'At least as hard as'], ...[[1, 'AES-128 key search'], [2, 'SHA-256 collision search'], [3, 'AES-192 key search'], [4, 'SHA3-384 collision search'], [5, 'AES-256 key search']].map(([c, t]) => [{ s: String(c), b: true, set: ['cat', c], cls: s.cat === c ? 'blu' : '' }, { s: t, set: ['cat', c], cls: s.cat === c ? 'blu' : '' }])], { colW: [90, 260] }),
     });
-    q({ q: 'Interview question: why does TLS migrate key exchange to post-quantum before certificates and signatures?', a: 'Because of harvest now, decrypt later: traffic recorded today can be decrypted whenever its key exchange is broken, so key exchange must be quantum-resistant before an attacker can break it. A signature only has to resist forgery at the moment it is checked, so signatures can move later, as long as they move before a break exists. NIST IR 8547 and OMB M-26-15 follow that order (federal key establishment by 2030, signatures by 2031).', why: 'The December 2026 warnings about AI-driven cryptanalysis shortened the time available for signatures too; Cloudflare cited that when it moved its post-quantum authentication target to 2027.' });
+    q({ q: 'Interview question: why does TLS migrate key exchange to post-quantum before certificates and signatures?', a: 'Because of harvest now, decrypt later: traffic recorded today can be decrypted whenever its key exchange is broken, so key exchange must be quantum-resistant before an attacker can break it. A signature only has to resist forgery at the moment it is checked, so signatures can move later, as long as they move before a break exists.', why: 'Executive Order 14412 sets that order for high-value federal systems: post-quantum key establishment by the end of 2030, signatures by the end of 2031[^eo14412]. Cloudflare moved its target for full post-quantum protection, authentication included, from 2029 to 2027[^leap].' });
   },
 });

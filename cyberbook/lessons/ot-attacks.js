@@ -5,11 +5,11 @@ LESSON({
   title: 'How control systems get attacked',
   minutes: 35,
   card: 'Two routes into a control system, the 2026 campaigns step by step, and what each landmark incident teaches.',
-  summary: 'Most 2026 attacks on control systems needed no break-in: the controllers were on the internet. The long way in, through office networks and remote access, is how patient state attackers work. Both routes end with changed values in a [[plc]].',
+  summary: 'The largest 2026 attacks on control systems needed no break-in: the controllers were on the internet. The long way in, through office networks and remote access, is how patient state attackers work. Both routes end with changed values in a [[plc]].',
   keyPoints: [
-    'Most attacks on control systems in 2026 went straight to controllers that answered from the internet: in July, two waves of scripted commands reached more than 2,000 Rockwell [[plc|PLCs]] in 24 countries and more than 100 US water utilities, with no password or exploit needed[^bc_turntag].',
-    'The long way in, through an office network or a remote-access device, is slower and needs more skill; it is how Ukraine\'s grid was attacked in 2015, how Polish wind and solar farms were hit in December 2025 (a VPN without [[mfa]]), and how [[volttyphoon]] reached US pipeline systems[^ua15][^certpl][^dragos_yir].',
-    'The most dangerous change is to safety and alarm logic: in 2026 an attacker loaded a program that disabled shutdown and alarm logic, "allowing systems to enter unsafe conditions without notifying operators"[^aa26].',
+    'The largest attacks on control systems in 2026 needed no password or exploit: in July, scripted commands reached more than 2,000 Rockwell [[plc|PLCs]] that answered from the internet, at more than 100 US water utilities among others[^bc_turntag].',
+    'The long way in, through an office network or a remote-access device, takes more skill and time: the 2015 Ukrainian blackout, the December 2025 attack on Polish wind and solar farms and [[volttyphoon]]\'s access to US pipelines all came that way[^ua15][^certpl][^dragos_yir].',
+    'Disabling safety and alarm logic is what makes an attack dangerous: in 2026 an attacker loaded a program that disabled shutdown and alarm logic, "allowing systems to enter unsafe conditions without notifying operators"[^aa26].',
     '[[ransomware|Ransomware]] that encrypts only office systems can still stop physical operations: Colonial Pipeline shut down all 5,500 miles of pipeline in 2021 because it could not yet tell whether the attack had reached its control network[^blount].',
     'Treat claims and early attributions as claims: the 2021 Oldsmar "poisoning" was probably not a hack, and the US government has not publicly named who attacked US water utilities in July 2026, while France has named the unit behind its October refrigeration sabotage[^oldsmar][^npr_water][^consilium].',
   ],
@@ -101,13 +101,13 @@ LESSON({
           nodes: {
             atk: { at: [1, 0], icon: 'attacker', label: 'Attacker', sub: '203.0.113.50', cls: 'acc' },
             mail: { at: [0, 1], icon: 'email', label: 'Phishing email', cls: hot('mail') ? 'acc' : '' },
-            vpn: { at: [2, 1], icon: 'vpn', label: 'Remote access', sub: 'VPN gateway', cls: hot('vpn') ? 'acc' : '' },
+            vpn: { at: [1, 1], icon: 'vpn', label: 'Remote access', sub: 'VPN gateway', cls: hot('vpn') ? 'acc' : '' },
             pc: { at: [0, 2], icon: 'laptop', label: 'Office PC', cls: hot('pc') ? 'acc' : '' },
-            ews: { at: [2, 2], icon: 'desktop', label: 'Engineering workstation', cls: hot('ews') ? 'acc' : '' },
-            plc: { at: [1, 3], icon: 'plc', label: 'PLC', sub: 'pump station', cls: s.n ? 'acc' : 'blu' },
+            ews: { at: [1, 2], icon: 'desktop', label: 'Engineering workstation', cls: hot('ews') ? 'acc' : '' },
+            plc: { at: [2, 2], icon: 'plc', label: 'PLC', sub: 'pump station', cls: s.n ? 'acc' : 'blu' },
           },
           links: [
-            L('atk', 'plc', 'port 44818', { lpos: 0.62 }),
+            L('atk', 'plc', 'port 44818'),
             L('atk', 'vpn', 'password'),
             L('vpn', 'ews', ''),
             L('atk', 'mail', ''),
@@ -115,8 +115,8 @@ LESSON({
             L('pc', 'ews', 'flat network'),
             L('ews', 'plc', 'program'),
           ],
-          zones: [{ from: [0, 1], to: [0, 2], label: 'office network' }, { from: [2, 2], to: [2, 3], label: 'plant network' }],
-        }, { cw: 160, rh: 104 });
+          zones: [{ from: [0, 1], to: [0, 2], label: 'office' }, { from: [1, 2], to: [2, 2], label: 'plant' }],
+        }, { cw: 140, rh: 118 });
       },
       art: {
         title: 'Every route from the internet to the PLC (Python; follows the switches)', lang: 'py',
@@ -158,12 +158,12 @@ LESSON({
       title: 'What a scanner records for one controller (example)',
       draw: () => Doc('Search results: port 44818 (example)', [
         { s: '1,912 results', b: true },
-        { s: '198.51.100.23  ·  MicroLogix 1400  ·  Example Rural ISP', mono: true, cls: 'acc' },
-        { s: '198.51.100.87  ·  CompactLogix  ·  Example Cable Co.', mono: true },
-        { s: '203.0.113.14   ·  MicroLogix 1100  ·  Example Wireless', mono: true },
-        { s: '203.0.113.201  ·  Micro850  ·  Example Rural ISP', mono: true },
+        { s: '198.51.100.23   MicroLogix 1400', mono: true, cls: 'acc' },
+        { s: '198.51.100.87   CompactLogix', mono: true },
+        { s: '203.0.113.14    MicroLogix 1100', mono: true },
+        { s: '203.0.113.201   Micro850', mono: true },
         { s: '…', dim: true },
-      ], { width: 440, icon: 'search' }),
+      ], { width: 380, icon: 'search' }),
       cap: 'Each line is a controller that answered a request anyone can send. AA26-097A lists the ports the 2026 attackers used: 44818 and 2222 (Rockwell), 102 (Siemens), 502 (Modbus) and 22 on cellular modems[^aa26].',
       art: {
         title: 'One scanner record (example values; the fields are the ones EtherNet/IP\'s List Identity reply carries)', lang: 'json',
@@ -212,17 +212,17 @@ LESSON({
       ['Polish wind and solar, Dec 2025', 'FortiGate VPN without MFA', { s: 'remote access', cls: 'blu' }],
       ['Up to 50 ships, 2026', 'FortiGate firewalls', { s: 'remote access', cls: 'blu' }],
       ['Volt Typhoon pipelines, 2025', 'Cellular gateways', { s: 'remote access', cls: 'blu' }],
-      ['LA Metro, March 2026', 'Office network', { s: 'office network' }],
+      ['LA Metro, March 2026', 'Metro\'s computer network (entry point not public)', { s: 'IT network' }],
     ];
     st({
-      text: 'Most 2026 attacks took the direct route; attackers who came through remote-access devices or office networks moved more slowly and went deeper, pulling configurations or moving from ship IT toward ship controls. Click a row.',
+      text: 'The 2026 attacks with the most victims took the direct route; attackers who came through remote-access devices or office networks moved more slowly and went deeper, pulling configurations or moving from ship IT toward ship controls. Click a row.',
       title: 'Which route recent attacks took',
       state: { r: 0 },
       cap: (s) => ['Dragos: two waves of scripted commands against more than 2,000 exposed controllers[^bc_turntag].', 'Seven US agencies: actors connected to exposed PLCs from leased hosting with the vendors\' own software[^aa26].', 'ANSSI\'s director: equipment directly on the internet, protected by weak passwords[^senat].', 'CERT Polska: VPN accounts defined in the firewall\'s configuration, with no second factor[^certpl].', 'A US official: known FortiGate vulnerabilities, then a pivot from ship IT toward controls[^npr_ships].', 'Dragos: compromised Sierra Wireless AirLink gateways, then engineering workstations[^dragos_yir].', 'Reuters: an intrusion that forced Metro to shut down parts of its network[^metro].'][s.r],
-      draw: (f, s) => Table(TWO.map((row, i) => (i === 0 ? row : row.map((c, j) => (typeof c === 'string' ? { s: c, set: ['r', i - 1] } : { ...c, set: ['r', i - 1] }))) ), { colW: [190, 220, 110], hi: { [s.r + 1]: 'ink' } }),
+      draw: (f, s) => Table(TWO.map((row, i) => (i === 0 ? row : row.map((c, j) => (typeof c === 'string' ? { s: c, set: ['r', i - 1] } : { ...c, set: ['r', i - 1] }))) ), { colW: [140, 170, 100], hi: { [s.r + 1]: 'ink' }, size: 12 }),
     });
     q({
-      q: 'A small water district\'s pump-station PLC answers on port 44818 from the internet. Which single change closes the route most 2026 attacks used?',
+      q: 'A small water district\'s pump-station PLC answers on port 44818 from the internet. Which single change closes the route the largest 2026 attacks used?',
       choices: ['Require MFA on the district\'s VPN', 'Put the PLC behind a firewall so it no longer answers from the internet', 'Install antivirus on the engineering workstation'],
       a: 1,
       why: 'The July 2026 attackers did not log in anywhere: they sent commands straight to controllers that answered from the internet. Removing the exposure removes the route.',
@@ -251,7 +251,7 @@ LESSON({
       state: { e: 3 },
       calc: (s) => ({ ev: EV[s.e].s + ' (' + EV[s.e].t + ').' }),
       cap: (s) => `Selected: **{ev}** Source[^${EV[s.e].src}].`,
-      draw: (f, s) => Timeline(EV.map((e, i) => ({ t: e.t, s: e.s, sub: i === s.e ? e.sub : null, cls: e.cls, set: ['e', i] })), { on: s.e, width: 470 }),
+      draw: (f, s) => Timeline(EV.map((e, i) => ({ t: e.t, s: e.s, sub: i === s.e ? e.sub : null, cls: e.cls, set: ['e', i] })), { on: s.e, width: 420 }),
     });
 
     st({
@@ -261,12 +261,12 @@ LESSON({
         { cap: 'Wave 1, July 26–27: the attackers tried to stop controllers, erase memory, change passwords and change IP addresses. One utility went offline; others lost pressure, ran by hand and issued boil-water advisories[^bc_turntag].', hl: [0, 1] },
         { cap: 'Wave 2, July 28–31: [[turntag]] wrote new values to [[tag|tags]]: pumps started, alarms disabled or extended, operating limits moved outside safe ranges. The screen still looks normal[^bc_turntag].', hl: [2, 3] },
       ],
-      draw: (f) => H([
-        V([Bars([{ label: 'Wave 1', v: 1800, text: '~1,800', cls: f === 0 ? 'acc' : 'off' }, { label: 'Wave 2', v: 300, text: '~300', cls: f === 1 ? 'acc' : 'off' }], { width: 120, title: 'Controllers targeted' })], { align: 'left' }),
+      draw: (f) => V([
+        Bars([{ label: 'Wave 1', v: 1800, text: '~1,800', cls: f === 0 ? 'acc' : 'off' }, { label: 'Wave 2', v: 300, text: '~300', cls: f === 1 ? 'acc' : 'off' }], { width: 200, title: 'Controllers targeted' }),
         f === 0
-          ? Doc('Pump station 3: HMI', [{ s: 'COMMUNICATION LOST: PLC 10.1.3.20', b: true, cls: 'acc' }, 'Login to controller: password rejected', 'Last value: tank 62%', { s: 'Operator action: drive to the site', dim: true }], { width: 270, icon: 'hmi' })
-          : Doc('Pump station 3: HMI', ['Tank level  62%    Pump 2  RUN', 'Pressure    58 psi', { s: 'High-level alarm  98% (was 85%)', cls: 'acc' }, { s: 'No alarms active', dim: true }], { width: 270, icon: 'hmi' }),
-      ], { gap: 20, align: 'top' }),
+          ? Doc('Pump station 3: HMI', [{ s: 'COMMUNICATION LOST: PLC 10.1.3.20', b: true, cls: 'acc' }, 'Login to controller: password rejected', 'Last value: tank 62%', { s: 'Operator action: drive to the site', dim: true }], { width: 300, icon: 'hmi' })
+          : Doc('Pump station 3: HMI', ['Tank level  62%    Pump 2  RUN', 'Pressure    58 psi', { s: 'High-level alarm  98% (was 85%)', cls: 'acc' }, { s: 'No alarms active', dim: true }], { width: 300, icon: 'hmi' }),
+      ], { gap: 16 }),
       art: { title: 'The two waves (Dragos, via BleepingComputer and NPR)', lang: 'text', body: 'wave 1  Jul 26-27  ~1,800 MicroLogix 1100/1400\n        stop controllers, erase memory, change passwords and IPs\nwave 2  Jul 28-31  ~300 CompactLogix, TURNTAG malware\n        read tags, overwrite them, reconnect and verify' },
     });
 
@@ -276,7 +276,7 @@ LESSON({
       frames: [
         { cap: 'It connects on port 44818 and reads the current values of the tags on its list, keeping a record.', hl: [3] },
         { cap: 'It writes the values from its hard-coded list: start a pump, raise an alarm limit, switch alarms off.', hl: [4, 5] },
-        { cap: 'It reconnects and reads the tags again to confirm the writes worked. Dragos reports most changes looked like guesses, made without understanding the process[^bc_turntag].', hl: [6, 7, 8] },
+        { cap: 'It reconnects and reads the tags again to confirm the writes worked. Dragos believes most changes were experiments based on guesses, not on an understanding of the process[^bc_turntag].', hl: [6, 7, 8] },
       ],
       draw: (f) => Seq([['TURNTAG', null, 'code'], ['PLC tags', null, 'plc']], [
         { a: 0, b: 1, label: 'read 4 tags' },
@@ -303,11 +303,11 @@ LESSON({
         { cap: 'The new program ran the process as before but no longer shut it down or raised alarms when it left safe limits. HMI and SCADA displays were manipulated too.', hl: [5, 6] },
       ],
       draw: (f) => Seq([['Leased server', null, 'cloud'], ['PLC', null, 'plc'], ['Operator HMI', null, 'hmi']], [
-        { a: 0, b: 1, label: 'connect: 44818 / 102 / 502' },
-        { a: 1, b: 0, label: 'project file', ret: true },
-        { a: 0, b: 1, label: 'download changed logic' },
-        { a: 1, b: 2, label: 'values look normal' },
-      ].slice(0, f + 1), f, { gx: 200 }),
+        { a: 0, b: 1, label: 'connect, port 44818' },
+        { a: 1, b: 0, label: 'upload project file', ret: true },
+        { a: 0, b: 1, label: 'download new logic' },
+        { a: 1, b: 2, label: 'display looks normal' },
+      ].slice(0, f + 1), f, { gx: 160 }),
       art: { title: 'AA26-097A, Technical Details (quoted, July 22, 2026 version)', lang: 'text', body: '"The actors used leased, third-party hosted infrastructure and\n manufacturers\' PLC programming software to connect to misconfigured\n victim PLCs." ... "exfiltrate device project files"\n"modification and deletion of project file logic, to include Add-On\n Instructions (AOIs) and data manipulation on HMI and SCADA displays"\n"the changes disabled critical shutdown and alarm logic, allowing\n systems to enter unsafe conditions without notifying operators"' },
     });
 
@@ -327,14 +327,16 @@ LESSON({
       },
       cap: 'Level **{level}%**: {outcome}.',
       draw: (f, s) => Raw(380, 230, (x, y) => {
-        const tx = x + 40, ty = y + 14, tw = 140, th = 190, lv = (p) => ty + th - (p / 100) * th;
+        const tx = x + 66, ty = y + 14, tw = 140, th = 190, lv = (p) => ty + th - (p / 100) * th;
         let o = `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="8" class="bx"/>`;
         o += `<rect x="${tx + 2}" y="${lv(s.level)}" width="${tw - 4}" height="${ty + th - 2 - lv(s.level)}" rx="5" class="bar ${s.level >= 100 ? 'acc' : 'blu'}" style="opacity:.55"/>`;
         if (s.level >= 100) o += `<path d="M${tx + tw} ${ty + 4} q 20 10 26 60" class="ln acc"/><text x="${tx + tw + 30}" y="${ty + 80}" font-size="12" class="bold accT">overflow</text>`;
         const mark = (p, label, on) => `<path d="M${tx - 8} ${lv(p)} H${tx + tw + 8}" class="ln ${on ? '' : 'off'}" stroke-dasharray="4 3"/><text x="${tx + tw + 14}" y="${lv(p) + 4}" font-size="12" class="${on ? 'bold' : 'dim'}">${label}${on ? '' : ' (removed)'}</text>`;
         o += mark(85, '85% alarm', s.alarm) + mark(95, '95% stop pump', s.trip);
-        o += `<text x="${tx + tw / 2}" y="${lv(s.level) - 6}" text-anchor="middle" font-size="13" class="bold halo">${s.level}%</text>`;
-        o += Icon('pump', { size: 26, cls: s.trip && 50 + s.t >= 95 ? 'blu' : 'acc' }).d(x, y + th - 14);
+        o += `<text x="${tx + tw / 2}" y="${lv(s.level) + 22}" text-anchor="middle" font-size="14" class="bold halo">${s.level}%</text>`;
+        const stopped = s.trip && 50 + s.t >= 95;
+        o += `<path d="M${x + 40} ${ty + th - 14} H${tx}" class="ln ${stopped ? 'blu' : 'acc'}"/>` + Icon('pump', { size: 26, cls: stopped ? 'blu' : 'acc' }).d(x + 12, ty + th - 27);
+        o += `<text x="${x + 4}" y="${ty + th + 14}" text-anchor="start" font-size="11.5" class="${stopped ? 'bluT' : 'accT'} bold">pump ${stopped ? 'off' : 'on'}</text>`;
         return o;
       }),
       art: {
@@ -390,7 +392,7 @@ LESSON({
       ships: { name: 'Ships, 2026', a: ['firewall', 'FortiGate firewall', 'known vulnerabilities'], b: ['server', 'Ship IT', 'email, accounts'], c: ['ship', 'Propulsion, steering, cargo', 'could have been affected'], src: 'npr_ships', note: 'A US official said attackers entered through known FortiGate flaws and pivoted from ship IT toward the systems that control propulsion, steering, navigation and cargo; the FBI and Coast Guard reported no operational disruption.' },
       poland: { name: 'Poland, Dec 2025', a: ['vpn', 'FortiGate VPN', 'no MFA'], b: ['switch', 'Substation network', 'admin on the firewall'], c: ['plc', 'Hitachi RTU560', '"Default" account'], src: 'certpl', note: 'At more than 30 wind and solar sites, the attackers logged in to VPNs without a second factor, then loaded corrupted firmware onto RTUs through an account named "Default". Communication with the grid operator was lost; power production continued.' },
       volt: { name: 'Volt Typhoon, 2025', a: ['wifi', 'Cellular gateway', 'Sierra Wireless AirLink'], b: ['desktop', 'Engineering workstation', 'software manipulated'], c: ['factory', 'Pipeline operations', 'configs and alarm data taken'], src: 'dragos_yir', note: 'Dragos reports that VOLTZITE pulled configuration files and alarm data to learn which conditions would make pipeline processes stop. Nothing was switched off: the group was preparing.' },
-      metro: { name: 'LA Metro, Mar 2026', a: ['email', 'Office systems', 'intrusion'], b: ['server', 'Admin and fare systems', 'parts shut down'], c: ['train', 'Trains and buses', 'kept running'], src: 'metro', note: 'Metro detected the intrusion around March 16 and shut down parts of its network; arrival screens and fare-card reloads were disrupted. A persona later posted a screenshot of a rail-yard display; there is no evidence it was manipulated.' },
+      metro: { name: 'LA Metro, Mar 2026', a: ['laptop', 'Metro network', 'entry not public'], b: ['server', 'Email, backups, files', '700 GB stolen'], c: ['train', 'Trains and buses', 'kept running'], src: 'metro', note: 'Metro detected the intrusion around March 16 and shut down parts of its network; local media reported arrival screens and fare-card reloads disrupted. Gambit Security, an Israeli firm, says at least 700 GB of emails, backups and files were stolen. Trains and buses kept running.' },
     };
     st({
       text: 'The patient attackers of 2025 and 2026 came through an [[edge]] or an office network and stopped one step from the physical process: they collected configurations, reached controllers, or were caught before they could act.',
@@ -412,15 +414,15 @@ LESSON({
       },
     });
 
-    const FW = ['2026-07-27T02:14:09Z fw01 allow tcp 141.11.164.153:51122 -> 10.1.3.20:44818 rule=nat-plc3', '2026-07-27T02:14:11Z fw01 allow tcp 141.11.164.153:51130 -> 10.1.3.20:44818 rule=nat-plc3', '2026-07-27T03:02:47Z fw01 allow tcp 198.51.100.9:40211 -> 10.1.5.11:502 rule=nat-plc5', '2026-07-27T08:15:02Z fw01 allow tcp 10.20.4.31:50511 -> 10.1.3.20:44818 rule=ews-to-plc', '2026-07-27T09:40:18Z fw01 allow tcp 203.0.113.77:443 -> 10.1.1.5:443 rule=vpn'];
+    const FW = ['02:14:09 141.11.164.153 > 10.1.3.20:44818', '02:14:11 141.11.164.153 > 10.1.3.20:44818', '03:02:47 198.51.100.9 > 10.1.5.11:502', '08:15:02 10.20.4.31 > 10.1.3.20:44818', '09:40:18 203.0.113.77 > 10.1.1.5:443'];
     st({
       text: 'A defender can find the 2026 pattern in a firewall log: connections from public addresses to industrial ports (44818, 2222, 102, 502) mean a controller answers from the internet, and the advisory\'s listed addresses show who used it[^aa26].',
-      title: 'Firewall log at a water district (example; one address is from AA26-097A\'s list)',
+      title: 'Allowed connections at a water district\'s firewall, July 27, 2026 (example; one address is from AA26-097A\'s list)',
       state: { q: '44818' },
       controls: [{ k: 'q', type: 'text', label: 'Filter the log', placeholder: '44818' }],
       calc: (s) => ({ hits: FW.filter((l) => l.includes(s.q)).length }),
       cap: '{hits} matching lines. The first two lines come from 141.11.164.153, an address AA26-097A associates with the actors from January to July 2026; the fourth is the district\'s own engineering workstation.',
-      view: (f, s) => `<pre class="mono" style="margin:0;font-size:12px;white-space:pre-wrap">${FW.filter((l) => l.includes(s.q)).map(esc).join('\n') || 'no match'}</pre>`,
+      view: (f, s) => `<pre class="mono" style="margin:0;font-size:12px;white-space:pre-wrap">time     source > destination:port\n${FW.filter((l) => l.includes(s.q)).map(esc).join('\n') || 'no match'}</pre>`,
       art: { title: 'The same hunt in KQL (Microsoft Sentinel firewall table)', lang: 'kql', body: 'CommonSecurityLog\n| where TimeGenerated > ago(90d)\n| where DestinationPort in (44818, 2222, 102, 502)\n| where not(ipv4_is_private(SourceIP))\n| summarize hits = count(), first = min(TimeGenerated) by SourceIP, DestinationIP, DestinationPort\n| order by hits desc', hl: [2, 3] },
     });
     q({
@@ -432,7 +434,7 @@ LESSON({
       choices: ['Initial Access', 'Inhibit Response Function', 'Collection'],
       a: 1,
       why: 'Changing alarm settings stops the alarm from responding to an unsafe state. MITRE lists Modify Alarm Settings (T0838) and Alarm Suppression (T0878) under Inhibit Response Function[^mitre_ics].',
-      hints: ['Initial Access is how the attacker got in, not what the change does.', '', 'Collection gathers information; this changes behavior.'],
+      hints: ['Initial Access is how the attacker got in, not what the change does.', '', 'Collection gathers information; raising an alarm limit changes how the process is protected.'],
     });
 
     // ------------------------------------------------------------------ chapter 3: landmark incidents
@@ -461,8 +463,8 @@ LESSON({
       draw: (f, s) => {
         const c = CASES[s.c], rc = { direct: 'acc', remote: 'blu', office: 'ink' }[c.route];
         return V([
-          Timeline(CASES.map((e, i) => ({ t: e.t, s: e.s, set: ['c', i] })), { on: s.c, width: 470 }),
-          Doc(c.t + ': ' + c.s, [{ s: 'Way in: ' + c.path }, { s: 'Target: ' + c.target }, { s: 'Impact: ' + c.impact, cls: 'acc' }, { s: 'Lesson: ' + c.lesson, b: true }], { width: 470, tag: { direct: 'direct', remote: 'remote access', office: 'office network' }[c.route], tagCls: rc }),
+          Timeline(CASES.map((e, i) => ({ t: e.t, s: e.s, set: ['c', i] })), { on: s.c, width: 420 }),
+          Doc(c.t + ': ' + c.s, [{ s: 'Way in: ' + c.path }, { s: 'Target: ' + c.target }, { s: 'Impact: ' + c.impact, cls: 'acc' }, { s: 'Lesson: ' + c.lesson, b: true }], { width: 420, tag: { direct: 'direct', remote: 'remote access', office: 'office network' }[c.route], tagCls: rc }),
         ], { gap: 14 });
       },
     });
@@ -500,7 +502,7 @@ LESSON({
       note: 'In 2020 the US Treasury sanctioned the Russian government research institute TsNIIKhM for its role in TRITON[^treasury].',
       state: { l: 2 },
       cap: (s) => ['The control system was not the target; attackers who can change it can create the unsafe state.', 'AA26-097A shows attackers removing this layer in 2026 by disabling alarm logic.', 'TRITON reprogrammed Triconex safety controllers in 2017.', 'Mechanical protection cannot be hacked, which is why plants keep it even with a safety system.'][s.l],
-      draw: (f, s) => Layers(LAYERS.map((l, i) => ({ ...l, set: ['l', i], cls: i === s.l ? 'acc' : '' })), { width: 470, lw: 200, bh: 58 }),
+      draw: (f, s) => Layers(LAYERS.map((l, i) => ({ ...l, set: ['l', i], cls: i === s.l ? 'acc' : '' })), { width: 420, lw: 180, bh: 58 }),
       art: { title: 'What happened (Mandiant, December 2017)', lang: 'text', body: 'access      corporate network -> safety system engineering workstation\nmethod      reprogrammed Triconex controllers over the TriStation protocol\ndiscovered  controllers failed safe: redundant processors disagreed\neffect      plant shut down while the attackers developed their capability\nlesson      separate SIS network; key switch in RUN; alert on program changes' },
     });
 
@@ -587,11 +589,11 @@ LESSON({
       controls: [{ k: 'd', type: 'range', min: 0, max: 3, step: 1, label: 'Deepest level reached', fmt: (v) => ['Level 4', 'Level 3', 'Level 2', 'Level 1'][v] }],
       calc: (s) => ({ hit: PURDUE[s.d].hit }),
       cap: 'Deepest effect: **{hit}**. Dragos found ransomware incidents being labelled "IT only" because responders saw Windows and missed that it ran SCADA software or an engineering workstation[^dragos_yir].',
-      draw: (f, s) => Layers(PURDUE.map((l, i) => ({ ...l, cls: i <= Math.min(s.d, 2) ? 'acc' : i === 3 ? 'blu' : '' })), { width: 470, lw: 190, bh: 56, cuts: [{ at: 1, label: 'IT–OT boundary', cls: 'blu' }] }),
+      draw: (f, s) => Layers(PURDUE.map((l, i) => ({ ...l, cls: i <= Math.min(s.d, 2) ? 'acc' : i === 3 ? 'blu' : '' })), { width: 420, lw: 170, bh: 56, cuts: [{ at: 1, label: 'IT–OT boundary', cls: 'blu' }] }),
     });
 
     st({
-      text: 'Ransomware is the threat that most often stops industrial operations: Dragos tracked 119 ransomware groups hitting about 3,300 industrial organizations in 2025, up from 80 groups in 2024, with manufacturing more than two-thirds of victims and an average of 42 days inside OT networks before discovery[^dragos_yir].',
+      text: 'Ransomware against industrial organizations keeps growing: Dragos tracked 119 ransomware groups hitting about 3,300 industrial organizations in 2025, up from 80 groups in 2024, with manufacturing more than two-thirds of victims and an average of 42 days inside OT networks before discovery[^dragos_yir].',
       title: 'Ransomware against industrial organizations (Dragos)',
       frames: [{ cap: 'Ransomware groups attacking industrial organizations, 2024 and 2025.' }, { cap: 'Average time ransomware sat in OT environments before discovery, 2025: 42 days.' }],
       draw: (f) => f === 0
@@ -606,7 +608,7 @@ LESSON({
 
     // ------------------------------------------------------------------ chapter 5 (detail): ICS kill chain and ATT&CK for ICS
     ch('The ICS kill chain and ATT&CK for ICS', { detail: true });
-    const KC = ['Recon', 'Weaponize', 'Deliver', 'Exploit', 'Install', 'C2', 'Act', 'Develop', 'Test', 'Deliver attack', 'Install/modify', 'Execute ICS attack'];
+    const KC = ['Recon', 'Weaponize', 'Deliver', 'Exploit', 'Install', 'C2', 'Act', 'Develop', 'Test', 'Deliver', 'Install or modify', 'Execute ICS attack'];
     const KCI = {
       ukraine: { name: 'Ukraine 2015', reach: [...Array(12).keys()], note: 'went through both stages and executed the attack' },
       triton: { name: 'TRITON 2017', reach: [...Array(11).keys()], note: 'reached Stage 2 install; the controllers tripped before the attack was executed' },
@@ -616,12 +618,20 @@ LESSON({
     };
     st({
       text: 'The [[icskc]] splits an attack into Stage 1, getting into the networks, and Stage 2, building and running an attack on the process; an internet-facing controller lets an attacker skip almost all of Stage 1[^sans_kc].',
-      title: 'SANS ICS Cyber Kill Chain: Stage 1 (top two rows) and Stage 2',
+      title: 'SANS ICS Cyber Kill Chain (vermilion: steps the chosen attack went through)',
       state: { i: 'turntag' },
       controls: [{ k: 'i', type: 'choice', label: 'Attack', options: Object.entries(KCI).map(([k, v]) => [k, v.name]) }],
       calc: (s) => ({ note: KCI[s.i].note }),
       cap: '{note}.',
-      draw: (f, s) => Stages(KC.map((x, i) => ({ s: x, cls: KCI[s.i].reach.includes(i) ? 'acc' : 'off' })), { bw: 100, perRow: 4 }),
+      draw: (f, s) => {
+        const box = (x, i) => ({ s: x, cls: KCI[s.i].reach.includes(i) ? 'acc' : 'off' });
+        return V([
+          T('Stage 1: intrusion into the networks', { cls: 'bold', size: 12.5 }),
+          Stages(KC.slice(0, 7).map(box), { bw: 86, perRow: 4 }),
+          T('Stage 2: attack on the process', { cls: 'bold', size: 12.5 }),
+          Stages(KC.slice(7).map((x, i) => box(x, i + 7)), { bw: 86, perRow: 4 }),
+        ], { gap: 8, align: 'left' });
+      },
       art: { title: 'The stages as Dragos uses them', lang: 'text', body: 'Stage 1  Intrusion:  Reconnaissance, Weaponization/Targeting, Delivery,\n                     Exploit, Install/Modify, C2, Act\nStage 2  ICS attack: Develop, Test, Deliver, Install/Modify,\n                     Execute ICS Attack' },
       note: 'Dragos rates a group "Stage 2" once it has reached an OT network and its activity there looks intentional[^dragos_yir].',
     });
@@ -641,7 +651,7 @@ LESSON({
       controls: [{ k: 'a', type: 'choice', label: 'Attack', options: Object.entries(MAP).map(([k, v]) => [k, v.name]) }],
       calc: (s) => ({ n: Object.keys(MAP[s.a].m).length }),
       cap: '{n} tactics marked. Technique IDs are from the current ICS matrix; check the matrix when you map, because MITRE renumbers some techniques.',
-      draw: (f, s) => Table([['ID', 'Tactic', 'Technique used']].concat(TAC.map(([id, n]) => [{ s: id, mono: true }, { s: n, b: id === 'TA0107' || id === 'TA0106' }, MAP[s.a].m[id] || '—'])), { colW: [72, 180, 230], hi: Object.fromEntries(TAC.map(([id], i) => [i + 1, MAP[s.a].m[id] ? 'acc' : ''])), size: 12 }),
+      draw: (f, s) => Table([['ID', 'Tactic', 'Technique used']].concat(TAC.map(([id, n]) => [{ s: id, mono: true }, { s: n, b: id === 'TA0107' || id === 'TA0106' }, MAP[s.a].m[id] || '—'])), { colW: [62, 150, 208], hi: Object.fromEntries(TAC.map(([id], i) => [i + 1, MAP[s.a].m[id] ? 'acc' : ''])), size: 12 }),
     });
 
     st({
@@ -656,7 +666,7 @@ LESSON({
         { b: '…', label: 'headers' },
         f === 0 ? { b: 'xx xx xx xx xx xx', label: 'entry point: real code', cls: 'blu' } : { b: 'FF FF FF FF FF FF', label: 'entry point: 0xFF × 240', sub: 'invalid instruction', cls: 'acc' },
         { b: '…', label: 'rest' },
-      ], { perRow: 12, bw: 34 }),
+      ], { perRow: 12, bw: 31 }),
       art: { title: 'CERT Polska, January 2026 (summary)', lang: 'text', body: 'device    Hitachi RTU560 at grid connection points\naccess    web interface, account named "Default"\naction    upload firmware: ELF with 240 bytes of 0xFF at the entry point\neffect    invalid instruction -> fault -> reboot loop\nresult    sites lost communication with the grid operator;\n          electricity production continued' },
     });
     q({
@@ -676,18 +686,18 @@ LESSON({
     ];
     const ATTW = ['The advisory says the authoring agencies "assess" the group is Iranian-affiliated and notes prior reporting on CyberAv3ngers, also known as Shahid Kaveh[^aa26].', 'NPR: "The federal government has not accused any specific group or nation"; Dragos sees technical overlap with CyberAv3ngers but no clear link[^npr_water].', 'The EU Council listed Shahid Kaveh, its head Hamid Reza Lashgarian and two officers on December 14, 2026[^consilium].', 'Reuters: Gambit tied a server holding Metro\'s stolen data to a known Iranian operation; Metro said it "will not speculate"[^metro].', 'NPR cites a US official, a former military cyber operator and an industry executive[^npr_ships].'];
     st({
-      text: 'An analyst writes attribution as "who says so, with what evidence": in 2026 the same Iranian unit was formally named for the French fridges, while the larger US water attacks remained officially unattributed.',
+      text: 'An analyst writes attribution as "who says so, with what evidence": in 2026 France and the EU formally named an Iranian unit for the French fridge attacks, while the larger US water attacks remained officially unattributed.',
       title: 'Attribution status, December 2026',
       state: { r: 1 },
       cap: (s) => 'Click a row. ' + ATTW[s.r],
-      draw: (f, s) => Table(ATT.map((row, i) => (i === 0 ? row : row.map((c) => (typeof c === 'string' ? { s: c, set: ['r', i - 1] } : { ...c, set: ['r', i - 1] })))), { colW: [150, 230, 120], hi: { [s.r + 1]: 'ink' }, size: 12 }),
+      draw: (f, s) => Table(ATT.map((row, i) => (i === 0 ? row : row.map((c) => (typeof c === 'string' ? { s: c, set: ['r', i - 1] } : { ...c, set: ['r', i - 1] })))), { colW: [110, 200, 110], hi: { [s.r + 1]: 'ink' }, size: 12 }),
       art: { title: 'How to write each in a product', lang: 'text', body: 'confirmed by government   "France attributes the attack to ..."\nvendor assessment         "Gambit Security, an Israeli firm, assesses ..."\nunattributed              "No government has publicly attributed ..."\nactor claim               "A persona calling itself ... claims ..."' },
     });
     q({
       q: 'A Telegram channel posts a screenshot of a pump-station HMI and claims it has "taken over" Alder Valley Water District. What is the first thing to establish before reporting it?',
       choices: ['Which country the channel is linked to', 'Whether the screenshot shows the district\'s real system and whether anything was changed', 'How many followers the channel has'],
       a: 1,
-      why: 'Personas exaggerate; in 2026 a rail-yard display screenshot from LA Metro came with no evidence of manipulation[^metro]. Confirm with the district whether the screen is theirs and whether any value changed before you write anything but "claims".',
+      why: 'Personas exaggerate: in 2026 the persona Ababil of Minab claimed to have wiped an enormous amount of LA Metro\'s data, while Metro said trains and buses kept running[^metro]. Confirm with the district whether the screen is theirs and whether any value changed before you write anything but "claims".',
       hints: ['Attribution comes later, after the facts of the event.', '', 'Audience size says nothing about whether the claim is true.'],
     });
   },
