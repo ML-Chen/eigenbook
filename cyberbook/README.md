@@ -52,7 +52,7 @@ The course cites only material released to the public. It never cites a document
 
 | Command | What it does |
 |---|---|
-| `node tools/check.mjs [lesson ...]` | Without a browser, draws every step for every animation frame and for the lowest and highest value of every control, and checks terms, citations, live values, lesson links and code highlights. |
+| `node tools/check.mjs [lesson ...]` | Without a browser, draws every step for every animation frame, for the lowest and highest value of every control and after clicks on the picture's clickable parts, and checks terms, citations, live values, lesson links and code highlights. |
 | `node tools/shots.mjs [lesson ...]` | Opens lessons in Chromium at phone and desktop widths, reports script errors and text that spills out of a picture, and saves screenshots to `dist/shots/`. It needs Playwright. |
 | `node tools/dump.mjs lesson [...]` | Prints a lesson as plain text, with each citation followed by its URL, for review and fact-checking. |
 
