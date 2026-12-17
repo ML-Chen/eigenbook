@@ -1,15 +1,16 @@
-// Windows domains and Active Directory attacks: Kerberos, NTLM, credential theft, Kerberoasting, DCSync, golden tickets, Group Policy ransomware, and defenses.
+// Windows domains and Active Directory attacks: Kerberos, NTLM, credential theft, Kerberoasting, AS-REP roasting, certificate templates (ESC1), DCSync, golden tickets, Group Policy ransomware, attack paths, and defenses.
 LESSON({
   id: 'active-directory',
   track: 'found',
   title: 'Windows domains and Active Directory attacks',
-  minutes: 40,
+  minutes: 50,
   card: 'How one directory runs every Windows login, how ransomware crews take it over step by step, and the settings and event IDs that stop or show each step.',
-  summary: 'How Active Directory and Kerberos work, how attackers go from one PC to the whole domain (LSASS dumps, pass-the-hash, Kerberoasting, DCSync, golden tickets, Group Policy), and the defenses and logs that stop or reveal each step.',
+  summary: 'How Active Directory and Kerberos work, how attackers go from one PC to the whole domain (LSASS dumps, pass-the-hash, Kerberoasting, AS-REP roasting, certificate templates, DCSync, golden tickets, Group Policy), how attack-path graphs show the shortcuts, and the defenses and logs that stop or reveal each step.',
   keyPoints: [
     'Whoever controls [[ad]] controls every account and computer in the domain, so [[ransomware]] groups such as LockBit and Qilin take it over first and then push the encryptor to every machine through Group Policy[^t1484001].',
     'Windows keeps reusable credentials in [[lsass]] memory after interactive and Remote Desktop logons; an attacker with admin rights on that machine copies them and logs in elsewhere with the hash alone, without the password[^logontypes][^t1550002].',
     'Any domain user can request a service ticket encrypted with a service account\'s password and guess it offline ([[kerberoasting]]); a 240-byte random [[gmsa]] password makes that hopeless[^t1558003][^gmsa].',
+    'Two misconfigurations let any user escalate: an account that skips Kerberos pre-authentication can have its password guessed offline, and a certificate template that any user may enroll in, that allows logon and that lets the requester name the subject yields a domain admin\'s certificate ([[esc1]])[^t1558004][^cpo].',
     'With domain admin rights an attacker copies every password hash ([[dcsync]]) and can forge tickets with the [[krbtgt]] key; only resetting krbtgt twice, at least 10 hours apart, ends those forgeries[^t1003006][^krbtgt].',
     'Keep admin logons off ordinary PCs, give every PC its own admin password ([[laps]]), and collect events 4768, 4769, 4776 and 4662 from [[dc|domain controllers]] and 4624 and 4688 from servers and PCs: most attacks in this lesson leave a trace in one of them[^eam][^laps][^ev4769][^ev4662].',
   ],
@@ -33,6 +34,18 @@ LESSON({
     tier0: ['Tier 0', 'administrative zone', 'The systems and accounts that control identity: domain controllers, Active Directory, Entra Connect, and their admins. Microsoft now calls it the control plane. Anything that can change Tier 0 is Tier 0.'],
     paw: ['privileged access workstation', 'device', 'PAW: a locked-down computer used only for administration, never for email or web browsing, so admin credentials are never typed on a machine exposed to phishing.'],
     credguard: ['Credential Guard', 'Windows feature', 'A Windows feature that moves NT hashes and Kerberos tickets out of LSASS into a separate process isolated by virtualization-based security, so malware with admin rights cannot read them. On by default on eligible Windows 11 22H2+ and Server 2025 domain members.'],
+    preauth: ['Kerberos pre-authentication', 'protocol step', 'The first step of a Kerberos login: the client sends the current time encrypted with a key made from the password, so the domain controller answers only someone who knows it. Required by default for every account.'],
+    asrep: ['AS-REP roasting', 'attack', 'Asking a domain controller for the login reply (AS-REP) of an account that does not require Kerberos pre-authentication, then guessing the password offline from the part of the reply encrypted with the account\'s key (ATT&CK T1558.004). Example: an old scanner account with pre-authentication turned off.'],
+    adcs: ['AD CS', 'Windows service', 'Active Directory Certificate Services: Microsoft\'s certificate authority (CA) for a Windows domain. It issues certificates from templates to users and computers, and domain controllers accept those certificates for login. Example: CA01 issuing smart-card and web-server certificates.'],
+    certtemplate: ['certificate template', 'AD CS object', 'A directory object that sets what certificates an AD CS certificate authority issues: who may request one, what it may be used for (its EKUs) and where the subject name comes from. Example: the built-in WebServer template for HTTPS certificates.'],
+    san: ['subject alternative name', 'certificate field', 'SAN: a certificate field that lists other names for the certificate\'s owner, such as DNS names or a user principal name. When a certificate is used to log on, Active Directory uses the identity in the SAN if one is present. On current Windows updates a name alone is not enough: the certificate must also carry the account\'s SID or another strong mapping.'],
+    sid: ['SID', 'identifier', 'Security identifier: the unique number Windows gives every account and group, such as S-1-5-21-...-1104 for a user. Permissions refer to the SID, not the name, and since 2025 a certificate used to log on must carry the account\'s SID or another strong mapping.'],
+    eku: ['extended key usage', 'certificate field', 'EKU: a certificate field that lists what the certificate may be used for, as object identifiers. Example: Server Authentication (1.3.6.1.5.5.7.3.1) for a web server, Client Authentication (1.3.6.1.5.5.7.3.2) for logging on.'],
+    pkinit: ['PKINIT', 'protocol', 'Public key cryptography for initial authentication in Kerberos (RFC 4556): the client proves its identity with a certificate and its private key instead of a password, as a smart card does, and receives a TGT.'],
+    esc1: ['ESC1', 'misconfiguration', 'The first certificate-template misconfiguration in SpecterOps\' 2021 paper "Certified Pre-Owned": ordinary users may enroll, the template allows authentication, the requester supplies the subject name, and the template does not require manager approval or an authorized signature. Any user can then get a certificate as a domain admin; since Microsoft\'s 2025 certificate-mapping enforcement, the request must also carry the admin\'s SID, which the requester can supply.'],
+    attackpath: ['attack path', 'concept', 'A chain of relationships in a directory (group memberships, admin rights, signed-in sessions, permissions) that lets an attacker who controls one account reach a more powerful one step by step. Example: a phished user is local admin on a laptop, a help-desk admin is signed in there, the help desk is admin on a server, and a Domain Admin is signed in on that server.'],
+    bloodhound: ['BloodHound', 'tool', 'An open-source tool from SpecterOps that collects Active Directory relationships and draws them as a graph, so attackers and defenders can find paths from any account to Domain Admins (ATT&CK S0521).'],
+    protusers: ['Protected Users', 'security group', 'A built-in Active Directory group whose members get fixed protections: devices stop caching their reusable credentials, and domain controllers refuse NTLM, DES, RC4 and delegation for them and limit their TGTs to 4 hours. Meant for admin accounts, never for service or computer accounts.'],
     sysvol: ['SYSVOL', 'shared folder', 'The shared folder on every domain controller that holds Group Policy files and logon scripts. Every domain computer reads it, so a file planted there reaches every machine.'],
   },
   sources: {
@@ -71,6 +84,21 @@ LESSON({
     hashcat: { t: 'Hashcat v6.2.6 benchmark on the Nvidia RTX 4090', by: 'Chick3nman (hashcat developer)', d: '2022-10-14', u: 'https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd' },
     dsrights: { t: 'DS-Replication-Get-Changes-All extended right', by: 'Microsoft', d: '2020-12-14', u: 'https://learn.microsoft.com/en-us/windows/win32/adschema/r-ds-replication-get-changes-all' },
     sigma: { t: 'Active Directory Replication from Non Machine Account (Sigma rule 17d619c1)', by: 'SigmaHQ', d: '2026-07-30', u: 'https://github.com/SigmaHQ/sigma/blob/master/rules/windows/builtin/security/win_security_ad_replication_non_machine_account.yml' },
+    asdad: { t: 'Detecting and mitigating Active Directory compromises', by: 'Australian Signals Directorate, CISA, NSA, Canadian Centre for Cyber Security, NCSC-NZ and NCSC-UK', d: '2026-09-15', u: 'https://www.cyber.gov.au/publication/detecting-and-mitigating-active-directory-compromises' },
+    t1558004: { t: 'Steal or Forge Kerberos Tickets: AS-REP Roasting (T1558.004)', by: 'MITRE ATT&CK', d: '2026-11-04', u: 'https://attack.mitre.org/techniques/T1558/004/' },
+    t1649: { t: 'Steal or Forge Authentication Certificates (T1649)', by: 'MITRE ATT&CK', d: '2026-08-04', u: 'https://attack.mitre.org/techniques/T1649/' },
+    s0521: { t: 'BloodHound (S0521)', by: 'MITRE ATT&CK', d: '2025-03-12', u: 'https://attack.mitre.org/software/S0521/' },
+    cpo: { t: 'Certified Pre-Owned: Abusing Active Directory Certificate Services, v1.0.1', by: 'Will Schroeder and Lee Christensen, SpecterOps', d: '2021-06-22', u: 'https://specterops.io/wp-content/uploads/sites/3/2022/06/Certified_Pre-Owned.pdf' },
+    uac: { t: 'UserAccountControl property flags', by: 'Microsoft', d: '2026-02-12', u: 'https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/useraccountcontrol-manipulate-account-properties' },
+    acsaudit: { t: 'Audit Certification Services', by: 'Microsoft', d: '2021-09-06', u: 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-certification-services' },
+    kb5014754: { t: 'KB5014754: Certificate-based authentication changes on Windows domain controllers', by: 'Microsoft', d: '2025-09-10', u: 'https://support.microsoft.com/en-us/topic/kb5014754-certificate-based-authentication-changes-on-windows-domain-controllers-ad2c23b0-15d8-4340-a468-4d4f3b188f16' },
+    mswcce: { t: '[MS-WCCE]: msPKI-Certificate-Name-Flag (section 3.2.2.6.2.1.4.5.9)', by: 'Microsoft', d: '2022-09-30', u: 'https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wcce/a1f27ffb-7f74-4fa1-8841-7cde4ba0bcfe' },
+    sopatch: { t: 'Certificates and Pwnage and Patches, Oh My!', by: 'Will Schroeder, SpecterOps', d: '2022-11-09', u: 'https://specterops.io/blog/2022/11/09/certificates-and-pwnage-and-patches-oh-my/' },
+    pkievents: { t: 'Securing PKI: Appendix A: Events to Monitor', by: 'Microsoft', d: '2016-08-31', u: 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/dn786423(v=ws.11)' },
+    adcsaudit: { t: 'Secure, delegate, and audit certification authority administration', by: 'Microsoft', d: '2026-10-02', u: 'https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/secure-delegate-audit-certification-authority' },
+    bhadmin: { t: 'AdminTo (BloodHound edge)', by: 'SpecterOps', d: '2026', u: 'https://bloodhound.specterops.io/resources/edges/admin-to' },
+    bhsession: { t: 'HasSession (BloodHound edge)', by: 'SpecterOps', d: '2026', u: 'https://bloodhound.specterops.io/resources/edges/has-session' },
+    bhmember: { t: 'MemberOf (BloodHound edge)', by: 'SpecterOps', d: '2026', u: 'https://bloodhound.specterops.io/resources/edges/member-of' },
     grit: { t: 'GRIT Q3 2026 Ransomware & Cyber Threat Insights Report', by: 'GuidePoint Security', d: '2026-10', u: 'https://www.guidepointsecurity.com/wp-content/uploads/2026/10/GRIT-Q3-2026-Ransomware-Cyber-Threat-Insights-Report.pdf' },
   },
   build(ch, st, q) {
@@ -323,7 +351,7 @@ LESSON({
     });
 
     // ---------------------------------------------------------------- chapter 4
-    ch('Kerberoasting: cracking service accounts offline');
+    ch('Kerberoasting, AS-REP roasting and certificate templates');
     const ROAST = [
       { s: 'List accounts with an SPN', sub: 'an LDAP query any user may run' },
       { s: 'Request a service ticket for each', sub: 'normal Kerberos, event 4769' },
@@ -454,6 +482,134 @@ print(sorted(a for a, svcs in services.items() if len(svcs) >= THRESHOLD))  # ${
       a: 1,
       why: 'A gMSA password is 240 random bytes that Windows changes every 30 days, so offline guessing cannot find it. MFA does not apply to service tickets, and a password a person chose can be guessed offline without a limit on attempts.',
       hints: ['Service tickets are issued to any logged-in user without a second factor.', '', 'People pick passwords that are in wordlists, and offline guessing never locks the account.'],
+    });
+
+    const ASR = {
+      on: [
+        { a: 0, b: 1, label: 'login request (AS-REQ), without proof' },
+        { a: 1, b: 0, label: 'login reply (AS-REP), locked with its key', ret: true, keep: 'acc' },
+        { a: 0, b: 0, self: 'guess the password offline', cls: 'acc' },
+      ],
+      off: [
+        { a: 0, b: 1, label: 'login request (AS-REQ), without proof' },
+        { a: 1, b: 0, label: 'error 0x19: pre-authentication required', ret: true, cls: 'blu' },
+      ],
+    };
+    st({
+      text: 'For an account set to "Do not require Kerberos preauthentication", the DC sends the login reply to anyone who asks, and part of that reply is encrypted with a key made from the account\'s password, so an attacker can take it away and guess offline: [[asrep|AS-REP roasting]][^t1558004][^asdad]; flip the setting.',
+      title: 'An attacker asks DC01 for copier-scan\'s login reply (example account)',
+      state: { np: true },
+      controls: [{ k: 'np', type: 'toggle', label: 'Do not require Kerberos preauthentication' }],
+      cap: (s) => (s.np
+        ? 'The DC sends the AS-REP to anyone who asks. Where a DC still issues an RC4 version of this reply, one RTX 4090 tries 3.6 billion guesses a second against it, about as fast as against a Kerberoasted RC4 ticket[^hashcat][^rc4kb].'
+        : 'The DC refuses with KDC_ERR_PREAUTH_REQUIRED (0x19) until the client proves the password with [[preauth|pre-authentication]], so the attacker does not get anything to crack[^ev4768][^rfc4120].'),
+      draw: (f, s) => { const m = s.np ? ASR.on : ASR.off; return Seq([['Attacker', null, 'attacker'], ['DC01', null, 'server']], m, m.length - 1, { gx: 290, rh: 40 }); },
+      art: {
+        title: 'What DC01 returns and logs (example)',
+        lang: 'log',
+        wrap: true,
+        body: (s) => (s.np
+          ? '<EventID>4768</EventID>  A Kerberos authentication ticket (TGT) was requested.\n<Data Name="TargetUserName">copier-scan</Data>\n<Data Name="ServiceName">krbtgt</Data>\n<Data Name="TicketEncryptionType">0x17</Data>\n<Data Name="PreAuthType">0</Data>\n<Data Name="IpAddress">::ffff:10.20.4.51</Data>\n<Data Name="Status">0x0</Data>'
+          : 'Kerberos error reply (KRB-ERROR) to 10.20.4.51:\nKDC_ERR_PREAUTH_REQUIRED (0x19)\n"Additional pre-authentication required"'),
+        hl: (s) => (s.np ? [3, 4] : [1]),
+      },
+      note: 'Accounts require pre-authentication by default; the setting exists for old systems that cannot do it. The joint guide from ASD, CISA, NSA and partners says to require it on every account, and where an account must skip it, to keep it out of privileged groups and give it a unique password of at least 15 characters (30 for a service account)[^asdad]. The setting is the DONT_REQ_PREAUTH flag, 0x400000, in userAccountControl[^uac]. The attack shows as 4768 with pre-authentication type 0[^ev4768][^t1558004].',
+    });
+
+    const TPL = [
+      { k: 'en', label: 'Security: Domain Users may enroll', need: true, why: 'only accounts with enrollment rights can request a certificate from it' },
+      { k: 'eku', label: 'Extensions: Client Authentication', need: true, why: 'a certificate limited to Server Authentication cannot be used to log on' },
+      { k: 'sup', label: 'Subject name: Supply in the request', need: true, why: 'the requester cannot write another user\'s name into the certificate' },
+      { k: 'mgr', label: 'Issuance: CA manager approval', need: false, why: 'every request waits until a certificate manager approves or denies it' },
+      { k: 'sig', label: 'Issuance: Authorized signature required', need: false, why: 'every request must be signed by an existing authorized certificate' },
+    ];
+    const tplLines = (s) => {
+      const L = [
+        ['# ESC1 test from "Certified Pre-Owned" (2021)'],
+        ['AUTH_EKUS = {'],
+        ['    "1.3.6.1.5.5.7.3.2",       # Client Auth'],
+        ['    "1.3.6.1.5.2.3.4",         # PKINIT'],
+        ['    "1.3.6.1.4.1.311.20.2.2",  # Smart Card Logon'],
+        ['    "2.5.29.37.0",             # Any Purpose'],
+        ['}'],
+        ['tpl = {  # the Alder-WebServer template (example)'],
+        [`    "enroll": [${s.en ? '"Domain Admins", "Domain Users"' : '"Domain Admins"'}],`, 'en'],
+        ['    "pKIExtendedKeyUsage": [', 'eku'],
+        ['        "1.3.6.1.5.5.7.3.1",  # Server Auth', 'eku'],
+        ...(s.eku ? [['        "1.3.6.1.5.5.7.3.2",  # Client Auth', 'eku']] : []),
+        ['    ],', 'eku'],
+        ['    # 0x1: CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT'],
+        [`    "msPKI-Certificate-Name-Flag": ${s.sup ? '0x1' : '0x0'},`, 'sup'],
+        ['    # 0x2: CT_FLAG_PEND_ALL_REQUESTS (approval)'],
+        [`    "msPKI-Enrollment-Flag": ${s.mgr ? '0x2' : '0x0'},`, 'mgr'],
+        [`    "msPKI-RA-Signature": ${s.sig ? 1 : 0},`, 'sig'],
+        ['}'],
+        ['ekus = set(tpl["pKIExtendedKeyUsage"])'],
+        ['name_flag = tpl["msPKI-Certificate-Name-Flag"]'],
+        ['enroll_flag = tpl["msPKI-Enrollment-Flag"]'],
+        ['esc1 = all(['],
+        ['    "Domain Users" in tpl["enroll"],'],
+        ['    not ekus or bool(ekus & AUTH_EKUS),'],
+        ['    (name_flag & 0x1) != 0,'],
+        ['    (enroll_flag & 0x2) == 0,'],
+        ['    tpl["msPKI-RA-Signature"] == 0,'],
+        ['])'],
+        [`print(esc1)  # ${s.esc1 ? 'True' : 'False'}`],
+      ];
+      return L;
+    };
+    st({
+      text: 'When a [[certtemplate|certificate template]] in [[adcs|AD CS]] lets ordinary users enroll, allows client authentication and lets the requester write the [[san|subject alternative name]], any user can get a certificate as a domain admin: the case SpecterOps named [[esc1|ESC1]][^cpo][^asdad]; click a setting.',
+      title: 'The Alder-WebServer certificate template, copied from WebServer (example)',
+      state: { en: true, eku: true, sup: true, mgr: false, sig: false },
+      controls: TPL.map((r) => ({ k: r.k, type: 'toggle', label: r.label.split(': ')[1] })),
+      calc: (s) => { const blk = TPL.filter((r) => s[r.k] !== r.need); return { blk, esc1: blk.length === 0 }; },
+      cap: (s) => (s.esc1
+        ? 'All five settings match ESC1: jlee, or any other domain user, can get a certificate that names adm-rortiz, with adm-rortiz\'s [[sid|SID]], and log on with it as a Domain Admin[^cpo][^asdad][^sopatch].'
+        : `The template no longer matches ESC1: ${s.blk.map((r) => r.why).join('; ')}[^cpo].`),
+      draw: (f, s) => V([
+        Table([['Template setting', 'Set?', 'ESC1 needs'], ...TPL.map((r) => [r.label, { s: s[r.k] ? 'yes' : 'no', set: [r.k, !s[r.k]], cls: s[r.k] === r.need ? 'acc' : 'blu', b: true }, r.need ? 'yes' : 'no'])], { colW: [232, 56, 84], size: 12 }),
+        H([Node('user', 'jlee', { sub: 'Domain Users', lw: 92 }), Arrow({ len: 110, label: 'asks as adm-rortiz' }), Node('server', 'CA01', { sub: s.esc1 ? 'issues it' : 'does not issue it', cls: s.esc1 ? 'acc' : 'blu', lw: 110 })], { gap: 6 }),
+      ], { gap: 14 }),
+      art: {
+        title: 'Python: the ESC1 test on the template (example)',
+        lang: 'py',
+        body: (s) => tplLines(s).map((l) => l[0]).join('\n'),
+        hl: (s) => { const keys = s.esc1 ? TPL.map((r) => r.k) : s.blk.map((r) => r.k); return tplLines(s).map((l, i) => (l[1] && keys.includes(l[1]) ? i : -1)).filter((i) => i >= 0); },
+      },
+      note: 'The paper\'s authors suspect that admins copy the built-in WebServer template, which already lets the requester supply the subject, and add Client Authentication for an application where clients also prove who they are with a certificate (mutual TLS); the console then does not show a warning[^cpo]. The fixes from the joint guide: turn off "Supply in the request" on templates that allow client authentication, or require CA manager approval for them, remove authentication [[eku|EKUs]] that are not needed, and do not let ordinary users write to templates[^asdad].',
+    });
+
+    const PK = [
+      { a: 0, b: 1, label: 'SAN+SID: adm-rortiz' },
+      { a: 1, b: 0, label: 'certificate', ret: true },
+      { a: 0, b: 2, label: 'PKINIT AS-REQ + certificate' },
+      { a: 2, b: 0, label: 'TGT for adm-rortiz', ret: true },
+    ];
+    st({
+      text: 'With an ESC1 template, the attacker gets a certificate that carries a Domain Admin\'s name and [[sid|SID]] and trades it at the DC for that admin\'s TGT through [[pkinit|PKINIT]], and the certificate keeps working after the admin\'s password changes, until it expires or is revoked[^cpo][^sopatch][^asdad].',
+      title: 'From a certificate request to a Domain Admin TGT (example)',
+      frames: [
+        { cap: 'jlee\'s laptop sends a certificate request for the Alder-WebServer template with adm-rortiz\'s name in the subject alternative name and adm-rortiz\'s security identifier (SID) in the request. With CA auditing on, CA01 logs event 4886[^acsaudit][^cpo][^sopatch].', hl: [0, 1] },
+        { cap: 'CA01 checks that jlee may enroll and issues the certificate, event 4887. Both events name jlee as the requester; the 2021 paper found that they do not show a name placed in the request\'s SAN extension or the template name, so the request can look routine[^cpo][^pkievents].', hl: [2, 3] },
+        { cap: 'The laptop asks DC01 for a TGT and proves its identity with the certificate\'s private key instead of a password: PKINIT, the smart-card login[^cpo].', hl: [] },
+        { cap: 'DC01 issues a TGT for adm-rortiz and logs 4768 with pre-authentication type 16, meaning a certificate was used, plus the certificate\'s issuer, serial number and thumbprint[^asdad][^ev4768]. An admin who never uses a smart card should not produce one.', hl: [4, 5, 6, 7] },
+      ],
+      draw: (f) => Seq([['LAPTOP-118', null, 'laptop'], ['CA01', null, 'server'], ['DC01', null, 'server']], PK, f, { gx: 156, rh: 38 }),
+      art: {
+        title: 'Events on CA01 and DC01, trimmed (example)',
+        lang: 'log',
+        wrap: true,
+        body: 'CA01 4886  Certificate Services received a certificate request.\n  Request ID: 1187  Requester: ALDER\\jlee\nCA01 4887  Certificate Services approved a certificate request and issued a certificate.\n  Request ID: 1187  Requester: ALDER\\jlee\nDC01 4768  A Kerberos authentication ticket (TGT) was requested.\n<Data Name="TargetUserName">adm-rortiz</Data>\n<Data Name="PreAuthType">16</Data>\n<Data Name="CertIssuerName">Alder-CA01</Data>',
+      },
+      note: 'Since February 2025, domain controllers on current updates refuse a certificate that names a user but does not carry that user\'s SID or another strong mapping, and the September 2025 update removed the setting that turned this off[^kb5014754]. On an ESC1 template the CA copies a SID that the requester supplies, so the attacker adds adm-rortiz\'s SID to the request; SpecterOps added an option for this to its Certify tool in 2022[^mswcce][^sopatch]. AD CS does not audit by default: turn on auditing in the CA\'s properties and the Certification Services audit subcategory[^cpo][^asdad][^acsaudit]. MITRE reports APT29 abusing misconfigured AD CS templates to impersonate admin users, and advises treating CA servers as [[tier0|Tier 0]][^t1649].',
+    });
+    q({
+      q: 'Web servers request their HTTPS certificates from the Alder-WebServer template (the example above). They need only ordinary server certificates, and "Supply in the request" must stay on. Which change stops ESC1 and keeps the web servers working?',
+      choices: ['Reset adm-rortiz\'s password every week', 'Remove the Client Authentication EKU, so certificates from the template cannot be used to log on', 'Require MFA for every member of Domain Users'],
+      a: 1,
+      why: 'Web servers need Server Authentication, not Client Authentication. Without an authentication EKU, a certificate naming adm-rortiz is useless for logging on[^cpo][^asdad].',
+      hints: ['A certificate issued for adm-rortiz stays valid when the password changes; only expiry or revocation ends it.', '', 'Kerberos accepts the certificate itself as proof of identity.'],
     });
 
     // ---------------------------------------------------------------- chapter 5
@@ -596,10 +752,132 @@ print(is_dcsync(event))  # ${REQ[s.r].alert ? 'True' : 'False'}`,
       note: 'In practice: separate admin accounts for each tier, [[paw|privileged access workstations]] for Tier 0, and Group Policy that denies Tier 0 accounts logon to servers and PCs. California\'s implementation guide for public-sector CIOs puts isolating identity systems among its first segmentation steps[^cdtguide].',
     });
 
+    const AP = [
+      ['jlee', 'MemberOf', 'Clerk Staff', null],
+      ['Clerk Staff', 'AdminTo', 'LAPTOP-118', 'la'],
+      ['LAPTOP-118', 'HasSession', 'hd-mchan', 'hs'],
+      ['hd-mchan', 'MemberOf', 'Helpdesk', null],
+      ['Helpdesk', 'AdminTo', 'FS01', 'fs'],
+      ['Helpdesk', 'AdminTo', 'SQL01', 'sq'],
+      ['FS01', 'HasSession', 'adm-rortiz', 'da'],
+      ['SQL01', 'HasSession', 'adm-tnguyen', 'da'],
+      ['adm-rortiz', 'MemberOf', 'Domain Admins', null],
+      ['adm-tnguyen', 'MemberOf', 'Domain Admins', null],
+    ];
+    const APN = {
+      jlee: { at: [0, 0], icon: 'attacker', sub: 'phished' },
+      'Clerk Staff': { at: [1, 0], icon: 'users' },
+      'LAPTOP-118': { at: [2, 0], icon: 'laptop' },
+      'hd-mchan': { at: [2, 1], icon: 'user' },
+      Helpdesk: { at: [1, 1], icon: 'users' },
+      FS01: { at: [1, 2], icon: 'server' },
+      SQL01: { at: [2, 2], icon: 'db' },
+      'adm-rortiz': { at: [1, 3], icon: 'user' },
+      'adm-tnguyen': { at: [2, 3], icon: 'user' },
+      'Domain Admins': { at: [1.5, 4], icon: 'users' },
+    };
+    const APK = [
+      ['la', 'Clerks are admins on their laptops'],
+      ['hs', 'hd-mchan signed in on LAPTOP-118'],
+      ['fs', 'Helpdesk is admin on FS01'],
+      ['sq', 'Helpdesk is admin on SQL01'],
+      ['da', 'Domain Admins sign in on servers'],
+    ];
+    const apPath = (s) => {
+      const live = AP.filter((e) => !e[3] || s[e[3]]), prev = { jlee: null }, todo = ['jlee'];
+      while (todo.length) {
+        const n = todo.shift();
+        if (n === 'Domain Admins') { const out = []; for (let c = n; c; c = prev[c]) out.unshift(c); return out; }
+        for (const [a, , b] of live) if (a === n && !(b in prev)) { prev[b] = n; todo.push(b); }
+      }
+      return null;
+    };
+    const apLines = (s, p) => [
+      'from collections import deque',
+      '',
+      'EDGES = [  # (from, edge, to), BloodHound\'s names',
+      ...AP.map(([a, e, b, k]) => `${!k || s[k] ? '    ' : '    # removed: '}("${a}", "${e}", "${b}"),`),
+      ']',
+      '',
+      'def path(start, goal):  # breadth-first search',
+      '    prev, todo = {start: None}, deque([start])',
+      '    while todo:',
+      '        n = todo.popleft()',
+      '        if n == goal:',
+      '            out = []',
+      '            while n:',
+      '                out.append(n)',
+      '                n = prev[n]',
+      '            return out[::-1]',
+      '        for a, _, b in EDGES:',
+      '            if a == n and b not in prev:',
+      '                prev[b] = n',
+      '                todo.append(b)',
+      '    return None',
+      '',
+      'p = path("jlee", "Domain Admins")',
+      `print(len(p) - 1 if p else "no path")  # ${p ? p.length - 1 : 'no path'}`,
+      'print(" > ".join(p or ["no path"]))',
+      `# ${p ? p.join(' > ') : 'no path'}`,
+    ];
+    st({
+      text: 'Attackers chain group memberships, local admin rights and signed-in sessions into a path from one phished user to Domain Admins, and [[bloodhound|BloodHound]] draws these [[attackpath|attack paths]] as a graph, so defenders can find and remove the edges every path needs[^s0521][^bhsession][^asdad]; switch edges off.',
+      title: 'Attack paths from jlee to Domain Admins (example); click a link or a switch',
+      state: { la: true, hs: true, fs: true, sq: true, da: true },
+      controls: APK.map(([k, label]) => ({ k, type: 'toggle', label })),
+      calc: (s) => ({ p: apPath(s) }),
+      cap: (s) => {
+        if (s.p) return `**${s.p.length - 1} steps**: ${s.p.join(' → ')}. ` + (s.fs && s.sq ? 'Two routes run through the help desk; look for an edge both of them need.' : 'One route is gone, but the other still reaches Domain Admins.');
+        return '**No path**: with these edges, jlee cannot reach Domain Admins. ' + (!s.hs ? 'The help-desk session on LAPTOP-118 was an edge every route needed.' : !s.da ? 'Keeping Domain Admins off servers (tiering) cut both routes at once.' : !s.la ? 'Without local admin rights, jlee cannot read LAPTOP-118\'s memory.' : 'Both admin rights of the help desk are gone.');
+      },
+      draw: (f, s) => {
+        const on = new Set(s.p || []), onEdge = (a, b) => s.p && s.p.some((x, i) => x === a && s.p[i + 1] === b);
+        const nodes = Object.fromEntries(Object.entries(APN).map(([id, n]) => [id, { at: n.at, icon: n.icon, label: id, sub: n.sub, cls: id === 'Domain Admins' ? (s.p ? 'acc' : 'blu') : on.has(id) ? 'acc' : '' }]));
+        const links = AP.map(([a, e, b, k]) => { const live = !k || s[k]; return { a, b, label: e, cls: !live ? 'off' : onEdge(a, b) ? 'acc' : '', dash: !live, tog: k || undefined, lpos: { 'Helpdesk>SQL01': 0.72, 'adm-rortiz>Domain Admins': 0.3, 'adm-tnguyen>Domain Admins': 0.3 }[a + '>' + b] }; });
+        return Net({ nodes, links }, { cw: 140, rh: 112 });
+      },
+      art: {
+        title: 'Python: a shortest-path search like BloodHound\'s pathfinding (example)',
+        lang: 'py',
+        wrap: true,
+        body: (s) => apLines(s, s.p).join('\n'),
+        hl: (s) => { const L = apLines(s, s.p), r = L.map((l, i) => (/# removed/.test(l) ? i : -1)).filter((i) => i >= 0); return r.length ? r : [L.length - 3]; },
+      },
+      note: 'BloodHound\'s edge names: MemberOf, because "Groups in active directory grant their members any privileges the group itself has"; AdminTo, a local administrator on the computer; and HasSession, a signed-in user whose credentials may be in memory, though "A session does not guarantee credential material is present, only possible"[^bhmember][^bhadmin][^bhsession]. MITRE lists Wizard Spider, APT29 and the Play ransomware group among BloodHound\'s users[^s0521], and the joint guide lists it among tools defenders can use to understand their own directory[^asdad].',
+    });
+
+    const PU = [
+      ['NTLM logon with a stolen hash', 'works', 'refused by the DC'],
+      ['Reusable NT hash left in LSASS', 'cached', 'not cached'],
+      ['Kerberos with an RC4 key (the NT hash)', 'allowed', 'refused: AES only'],
+      ['A stolen TGT', 'renewable for 7 days', 'ends after 4 hours'],
+      ['Delegation of the account', 'allowed', 'refused'],
+      ['Cached logon verifier on the PC', 'created', 'not created'],
+    ];
+    st({
+      text: 'Putting admin accounts in the [[protusers|Protected Users]] group turns on fixed protections: their devices stop caching reusable credentials, and domain controllers refuse NTLM, RC4 and delegation for them and limit their TGTs to 4 hours[^protected][^asdad]; flip the membership.',
+      title: 'What an attacker can do with adm-rortiz\'s credentials',
+      state: { pu: false },
+      controls: [{ k: 'pu', type: 'toggle', label: 'adm-rortiz is in Protected Users' }],
+      cap: (s) => (s.pu
+        ? 'In the group, adm-rortiz\'s devices do not cache the NT hash, the DC refuses NTLM and RC4 for the account, and a stolen TGT stops working after 4 hours[^protected].'
+        : 'Outside the group, a sign-in by adm-rortiz can leave a reusable NT hash in [[lsass]], and a stolen TGT can be renewed for 7 days[^logontypes][^renew].'),
+      draw: (f, s) => Table([['What an attacker could use', 'adm-rortiz'], ...PU.map((r) => [r[0], { s: s.pu ? r[2] : r[1], cls: s.pu ? 'blu' : 'acc', b: true }])], { colW: [230, 150], size: 12 }),
+      art: {
+        title: 'Adding an admin, and Microsoft\'s list of DC protections',
+        lang: 'text',
+        body: 'PS> Add-ADGroupMember -Identity "Protected Users" -Members adm-rortiz\n\n"Protected User accounts that authenticate to a domain running Windows Server are unable to do the following:\nAuthenticate with NTLM authentication.\nUse DES or RC4 encryption types in Kerberos preauthentication.\nDelegate with unconstrained or constrained delegation.\nRenew Kerberos TGTs beyond their initial four-hour lifetime."',
+        hl: (s) => (s.pu ? [0] : []),
+      },
+      note: 'Test before adding Domain Admins: members can authenticate only with Kerberos AES, an account without AES keys is locked out, and Microsoft warns that adding every member of the admin groups at once can lock them out[^protected]. Never add service or computer accounts: the group does not protect them, because their password is always on the host[^protected], so it does not stop Kerberoasting.',
+    });
+
     const ATTACKS = [
       { name: 'LSASS dump', stop: 'Credential Guard; LSA protection; tiering, so no admin credentials are on PCs', see: '4688 or EDR: a process opening or dumping lsass.exe', ref: 'T1003.001' },
       { name: 'Pass-the-hash', stop: 'LAPS (unique local admin passwords); Protected Users (no NTLM); tiering', see: '4624 logon type 3 with NTLM from an unusual workstation; 4776 on DCs', ref: 'T1550.002' },
       { name: 'Kerberoasting', stop: 'gMSAs or passwords of 25+ characters; AES only; least privilege for service accounts', see: '4769 with encryption type 0x17, many services from one account', ref: 'T1558.003' },
+      { name: 'AS-REP roasting', stop: 'Require Kerberos pre-authentication on every account; long, unique passwords where it cannot be required', see: '4768 with pre-authentication type 0; 4738 or 5136 when the setting changes', ref: 'T1558.004' },
+      { name: 'ESC1 certificate', stop: 'Turn off "Supply in the request" or remove Client Authentication on templates; CA manager approval; CA servers in Tier 0', see: '4886 and 4887 on the CA once CA auditing is on; 4768 for an admin with the certificate fields filled in (pre-authentication type 16, sometimes 15)', ref: 'T1649' },
       { name: 'DCSync', stop: 'Few holders of replication rights; tiering for those who have them', see: '4662, access mask 0x100, replication GUID, not a DC', ref: 'T1003.006' },
       { name: 'Golden ticket', stop: 'Keep the krbtgt key in Tier 0; after a compromise reset krbtgt twice, at least 10 hours apart', see: 'Hard to see: a forged TGT never passes through the DC\'s login exchange, so the DC does not log a 4768 for it; watch for the key theft (4662) instead', ref: 'T1558.001' },
       { name: 'Group Policy ransomware', stop: 'Few people with GPO edit rights; tiering; offline backups', see: '5136 on a groupPolicyContainer; new scheduled tasks in SYSVOL', ref: 'T1484.001' },
@@ -622,20 +900,22 @@ print(is_dcsync(event))  # ${REQ[s.r].alert ? 'True' : 'False'}`,
       ['Directory Service Access', '4662', 'DCs + audit entry'],
       ['Directory Service Changes', '5136', 'DCs + audit entry'],
       ['Process Creation', '4688', 'all'],
+      ['Certification Services', '4886, 4887', 'CAs + CA auditing'],
     ];
     st({
-      text: 'None of these events help unless auditing is turned on and the logs leave the DC before an attacker clears them, so check the audit policy on every domain controller and forward the logs to a [[siem]][^ev4662][^ev5136]; click a row.',
+      text: 'None of these events help unless auditing is turned on and the logs leave the server before an attacker clears them, so check the audit policy on every domain controller and certificate authority and forward the logs to a [[siem]][^ev4662][^ev5136][^adcsaudit]; click a row.',
       title: 'Audit settings behind each event',
       state: { r: 4 },
       calc: (s) => ({ sub: AUDIT[s.r][0], ev: AUDIT[s.r][1] }),
       cap: '"{sub}" produces event {ev}.',
       draw: (f, s) => Table([['Audit subcategory', 'Events', 'Where']].concat(AUDIT.map((r, i) => r.map((c, j) => ({ s: c, mono: j === 1, set: ['r', i] })))), { colW: [196, 80, 104], size: 12, hi: { [s.r + 1]: 'acc' } }),
       art: {
-        title: 'Turning them on: auditpol on a DC (Group Policy is the durable way)', lang: 'sh',
-        body: AUDIT.map(([sub]) => `auditpol /set /subcategory:"${sub}" /success:enable /failure:enable`).join('\n'),
-        hl: (s) => [s.r],
+        title: 'Turning them on: auditpol on each DC; the last four lines on each CA', lang: 'sh',
+        body: AUDIT.map(([sub]) => `auditpol /set /subcategory:"${sub}" /success:enable /failure:enable`).join('\n') + '\n# on each CA, also the CA\'s own audit filter:\ncertutil -setreg CA\\AuditFilter 127\nRestart-Service -Name certsvc',
+        hl: (s) => (s.r === AUDIT.length - 1 ? [s.r, s.r + 2, s.r + 3] : [s.r]),
+        wrap: true,
       },
-      note: '4662 and 5136 also need an audit entry (SACL) on the objects watched: the domain object for DCSync, the Policies container for Group Policy changes[^ev4662][^ev5136]. Process Creation logs the command line only when "Include command line in process creation events" is enabled.',
+      note: '4662 and 5136 also need an audit entry (SACL) on the objects watched: the domain object for DCSync, the Policies container for Group Policy changes[^ev4662][^ev5136]. Process Creation logs the command line only when "Include command line in process creation events" is enabled. On a CA, 4886 and 4887 also need the CA\'s own audit filter, `certutil -setreg CA\\AuditFilter 127`, then a restart of Certificate Services; Group Policy is the durable way to set the audit policy[^adcsaudit].',
     });
     q({
       q: 'Which single change most reduces the chance that phishing one employee leads to domain admin?',
