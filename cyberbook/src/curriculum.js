@@ -47,11 +47,11 @@ const CURRICULUM = [
 ];
 // the home page's numbered list: the most important facts in the course, each linked to the lesson that explains it
 const ESSENTIALS = [
-  { s: 'In Verizon\'s 2026 breach report, attackers most often got in by exploiting an unpatched flaw (31% of breaches), then by phishing (16%) and by logging in with stolen credentials (13%). Fast patching of internet-facing devices and phishing-resistant MFA close the top three routes.', l: 'identity' },
+  { s: 'In Verizon\'s 2026 breach report, attackers most often got in by exploiting an unpatched flaw (31% of breaches), then by phishing (16%) and by logging in with stolen credentials (13%). Patching internet-facing devices within hours blocks the first route, and phishing-resistant MFA means a phished or stolen password is no longer enough to log in.', l: 'identity' },
   { s: 'California\'s Department of Technology puts the time from a flaw becoming known to a working exploit at about 8 months in 2018 and under a day in 2026. Fix internet-facing flaws in hours, ranked by known exploitation and exposure, not by CVSS score alone.', l: 'exploited-vulns' },
   { s: 'Ransomware crews steal passwords, switch off defenses and delete backups before they encrypt. Only backups they cannot reach, and that you have test-restored, let you recover without paying.', l: 'ransomware' },
   { s: 'Report a suspected incident right away and do not wipe affected machines first. State entities report in Cal-CSIRS immediately, update every 48 hours, and need approval before reimaging.', l: 'who-does-what' },
-  { s: 'Most 2026 attacks on US water systems used no exploit: attackers reached controllers that were on the internet and changed their settings. Taking controllers off the internet stops this kind of attack.', l: 'ot-attacks' },
+  { s: 'In July 2026, attackers changed settings on more than 2,000 Rockwell controllers, at more than 100 US water utilities among others, with no password and no exploit: the controllers accepted commands from anyone on the internet. Taking controllers off the internet stops this kind of attack.', l: 'ot-attacks' },
   { s: 'An AI agent that reads untrusted content, can see private data and can send data out can be tricked into leaking that data. Removing any one of the three closes the path.', l: 'ai-attacks' },
   { s: 'Data encrypted today can be recorded now and decrypted once a large quantum computer exists. Long-lived secrets need post-quantum key exchange first, starting with an inventory of where cryptography is used.', l: 'pqc-migration' },
 ];
