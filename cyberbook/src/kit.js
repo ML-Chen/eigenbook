@@ -65,7 +65,8 @@ const Raw = (w, h, fn) => ({ w, h, d: fn });
 const Fixed = (item, w, h) => ({ w: Math.max(w, item.w), h: Math.max(h || 0, item.h), d: (x, y) => item.d(x + (Math.max(w, item.w) - item.w) / 2, y + ((h || item.h) - item.h) / 2) });
 // a faded or hidden version of an item (for frames where something has not happened yet)
 const Fade = (item, on = true) => ({ w: item.w, h: item.h, d: (x, y) => (on ? `<g style="opacity:.28">${item.d(x, y)}</g>` : item.d(x, y)) });
-const Hide = (item, hidden = true) => ({ w: item.w, h: item.h, d: (x, y) => (hidden ? '' : item.d(x, y)) });
+// Hide keeps the item's place and shows it as a faint preview, so a picture never opens on an empty box
+const Hide = (item, hidden = true) => ({ w: item.w, h: item.h, d: (x, y) => (hidden ? `<g class="later">${item.d(x, y)}</g>` : item.d(x, y)) });
 
 // ---- boxes, pills, arrows
 // Box(text or [lines], o): rounded box. o.cls, o.k, o.w (fixed width), o.h, o.size, o.wrap (max text width, px), o.mono, o.sub (dim second line)
@@ -292,7 +293,8 @@ function Timeline(events, o = {}) {
     let s = `<path d="M${x + tw + 8} ${y + 8} V${y + Hh - 8}" class="ln" style="opacity:.5"/>`, cy = y;
     rows.forEach((r, i) => {
       const hidden = o.upto != null && i > o.upto, on = o.on === i, cls = on ? 'acc' : r.e.cls || '';
-      if (!hidden) {
+      if (hidden) s += `<g class="later"><text x="${x + tw}" y="${cy + 14}" text-anchor="end" font-size="12" class="mono dim">${esc(r.e.t)}</text><circle cx="${x + tw + 8}" cy="${cy + 9.5}" r="4.5" class="dot"/>` + r.L.map((l, k) => `<text x="${x + tx}" y="${cy + 14 + k * 18}" font-size="13.5" class="bold">${esc(l)}</text>`).join('') + r.S.map((l, k) => `<text x="${x + tx}" y="${cy + 14 + r.L.length * 18 + k * 16}" font-size="12" class="dim">${esc(l)}</text>`).join('') + '</g>';
+      else {
         s += `<g class="${(on ? 'pop' : '') + clk(r.e)}"${actA(r.e)}>` + (clk(r.e) ? `<rect x="${x}" y="${cy}" width="${W}" height="${r.h}" class="hitbox"/>` : '') + `<text x="${x + tw}" y="${cy + 14}" text-anchor="end" font-size="12" class="mono ${on ? 'accT' : 'dim'}">${esc(r.e.t)}</text>`;
         s += `<circle cx="${x + tw + 8}" cy="${cy + 9.5}" r="${on ? 6 : 4.5}" class="dot ${cls}"/>`;
         r.L.forEach((l, k) => { s += `<text x="${x + tx}" y="${cy + 14 + k * 18}" font-size="13.5" class="bold ${ocl(cls)}"${kA(r.e.k)}>${esc(l)}</text>`; });

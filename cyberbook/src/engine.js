@@ -1,4 +1,6 @@
 // ------------------------------------------------------------------ engine: pages, interactive steps, tooltips, routing
+// keep citation numbers on one line with the word before them and the punctuation after them ("word¹²;" never wraps apart)
+const glueRefs = (h) => h.replace(/([^\s<>]{1,40})?((?:<button class="ref"[^>]*>[^<]*<\/button>(?:<span class="rs">,<\/span>)?)+)([.,;:!?)\u201d\u2019"]*)/g, (m, pre, refs, post) => `<span class="nw">${pre || ''}${refs}${post}</span>`);
 const app = document.getElementById('app'), tip = document.getElementById('tip');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = {
@@ -27,6 +29,7 @@ function rich(s, ctx) {
   h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   h = h.replace(/\[\^([\w-]+)\]/g, (_, k) => `<button class="ref" type="button" data-src="${k}" aria-label="source ${refNum(k)}">${refNum(k)}</button>`);
   h = h.replace(/<\/button>(?=<button class="ref")/g, '</button><span class="rs">,</span>');   // [^a][^b] reads 1,2
+  h = glueRefs(h);
   if (ctx) h = h.replace(/\{([A-Za-z_]\w*)\}/g, (m, k) => {
     if (!(k in ctx.S)) return m;
     const sc = ctx.scrub[k];
@@ -45,7 +48,7 @@ function viewMarkup(h) {
   h = h.replace(/\*\*([^*<]+)\*\*/g, '<strong>$1</strong>');
   h = h.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
   h = h.replace(/\[\^([\w-]+)\]/g, (_, k) => `<button class="ref" type="button" data-src="${k}" aria-label="source ${refNum(k)}">${refNum(k)}</button>`);
-  return h.replace(/<\/button>(?=<button class="ref")/g, '</button><span class="rs">,</span>');
+  return glueRefs(h.replace(/<\/button>(?=<button class="ref")/g, '</button><span class="rs">,</span>'));
 }
 
 // ---- top bar
