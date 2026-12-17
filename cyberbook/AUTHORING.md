@@ -138,7 +138,7 @@ Highlight classes (`cls`): `''` plain, `'acc'` vermilion (attacker, danger, the 
 
 Icons: laptop, desktop, server, db, cloud, firewall, router, switch, vpn, plc, hmi, sensor, valve, pump, tank, drop, bolt, tower, factory, user, users, attacker, email, phone, doc, lock, unlock, key, globe, bug, shield, check, cross, gov, building, hospital, school, money, coin, eye, search, chip, robot, chat, code, terminal, package, atom, clock, bell, flag, badge, ship, train, wifi, ballot, fridge.
 
-Keep pictures **under about 560px wide** (they must read on a 390px phone, where they shrink to at most 80% and then scroll). Prefer tall layouts to wide ones. Text in pictures is 11px or larger.
+Keep pictures **under about 500px wide**, and never wider than 560px. On a 390px phone every picture shrinks to fit the screen's full width (about 384px), so a 500px picture shows its 12px text at about 9px. Prefer tall layouts to wide ones. Text in pictures is 11px or larger.
 
 ## Shared made-up places for scenarios
 

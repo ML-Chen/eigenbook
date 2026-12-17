@@ -39,7 +39,7 @@ for (const id of targets) {
           if (b.width && (b.x < vb.x - 1 || b.y < vb.y - 1 || b.x + b.width > vb.x + vb.width + 1 || b.y + b.height > vb.y + vb.height + 1)) out.push(`step ${card.dataset.step}: text spills out of the picture: "${t.textContent.slice(0, 40)}"`);
         });
         const pic = card.querySelector('.pic');
-        if (pic && s.getBoundingClientRect().width < s.viewBox.baseVal.width * 0.62 && window.innerWidth < 500) out.push(`step ${card.dataset.step}: picture shrinks to ${Math.round((s.getBoundingClientRect().width / vb.width) * 100)}% on a phone; text will be small`);
+        if (pic && s.getBoundingClientRect().width < s.viewBox.baseVal.width * 0.68 && window.innerWidth < 500) out.push(`step ${card.dataset.step}: picture shrinks to ${Math.round((s.getBoundingClientRect().width / vb.width) * 100)}% on a phone; text will be small`);
       });
       if (document.documentElement.scrollWidth > window.innerWidth + 1) out.push(`page is wider than the screen (${document.documentElement.scrollWidth}px)`);
       return out;

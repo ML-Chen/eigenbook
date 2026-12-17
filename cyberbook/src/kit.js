@@ -499,5 +499,5 @@ function Doc(title, rows, o = {}) {
 // wrap a drawable in an <svg>
 function svg(item) {
   const pad = 10, W = Math.ceil(item.w + pad * 2), Hh = Math.ceil(item.h + pad * 2);
-  return `<svg viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" style="width:min(${W}px,max(100%,${Math.round(W * 0.8)}px))" role="img">${item.d(pad, pad)}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" style="width:min(${W}px,100%)" role="img">${item.d(pad, pad)}</svg>`;
 }
