@@ -71,6 +71,7 @@ LESSON({
 | `` `code` `` | inline code |
 | `**bold**` | bold |
 | `{{text}}` | a chip, for literal values such as `{{TLP:AMBER}}` or a file name |
+| `2^{128}` | superscript, for exponents |
 | `{name}` | a live value from the step's state or calc (see below); if `name` is a `range` control, the reader can drag it sideways |
 
 ### A step
@@ -99,7 +100,7 @@ st({
 });
 ```
 
-- `art.lang`: `py` (Python), `kql`, `sql`, `sigma`/`yaml`, `json`, `log`, `email`, `hex`, `sh`, `text`. The highlighter colours strings, numbers, IP addresses, timestamps, keys and keywords.
+- `art.lang`: `py` (Python), `kql`, `sql`, `sigma`/`yaml`, `json`, `log`, `email`, `hex`, `sh`, `text`. `text` panels wrap long lines (use it for quoted documents); add `wrap: true` to wrap another kind. The highlighter colours strings, numbers, IP addresses, timestamps, keys and keywords.
 - **Live code.** `art.body` can be a function of the state, so the code shows the reader's current numbers: drag a slider and the constants in the code change, with the changed line highlighted through `art.hl(s)`.
 - Clickable pictures: give any box, node, link, stage, timeline event, layer, layer cut, byte field, table cell, bar or document row `set: ['key', value]` (sets a state value) or `tog: 'key'` (flips a true/false value). The key must exist in `state`.
 - Animations autoplay when on screen and loop; the reader can pause and step. Keep 2–8 frames, each with a caption that says what changed.

@@ -31,7 +31,7 @@ for (const id of Object.keys(LESSONS)) {
     if (typeof s !== 'string') { err(id, `${where}: text must be a string`); return; }
     for (const m of s.matchAll(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g)) { const k = m[1]; if (k.startsWith('@')) { if (!CURRICULUM.some((c) => c.id === k.slice(1))) err(id, `${where}: link to unknown lesson ${k}`); } else if (!DEF[k]) err(id, `${where}: unknown term [[${k}]]`); }
     for (const m of s.matchAll(/\[\^([\w-]+)\]/g)) { cited.add(m[1]); if (!SRC[m[1]]) err(id, `${where}: unknown source [^${m[1]}]`); }
-    if (live) for (const m of s.matchAll(/(?<!\{)\{([A-Za-z_]\w*)\}(?!\})/g)) if (!(m[1] in live)) err(id, `${where}: live value {${m[1]}} is not in state or calc`);
+    if (live) for (const m of s.matchAll(/(?<![{^])\{([A-Za-z_]\w*)\}(?!\})/g)) if (!(m[1] in live)) err(id, `${where}: live value {${m[1]}} is not in state or calc`);
     if (/\[\[[^\]]*$/.test(s)) err(id, `${where}: unclosed [[`);
     // a term shown by its own name, followed by the same word again: "[[edge]] devices" reads "edge device devices"
     for (const m of s.matchAll(/\[\[([\w-]+)\]\]\s+([A-Za-z]+)/g)) {
