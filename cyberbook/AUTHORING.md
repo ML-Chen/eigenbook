@@ -24,6 +24,7 @@ A capable reader who may be new to security, studying to work as an analyst for 
 - Numbers in made-up scenarios say so ("example", "made-up"), in the step's title or caption. Use the made-up places listed below; never invent real-sounding incidents.
 - Technical content (protocol bytes, algorithm steps, key sizes, event IDs, ATT&CK IDs) must be exactly right. Code must run (Python 3 standard library) and print what the comments say it prints; test it with `python3` before you publish it.
 - Do not make up quotes, statistics, CVE numbers, product names or people.
+- Cite only material meant for the public. Never cite, quote or paraphrase a document marked TLP:GREEN, TLP:AMBER, TLP:RED, For Official Use Only or "do not release to the public", even when a copy is online; find a public source for the same fact or leave it out. The checker rejects sources whose title carries such a marking.
 
 ## Writing
 

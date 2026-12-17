@@ -22,7 +22,7 @@ for (const id of Object.keys(LESSONS)) {
   for (const f of ['title', 'track', 'summary', 'keyPoints', 'build']) if (!L[f]) err(id, `missing ${f}`);
   const DEF = { ...G, ...(L.defs || {}) }, SRC = L.sources || {};
   for (const [k, v] of Object.entries(L.defs || {})) if (!Array.isArray(v) || v.length < 3 || !v[2]) err(id, `def ${k} must be [term, kind, definition]`);
-  for (const [k, s] of Object.entries(SRC)) { if (!s.t || !s.u || !s.by) err(id, `source ${k} needs t, by, u`); if (s.u && !/^https:\/\//.test(s.u)) warn(id, `source ${k} url is not https: ${s.u}`); }
+  for (const [k, s] of Object.entries(SRC)) { if (!s.t || !s.u || !s.by) err(id, `source ${k} needs t, by, u`); if (s.u && !/^https:\/\//.test(s.u)) warn(id, `source ${k} url is not https: ${s.u}`); if (/TLP:\s*(GREEN|AMBER|RED)|official use only|FOUO|not for public release|do not release/i.test(`${s.t} ${s.by}`)) err(id, `source ${k} is marked for limited distribution (${s.t}); a public course must not cite it, even if a copy is online`); }
   const items = [];
   try { L.build((t, o = {}) => items.push({ ch: t, o }), (o) => items.push({ st: o }), (o) => items.push({ q: o })); } catch (e) { err(id, 'build threw: ' + e.message); continue; }
   const cited = new Set();
