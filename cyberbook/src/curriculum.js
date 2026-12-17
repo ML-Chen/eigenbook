@@ -46,4 +46,12 @@ const CURRICULUM = [
   { id: 'interview', track: 'practice', title: 'Interview practice' },
 ];
 // the home page's numbered list: the most important facts in the course, each linked to the lesson that explains it
-const ESSENTIALS = [];
+const ESSENTIALS = [
+  { s: 'Most intrusions start with a stolen password or an unpatched device on the internet, such as a VPN or firewall. Phishing-resistant MFA and fast patching of those devices block most of them.', l: 'intrusion' },
+  { s: 'The time from a flaw\'s disclosure to its exploitation fell from about 8 months in 2018 to under a day in 2026. Fix internet-facing flaws in hours, ranked by known exploitation and exposure, not by CVSS score alone.', l: 'exploited-vulns' },
+  { s: 'Ransomware crews steal passwords, switch off defenses and delete backups before they encrypt. Only backups they cannot reach, and that you have test-restored, let you recover without paying.', l: 'ransomware' },
+  { s: 'Report a suspected incident right away and do not wipe affected machines first. State entities report in Cal-CSIRS immediately, update every 48 hours, and need approval before reimaging.', l: 'who-does-what' },
+  { s: 'Most 2026 attacks on US water systems used no exploit: attackers reached controllers that were on the internet and changed their settings. Taking controllers off the internet stops this kind of attack.', l: 'ot-attacks' },
+  { s: 'An AI agent that reads untrusted content, can see private data and can send data out can be tricked into leaking that data. Removing any one of the three closes the path.', l: 'ai-attacks' },
+  { s: 'Data encrypted today can be recorded now and decrypted once a large quantum computer exists. Long-lived secrets need post-quantum key exchange first, starting with an inventory of where cryptography is used.', l: 'pqc-migration' },
+];
