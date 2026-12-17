@@ -55,19 +55,19 @@ const HOUR = [
   ['02:50', 'Report to CISA and the FBI; brief leaders; image a sample of hosts'],
 ];
 const CRIT = [
-  ['First I would shut down every server so the encryption stops.', false, 'Powering down destroys the memory evidence. The guide says to isolate first and to power down only devices you cannot disconnect[^stopr].', 'Power down devices if you are unable to disconnect them from the network to avoid further spread of the ransomware infection.'],
-  ['I would call the network team, not email them, to pull the affected subnets off the network.', true, 'Good: the guide asks for "out-of-band communication methods such as phone calls" so the intruder is not tipped off[^stopr].', 'Isolate systems in a coordinated manner and use out-of-band communication methods such as phone calls to avoid tipping off actors that they have been discovered and that mitigation actions are being undertaken.'],
+  ['First I would shut down every server so the encryption stops.', false, 'Powering down loses the evidence in memory. The guide says to isolate first and to power down only devices you cannot disconnect[^stopr].', 'Power down devices if you are unable to disconnect them from the network to avoid further spread of the ransomware infection.'],
+  ['I would call the network team, not email them, to pull the affected subnets off the network.', true, 'The guide asks for "out-of-band communication methods such as phone calls" so the intruder is not tipped off[^stopr].', 'Isolate systems in a coordinated manner and use out-of-band communication methods such as phone calls to avoid tipping off actors that they have been discovered and that mitigation actions are being undertaken.'],
   ['Then I would have the backup administrator start restoring tonight so the county is open by morning.', false, 'Too early: precursor malware can reinfect restored systems, so the guide says to identify it "before rebuilding from backups"[^stopr].', 'Care must be taken to identify such dropper malware before rebuilding from backups to prevent continuing compromises.'],
-  ['I would capture memory from a few encrypted hosts and save the Security logs.', true, 'Good: the guide asks for "a system image and memory capture of a sample of affected devices"[^stopr].', 'Take a system image and memory capture of a sample of affected devices (e.g., workstations, servers, virtual servers, and cloud servers).'],
-  ['I would look for new domain admin accounts, unusual VPN logins and vssadmin use.', true, 'Good: all three are on the guide\'s threat-hunting list[^stopr].', 'Newly created AD accounts or accounts with escalated privileges and recent activity related to privileged accounts such as Domain Admins.\nAnomalous VPN device logins or other suspicious logins.'],
+  ['I would capture memory from a few encrypted hosts and save the Security logs.', true, 'The guide asks for "a system image and memory capture of a sample of affected devices"[^stopr].', 'Take a system image and memory capture of a sample of affected devices (e.g., workstations, servers, virtual servers, and cloud servers).'],
+  ['I would look for new domain admin accounts, unusual VPN logins and vssadmin use.', true, 'All three are on the guide\'s threat-hunting list[^stopr].', 'Newly created AD accounts or accounts with escalated privileges and recent activity related to privileged accounts such as Domain Admins.\nAnomalous VPN device logins or other suspicious logins.'],
   ['If the backups are gone, I would tell them to pay.', false, 'Not the responder\'s call, and the FBI "does not support paying a ransom"[^ic3]. The guide also says to ask federal law enforcement whether a decryptor exists[^stopr].', 'The FBI does not support paying a ransom in response to a ransomware attack.'],
-  ['I would report to CISA and the FBI and keep the county administrator updated.', true, 'Good: the guide lists CISA, the local FBI field office, IC3 and the Secret Service, and asks for regular updates to leaders[^stopr].', 'Report the incident to—and consider requesting assistance from—CISA, your local FBI field office, the FBI Internet Crime Complaint Center (IC3), or your local U.S. Secret Service field office.'],
+  ['I would report to CISA and the FBI and keep the county administrator updated.', true, 'The guide lists CISA, the local FBI field office, IC3 and the Secret Service, and asks for regular updates to leaders[^stopr].', 'Report the incident to—and consider requesting assistance from—CISA, your local FBI field office, the FBI Internet Crime Complaint Center (IC3), or your local U.S. Secret Service field office.'],
 ];
 const HUNT = [
   ['vss', 'Shadow copies deleted', 'FS02 Tue 02:31 vssadmin delete shadows', 'Shadow copies were deleted, which the guide calls "a common ransomware technique to inhibit system recovery"[^stopr], so restores must come from offline backups.'],
   ['da', 'New Domain Admin', 'DC01 Tue 01:12 4728 svc-print -> DA group', 'The intruder holds a domain admin account: assume every domain-joined system is reachable, and plan to reset privileged credentials after cleanup.'],
   ['rmm', 'Unknown remote tool', 'FS02 Sun 21:05 new service RemoteSupport', 'Unexpected remote-management software is a way back in; the guide notes intruders use RMM software "to maintain persistence"[^stopr].'],
-  ['rcl', 'Rclone upload', 'FS02 Mon 23:40 rclone copy D:\\Shares remote:bk', 'Rclone is on the guide\'s list of common exfiltration tools[^stopr]: data probably left before encryption, so plan for data-theft extortion and breach notification.'],
+  ['rcl', 'Rclone upload', 'FS02 Mon 23:40 rclone copy D:\\Shares bk:', 'Rclone is on the guide\'s list of common exfiltration tools[^stopr]: data probably left before encryption, so plan for data-theft extortion and breach notification.'],
 ];
 const VOL = ['Registers, cache', 'Routing table, ARP cache, process table, kernel statistics, memory', 'Temporary file systems', 'Disk', 'Remote logging and monitoring data', 'Physical configuration, network topology', 'Archival media'];
 const CONTACTS = [
@@ -126,7 +126,7 @@ const ITOT = [
 ];
 const SCAN = {
   passive: ['Passive monitoring', 'Devices that are communicating, often with manufacturer, part number and firmware version', 'Devices that stay silent; encrypted traffic', 'None: it adds no traffic to the network', 'Any time; a scan often takes days'],
-  safe: ['"Safe" active scanning', 'What passive monitoring finds, plus details asked for in each device\'s own protocol', 'Probably silent devices, since it starts by listening', 'Low: NIST describes it as gaining information "without risk to OT operations"', 'Any time, after testing on spare equipment'],
+  safe: ['"Safe" active scanning', 'What passive monitoring finds, plus details asked for in each device\'s own protocol', 'Probably silent devices, since it starts by listening', 'Low: NIST describes it as gaining information "without risk to OT operations"', 'Any time'],
   outage: ['Active scan during a planned outage', 'Every device that answers a probe', 'Devices switched off for the outage', 'Contained: the process is already stopped', 'During a planned OT outage, as NIST advises'],
   live: ['Active scan during operation', 'Every device that answers a probe', 'Devices that do not answer probes', 'High: NIST warns it "may cause device instability or interfere with the device process state"', 'NIST advises against it'],
 };
@@ -174,9 +174,9 @@ LESSON({
   summary: 'Technical, scenario, analytic and writing questions for four public-sector cyber roles, each with a model answer built from primary sources, plus exercises in ranking alerts and separating facts from judgments.',
   keyPoints: [
     'Prepare from the job\'s [[dutystmt|duty statement]]: a 2024 state threat analyst position spends 30% of its time on protection and defense, 30% on investigation and analysis, and 15% each on incident response and outreach[^duty].',
-    'Answer in the order a listener needs: the bottom line, then the evidence, then what you would check next, the order [[icd203|ICD 203]] asks of intelligence writing with "a clear main analytic message up front"[^icd203].',
+    'Answer in the order a listener needs: the bottom line, then the evidence, then what you would check next; [[icd203|ICD 203]] likewise asks intelligence products for "a clear main analytic message up front"[^icd203].',
     'Name the exact artifact: event 4769 with encryption type 0x17 is an RC4 Kerberos service ticket, and a burst of them from one workstation suggests [[kerberoast|Kerberoasting]][^e4769][^t1558].',
-    'For ransomware, follow the published checklist: isolate affected systems, power down only what cannot be disconnected, then triage, preserve evidence and report[^stopr].',
+    'For ransomware, follow CISA\'s published checklist: isolate affected systems, power down only what cannot be disconnected, triage, hunt for the earlier intrusion, report, and preserve memory and disk images[^stopr].',
     'Keep likelihood and confidence apart: say how likely an event is in calibrated words, such as "likely" for 55–80%, and say separately how strong your evidence is[^icd203].',
     'In OT answers, safety and the process come first: NIST says "human safety is paramount" and warns that active scans "may cause device instability"[^sp80082].',
   ],
@@ -203,7 +203,7 @@ LESSON({
     diamond: ['Diamond Model', 'analysis model', 'A 2013 model of an intrusion event with four corners: adversary, capability, infrastructure and victim. An analyst starts from one known corner and "pivots" to find the others.'],
     pyramid: ['Pyramid of Pain', 'analysis model', 'David Bianco\'s 2013 ranking of indicators by how much it costs an intruder when defenders detect them: hash values at the bottom, tactics, techniques and procedures at the top.'],
     sigma: ['Sigma', 'detection rule format', 'An open, vendor-neutral format for writing log detection rules in YAML that can be converted into queries for many SIEM products.'],
-    sp80082: ['SP 800-82', 'NIST guide', 'NIST\'s Guide to Operational Technology (OT) Security. Revision 3 (September 2023) is the current final version, and a fourth revision was out for comment in late 2026.'],
+    sp80082: ['SP 800-82', 'NIST guide', 'NIST\'s Guide to Operational Technology (OT) Security. Revision 3, published in September 2023, is the version this lesson quotes.'],
     passive: ['passive monitoring', 'OT practice', 'Finding devices by watching the traffic already on the network, without sending anything to the devices. Example: a sensor on a switch\'s mirror port in a water plant.'],
     rtu: ['RTU', 'device', 'Remote terminal unit: a field controller that collects sensor data and sends commands at a remote site, such as a pump station, and reports to SCADA.'],
     dmz: ['DMZ', 'network zone', 'A buffer network between two zones. In OT, the IT/OT DMZ is the only place IT and OT traffic should meet, through brokers such as a historian copy.'],
@@ -325,7 +325,7 @@ LESSON({
         { cap: 'The program repeats the request for 38 service accounts in 90 seconds. On DC01 this is the visible part: a burst of RC4 4769 events from one address.', hl: [1, 2, 3] },
         { cap: 'The tickets leave the workstation. From here on, nothing touches the county network.', hl: [] },
         { cap: 'A graphics card guesses the passwords offline. No county log records the guessing, so a long password is the only defense at this stage[^t1558].', hl: [] },
-        { cap: 'At 04:47 a cracked account logs on: DC01 now records a ticket request for svc-sql01 from the clerk\'s workstation, a place that account never logs on from.', hl: [4], ms: 3500 },
+        { cap: 'At 04:47 a cracked account logs on: DC01 records a logon ticket request (event 4768) for svc-sql01 from the clerk\'s workstation, a place that account never logs on from.', hl: [4], ms: 3500 },
       ],
       art: { title: 'DC01 Security log (made up)', lang: 'log', body: '02:10:04  4769  jlopez  svc-sql01    0x17\n02:10:05  4769  jlopez  svc-backup   0x17\n02:10:05  4769  jlopez  svc-print    0x17\n...       35 more in 90 seconds, all 0x17\n04:47:31  4768  svc-sql01  from 10.30.4.22' },
     });
@@ -516,7 +516,7 @@ LESSON({
         { cap: 'The model\'s first axiom: "For every intrusion event there exists an adversary taking a step towards an intended goal by using a capability over infrastructure against a victim to produce a result"[^diamond].', hl: [] },
         { cap: 'Start from what you have: the router log at Alder Valley shows VNC sessions from 203.0.113.45 (infrastructure).', hl: [0, 1] },
         { cap: 'Infrastructure to victims: ask partners to search their logs for the address. Pine Hollow finds the same sessions, so there are at least two victims.', hl: [2, 3] },
-        { cap: 'Victims to capability: both intrusions used VNC with a default password and changed a chlorine setpoint, which becomes a detection other utilities can run.', hl: [4, 5] },
+        { cap: 'Victims to capability: both intrusions used VNC with a default password and changed a chlorine setpoint; that combination becomes a detection other utilities can run.', hl: [4, 5] },
         { cap: 'Capability and infrastructure to adversary: the persona claims the attack, but a claim is not attribution; state the judgment with its likelihood and your confidence.', hl: [6, 7], ms: 3500 },
       ],
       art: { title: 'The analyst\'s pivot notes (made up)', lang: 'text', body: 'Start: 203.0.113.45 in Alder Valley router log\n  VNC sessions 03:09-03:16\nPivot 1: partners search for 203.0.113.45\n  -> match in Pine Hollow\'s router log\nPivot 2: both victims: default VNC password\n  and a lowered chlorine setpoint\nPivot 3: "GreyHeron Front" claims the attack\n  -> no independent link yet' },
@@ -577,7 +577,7 @@ LESSON({
       note: '[[@tabletop]] plays out an intrusion that used the first two paths.',
     });
     st({
-      text: '"Where does the HMI sit?" is a [[purdue|Purdue model]] question: HMIs sit at Level 2, PLCs at Level 1, and SANS writes that direct internet access "should not extend below" Level 4; click a level[^purdue].',
+      text: '"Where does the HMI sit?" is a [[purdue|Purdue model]] question: an HMI for one process sits at Level 2, PLCs at Level 1, and SANS writes that direct internet access "should not extend below" Level 4; click a level[^purdue].',
       title: 'The Purdue model, with the tabletop\'s water plant (click a level)',
       state: { lv: '2' },
       draw: (f, s) => V(PURDUE.map(([k, n]) => Box(n, { w: 300, h: 32, size: 12.5, set: ['lv', k], cls: s.lv === k ? 'blu' : k === 'dmz' ? 'ghost' : '' })), { gap: 4 }),
@@ -639,7 +639,7 @@ LESSON({
     });
     q({
       q: 'A panel asks: "You do not hold a clearance yet. Is that a problem?" Answer in two sentences, using the posting.',
-      a: 'The posting asks candidates to apply for the SECRET clearance after hire and to be able to obtain and maintain it, so not holding one today is expected[^jc436954]. I have no history that would block a background investigation, and I will start the paperwork in my first week.',
+      a: 'The posting asks candidates to apply for the SECRET clearance after hire and to be able to obtain and maintain it, so not holding one today is expected[^jc436954]. I am ready to complete the background investigation forms in my first week.',
       why: 'It answers the question in the first clause, cites the posting\'s own condition and ends with an action.',
     });
   },
