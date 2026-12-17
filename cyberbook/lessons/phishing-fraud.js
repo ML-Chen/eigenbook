@@ -11,7 +11,7 @@ LESSON({
     '[[bec|Business email compromise]] cost US victims $3.05 billion in 2025 across 24,768 complaints, about $123,000 per complaint and six times the average for all internet crime; California led all states in complaints and losses[^ic3][^ic3ca].',
     'A message passes [[dmarc]] only if [[spf]] or [[dkim]] passes for a domain [[alignment|aligned]] with the From domain the reader sees; the domain owner\'s policy (none, quarantine or reject) then tells receivers what it wants done with failures[^rfc9989].',
     'DMARC stops only forged use of the real domain: mail from a [[lookalike|lookalike domain]], or from the vendor\'s taken-over mailbox, passes every check, so a bank-account change needs a [[callback]] to a phone number already on file[^fbibec][^aitm].',
-    'Cloned voices and deepfaked video calls make a familiar voice or face weak proof: a Hong Kong employee paid out $25 million after a deepfaked video call, and Fideuram sent €95 million abroad after fake messages and a cloned voice[^arup][^fideuram].',
+    'Cloned voices and deepfaked video calls make a familiar voice or face weak proof: a Hong Kong employee paid out $25 million after a deepfaked video call, and Reuters\' sources say Fideuram sent €95 million abroad after a fake WhatsApp message and a cloned voice[^arup][^fideuram].',
     'In early December 2026, an official told AP that attacks had hit the unemployment systems of at least 17 states, with spikes in claims from dead people and unusual changes to claimants\' email and bank details; per-account counts catch fraud rings but also block families[^cbsui][^statescoop].',
     'Lookalike domains and QR codes hide where a link goes: аlder-county.example with a Cyrillic а is really `xn--lder-county-xij.example`, so analysts decode the hostname that a link or code actually opens[^rfc3492][^fbiqr].',
   ],
@@ -29,7 +29,7 @@ LESSON({
     lookalike: ['lookalike domain', 'attack technique', 'A domain registered to resemble a real one: oakline-paving.example for oaklinepaving.example, a capital I for an l, or letters from another alphabet. Mail from it passes SPF, DKIM and DMARC for the attacker\'s own domain.'],
     punycode: ['punycode', 'encoding', 'The ASCII form of non-ASCII domain names (RFC 3492): each label with other characters becomes xn-- plus an encoding, so аlder-county.example with a Cyrillic а travels through DNS and mail as xn--lder-county-xij.example.'],
     homograph: ['homograph attack', 'attack technique', 'Using characters from another alphabet that look like Latin letters, such as Cyrillic а (U+0430) for Latin a, to make a domain that reads the same as a real one.'],
-    quishing: ['QR phishing', 'attack technique', 'Phishing that puts the link in a QR code, on a sticker over a real one or in an email or letter, so the victim cannot read the address before the phone opens it. Also called quishing.'],
+    quishing: ['QR phishing', 'attack technique', 'Phishing that puts the link in a QR code, on a sticker over a real one or in an email or letter, so the victim cannot read the address until the phone decodes it. Also called quishing.'],
     callback: ['callback verification', 'control', 'Confirming a request to change payment details by calling the requester back on a phone number the organization already had, such as the one in the vendor master file, never a number given in the request.'],
     vendormaster: ['vendor master file', 'finance record', 'The finance system\'s list of approved vendors with their addresses, contacts and bank accounts. Changing a vendor\'s bank account there redirects every later payment to that vendor.'],
     deepfake: ['deepfake', 'AI technique', 'Audio or video generated or altered by AI to imitate a real person\'s voice or face, used in fraud to pose as an executive, a lawyer or an official on a call.'],
@@ -52,6 +52,7 @@ LESSON({
     rfc3848: { t: 'RFC 3848: ESMTP and LMTP Transmission Types Registration', by: 'IETF', d: '2004-07', u: 'https://www.rfc-editor.org/rfc/rfc3848' },
     msdmarc: { t: 'Set up DMARC to validate email in Microsoft 365', by: 'Microsoft Learn', d: '2026-12-05', u: 'https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure' },
     aitm: { t: 'From cookie theft to BEC: Attackers use AiTM phishing sites as entry point to further financial fraud', by: 'Microsoft Threat Intelligence', d: '2022-07-12', u: 'https://www.microsoft.com/en-us/security/blog/2022/07/12/from-cookie-theft-to-bec-attackers-use-aitm-phishing-sites-as-entry-point-to-further-financial-fraud/' },
+    auditact: { t: 'Audit log activities', by: 'Microsoft Learn', d: '2026-12-11', u: 'https://learn.microsoft.com/en-us/purview/audit-log-activities' },
     officeact: { t: 'Azure Monitor Logs reference: OfficeActivity', by: 'Microsoft Learn', d: '2026-08-28', u: 'https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/officeactivity' },
     rfc3492: { t: 'RFC 3492: Punycode: A Bootstring encoding of Unicode for Internationalized Domain Names in Applications (IDNA)', by: 'IETF', d: '2003-03', u: 'https://www.rfc-editor.org/rfc/rfc3492' },
     pyidna: { t: 'codecs module: encodings.idna', by: 'Python documentation', d: 'accessed 2026-12-17', u: 'https://docs.python.org/3/library/codecs.html#module-encodings.idna' },
@@ -66,7 +67,7 @@ LESSON({
     statescoop: { t: 'At least 7 state unemployment systems remain offline after cyberattacks leveraged by AI', by: 'StateScoop', d: '2026-12-10', u: 'https://statescoop.com/at-least-7-state-unemployment-systems-remain-offline-after-cyberattacks-leveraged-by-ai/' },
     cbsui: { t: 'Suspected AI cyberattacks hit multiple state unemployment websites', by: 'CBS News, with the Associated Press', d: '2026-12-10', u: 'https://www.cbsnews.com/news/outages-hit-multiple-state-unemployment-websites/' },
     record: { t: 'Social Security cuts links to state systems after unemployment cyberattacks', by: 'The Record (Recorded Future News)', d: '2026-12-14', u: 'https://therecord.media/social-security-cuts-links-to-state-systems-unemployment' },
-    oig21: { t: 'Alert Memorandum: Potentially Fraudulent Unemployment Insurance Payments in High-Risk Areas Increased to $5.4 Billion (19-21-002-03-315)', by: 'US Department of Labor, Office of Inspector General', d: '2021-02-22', u: 'https://www.oversight.gov/sites/default/files/documents/reports/2021-02/19-21-002-03-315-UI-COVID-19-Alert-Memo022221.pdf' },
+    oig21: { t: 'Alert Memorandum: The Employment and Training Administration (ETA) Needs to Ensure State Workforce Agencies (SWA) Implement Effective Unemployment Insurance Program Fraud Controls for High Risk Areas (19-21-002-03-315)', by: 'US Department of Labor, Office of Inspector General', d: '2021-02-22', u: 'https://www.oversight.gov/sites/default/files/documents/reports/2021-02/19-21-002-03-315-UI-COVID-19-Alert-Memo022221.pdf' },
     gao: { t: 'Unemployment Insurance: Estimated Amount of Fraud During Pandemic Likely Between $100 Billion and $135 Billion (GAO-23-106696)', by: 'US Government Accountability Office', d: '2023-09-12', u: 'https://www.gao.gov/products/gao-23-106696' },
   },
   build(ch, st, q) {
@@ -368,7 +369,7 @@ LESSON({
         const trace = [], result = spfCheck(s.ip, AUTHOR, recs, trace), who = SPF_IPS.find(([ip]) => ip === s.ip)[1];
         return { recs, result, matched: trace[0] ? trace[0][1] : '(none)', who };
       },
-      cap: (s) => `From ${s.ip} (${s.who}), the first matching term is \`${s.matched}\`, so the result is **${s.result}**. ${s.result === 'softfail' ? 'Softfail means "probably not authorized": most receivers accept the message and weigh the result.' : s.result === 'fail' ? 'Fail means the domain owner says this IP may not send for it.' : 'Pass means the domain owner authorized this IP.'}`,
+      cap: (s) => `From ${s.ip} (${s.who}), the first matching term is \`${s.matched}\`, so the result is **${s.result}**. ${s.result === 'softfail' ? 'Softfail means "probably not authorized": RFC 7208 says receivers should not reject the message on this result alone but may examine it more closely[^rfc7208].' : s.result === 'fail' ? 'Fail means the domain owner says this IP may not send for it.' : 'Pass means the domain owner authorized this IP.'}`,
       draw: (f, s) => V([
         Table([['Term', 'Meaning', 'Match?'], ...s.recs[AUTHOR].split(' ').slice(1).map((t) => [{ s: t, mono: true }, t.startsWith('ip4') ? 'these addresses may send' : t.startsWith('include') ? 'also allow what that record allows' : t[0] === '~' ? 'everyone else: softfail' : 'everyone else: fail', { s: t === s.matched ? 'first match' : '', cls: t === s.matched ? (s.result === 'pass' ? 'blu' : 'acc') : '' }])], { colW: [214, 156, 82], size: 12 }),
         Box('spf=' + s.result + ' smtp.mailfrom=' + AUTHOR, { w: 452, mono: true, size: 12, cls: s.result === 'pass' ? 'blu' : 'acc' }),
@@ -472,9 +473,9 @@ LESSON({
     const DM_D = [['oaklinepaving.example', 'oaklinepaving.example'], ['mail.oaklinepaving.example', 'mail.oaklinepaving.example'], ['mailer.example', 'mailer.example (a service)']];
     const ACTION = {
       pass: 'Delivered normally: DMARC passed, so the From domain is authenticated. Spam and malware filters still run.',
-      none: 'Delivered as if DMARC did not exist: a p=none policy must not change how mail is handled[^rfc9989]. The failure is counted in the aggregate report to the domain owner.',
+      none: 'Delivered as if DMARC did not exist: a p=none policy must not change how mail is handled[^rfc9989]. If the record had an rua= address, the failure would be counted in the aggregate reports sent to the domain owner.',
       quarantine: 'Treated as suspicious: Microsoft 365, when set to honor DMARC policies, puts it in the Junk Email folder[^msdmarc].',
-      reject: 'Refused during the SMTP session, for example with "550 5.7.1 Email rejected per DMARC policy"; RFC 9989 still asks receivers not to reject on the policy alone without weighing other evidence[^rfc9989][^msdmarc].',
+      reject: 'Refused during the SMTP session, for example with "550 5.7.1 Email rejected per DMARC policy"; RFC 9989 says receivers must not reject on the policy alone, without other evidence[^rfc9989][^msdmarc].',
     };
     st({
       text: 'A message passes [[dmarc]] if [[spf]] passes for a MAIL FROM domain [[alignment|aligned]] with the From domain, or [[dkim]] passes for an aligned `d=` domain; only when both fail does the owner\'s policy (none, quarantine or reject) come into play[^rfc9989].',
@@ -641,7 +642,7 @@ LESSON({
         body: (s) => dmarcPy(s).join('\n'),
         hl: (s) => dmarcPy(s).map((l, k) => k).filter((k) => k >= 2 && k < 2 + pySplit('record', s.rec || '', ';').length),
       },
-      note: 'RFC 9989 (May 2026) replaced RFC 7489: it removed the pct, rf and ri tags and added np, psd and t[^rfc9989]. Many tools and guides, including Microsoft\'s, still show pct[^msdmarc].',
+      note: 'RFC 9989 (May 2026) replaced RFC 7489: it removed the pct, rf and ri tags and added np, psd and t[^rfc9989]. Many tools and guides, including Microsoft\'s, still show pct[^msdmarc]. RFC 9989 also says a domain whose users might post to mailing lists should not publish p=reject, and one that does should first run p=none and then p=quarantine for at least a month each[^rfc9989].',
     });
 
     const MSGS = {
@@ -739,14 +740,14 @@ LESSON({
     ch('Lookalike domains, hidden links and QR codes');
     const KNOWN = ['oaklinepaving.example', 'alder-county.example', 'mailer.example'];
     st({
-      text: 'A [[lookalike|lookalike domain]] passes every authentication check, so mail filters compare each sender\'s domain with known vendors and flag near misses: domains one or two edits away from a real one[^fbibec].',
+      text: 'A [[lookalike|lookalike domain]] passes every authentication check, so the FBI advises watching for misspelled domains[^fbibec]; a mail filter can automate this by flagging sender domains one or two edits away from a known vendor\'s.',
       title: 'Edit distance from known domains (type any sender domain)',
       state: { dom: 'oakline-paving.example' },
       controls: [
         { k: 'dom', type: 'text', label: 'Sender domain', placeholder: 'oakline-paving.example' },
         { type: 'button', label: 'Hyphen', set: { dom: 'oakline-paving.example' } },
         { type: 'button', label: 'Swapped letters', set: { dom: 'oaklinepavnig.example' } },
-        { type: 'button', label: 'Other TLD', set: { dom: 'oaklinepaving.example.net' } },
+        { type: 'button', label: 'Extra labels', set: { dom: 'oaklinepaving.example.net' } },
       ],
       calc: (s) => {
         const d = (s.dom || '').toLowerCase(), rows = KNOWN.map((k) => { const n = lev(d, k); return [k, n, n === 0 ? 'known sender' : n <= 2 ? 'LOOKALIKE' : '-']; });
@@ -760,7 +761,7 @@ LESSON({
         body: (s) => `# Levenshtein edit distance\ndef distance(a, b):\n    prev = list(range(len(b) + 1))\n    for i, ca in enumerate(a, 1):\n        cur = [i]\n        for j, cb in enumerate(b, 1):\n            cur.append(min(prev[j] + 1,\n                           cur[j - 1] + 1,\n                           prev[j - 1] + (ca != cb)))\n        prev = cur\n    return prev[-1]\n\nKNOWN = ["oaklinepaving.example",\n         "alder-county.example", "mailer.example"]\nsender = ${pyStr(s.dom || '')}.lower()\nfor known in KNOWN:\n    d = distance(sender, known)\n    verdict = ("known sender" if d == 0 else\n               "LOOKALIKE" if d <= 2 else "-")\n    print(f"{known:24} {d:3}  {verdict}")\n` + s.rows.map(([k, n, v]) => `# ${k.padEnd(24)} ${String(n).padStart(3)}  ${v}`).join('\n'),
         hl: [14],
       },
-      note: 'The FBI advises checking that a link\'s address belongs to the business it claims to be from and watching for misspelled domains[^fbibec]. Edit distance is one simple measure; real products also compare character shapes and registration dates.',
+      note: 'The FBI also advises checking that a link\'s address belongs to the business it claims to be from[^fbibec]. Edit distance is one simple measure; real products also compare character shapes and registration dates.',
     });
 
     const NAMES = { 0x430: 'CYRILLIC SMALL LETTER A', 0x43e: 'CYRILLIC SMALL LETTER O', 0x501: 'CYRILLIC SMALL LETTER KOMI DE' };
@@ -835,12 +836,12 @@ LESSON({
 
     const QR_PAY = 'https://alder-pay-parking.example/m/1142';
     st({
-      text: 'In [[quishing|QR phishing]], the link is inside a QR code, often a sticker placed over a real one, so the victim cannot read the address until the phone has already opened it[^fbiqr][^nycdot].',
+      text: 'In [[quishing|QR phishing]], the link is inside a QR code, in an email or on a sticker placed over a real one, so the victim cannot read the address until the phone has scanned it[^fbiqr][^nycdot].',
       title: 'A QR sticker on a parking pay sign (example)',
       frames: [
         { cap: 'A sticker with a new QR code covers the code on a parking pay sign. The FBI warned in 2022 that criminals replace real QR codes with malicious ones[^fbiqr].' },
         { cap: 'The phone\'s camera decodes the code into text: a web address on a domain the county does not own.' },
-        { cap: 'The page asks for a card number. New York City\'s transportation department warned in 2025 that stickers on parking meters led to a page asking for credit card details[^nycdot].' },
+        { cap: 'The page asks for a card number. New York City\'s transportation department warned in June 2025 that at least one QR sticker placed on a parking meter led to a page asking for credit card information[^nycdot].' },
         { cap: 'The defense is to pay only through the official app or the meter, check the address after scanning, and report stickers[^nycdot][^fbiqr].' },
       ],
       draw: (f) => H([
@@ -884,8 +885,8 @@ LESSON({
         { cap: 'The attacker moves the money onward. The real vendor asks later why it has not been paid.', hl: [] },
       ],
       draw: (f) => Seq(BEC_LANES, BEC.slice(0, BEC_UPTO[f] + 1), BEC_UPTO[f]),
-      art: { title: 'KQL: new or changed inbox rules in your own tenant', lang: 'kql', body: 'OfficeActivity\n| where TimeGenerated > ago(7d)\n| where Operation in ("New-InboxRule",\n                      "Set-InboxRule")\n| where Parameters has "MoveToFolder"\n    or Parameters has "DeleteMessage"\n| project TimeGenerated, UserId, ClientIP,\n          Parameters' },
-      note: 'Microsoft described this rule in a 2022 case: "For every incoming email where sender address contains [domain name of the fraud target]", move the mail to "Archive" and mark it as read[^aitm]. The rule lives in the vendor\'s mailbox, so the county cannot see it; the query finds such rules if one of the county\'s own mailboxes is taken over (columns from Microsoft\'s OfficeActivity reference)[^officeact].',
+      art: { title: 'KQL: inbox rules made in Outlook on the web, in your own tenant', lang: 'kql', body: 'OfficeActivity\n| where TimeGenerated > ago(7d)\n| where Operation in ("New-InboxRule",\n                      "Set-InboxRule")\n| where Parameters has "MoveToFolder"\n    or Parameters has "DeleteMessage"\n| project TimeGenerated, UserId, ClientIP,\n          Parameters' },
+      note: 'Microsoft described this rule in a 2022 case: "For every incoming email where sender address contains [domain name of the fraud target]", move the mail to "Archive" and mark it as read[^aitm]. The rule lives in the vendor\'s mailbox, so the county cannot see it; the query finds such rules if one of the county\'s own mailboxes is taken over (columns from Microsoft\'s OfficeActivity reference)[^officeact]. Rules made in the Outlook desktop app are logged as a different operation, UpdateInboxRules[^auditact].',
     });
 
     const CHAN = {
@@ -926,11 +927,11 @@ LESSON({
     });
 
     const DF = [
-      { t: '2024', s: 'Arup, Hong Kong: deepfaked video call', d: 'An Arup employee in Hong Kong joined a video call with what appeared to be the company\'s chief financial officer and other staff, all deepfaked, and made 15 transfers totaling HK$200 million (about $25 million) to five bank accounts[^arup].' },
+      { t: '2024', s: 'Arup, Hong Kong: deepfaked video call', d: 'An Arup employee in Hong Kong joined a video call with what appeared to be the company\'s chief financial officer and other staff, all deepfaked, and sent HK$200 million (about $25.6 million) in 15 transactions[^arup].' },
       { t: 'May 2025', s: 'FBI: AI voice messages pose as senior officials', d: 'The FBI warned that since April 2025 attackers had sent text and AI-generated voice messages impersonating senior US officials, to build trust before asking for access to accounts[^fbivoice1].' },
       { t: 'Dec 2025', s: 'FBI update adds state government officials', d: 'The FBI\'s update said attackers had impersonated senior state government, White House and Cabinet officials, and advised: "independently identify a phone number for the person and call to verify their authenticity"[^fbivoice].' },
       { t: '2025', s: 'IC3: $893 million lost in AI-related complaints', d: 'IC3 recorded 22,364 complaints that involved AI in 2025, with $893 million in losses; BEC complaints that involved AI accounted for $30.3 million[^ic3].' },
-      { t: 'Feb 2026', s: 'Fideuram: WhatsApp messages and a cloned voice', d: 'Fideuram\'s then-chairman received WhatsApp messages that appeared to come from Intesa Sanpaolo\'s CEO, then a call in which a cloned voice imitated a law-firm partner; €95 million ($108 million) went abroad, mainly to China and Hong Kong, and Reuters\' sources said more than half was later recovered[^fideuram].' },
+      { t: 'Feb 2026', s: 'Fideuram: a WhatsApp message and a cloned voice', d: 'Fideuram\'s then-chairman received what appeared to be a WhatsApp message from Intesa Sanpaolo\'s CEO, then a call in which a cloned voice imitated a law-firm partner; Reuters\' sources said €95 million ($108 million) went abroad, mainly to China and Hong Kong, and more than half was later recovered[^fideuram].' },
     ];
     st({
       text: 'AI-cloned voices and [[deepfake|deepfaked]] video calls let attackers pose as executives and officials, so a familiar voice or face on a call is no longer proof of identity; click a case[^arup][^fideuram][^fbivoice].',
@@ -1052,7 +1053,7 @@ LESSON({
       note: 'The OIG figures cover March to October 2020; the last row comes from December 2026 press reports, not the OIG[^oig21][^cbsui].',
     });
     q({
-      q: 'Your threshold rule (hold claims when 4 or more claimants share a bank account) misses 180 fraudulent claims, each paid to its own account; they come from takeovers of real claimants\' accounts. Which added signal is most likely to catch them?',
+      q: 'Your threshold rule (hold claims when 4 or more claimants share a bank account) can never catch the 180 fraudulent claims that are each paid to their own account; they come from takeovers of real claimants\' accounts. Which added signal is most likely to catch them?',
       choices: ['Lower the threshold to 2 claimants per account', 'Hold payments when a claim\'s email and bank account changed within a day, from a new IP address', 'Raise the threshold to 10 so fewer families are blocked'],
       a: 1,
       why: 'Claims paid one per account never share an account, so no per-account threshold catches them; a takeover still leaves its trace in the change log.',
@@ -1062,7 +1063,7 @@ LESSON({
     // ================================================================ 6
     ch('Under the hood: SPF limits, the DMARC tree walk and forged Received lines', { detail: true });
     st({
-      text: 'An [[spf]] check may follow at most 10 terms that need DNS lookups (include, a, mx, ptr, exists, redirect); a record that needs more makes the result `permerror`, so SPF can no longer help the message pass DMARC[^rfc7208].',
+      text: 'An [[spf]] check may follow at most 10 terms that need DNS lookups (include, a, mx, ptr, exists, redirect); a check that needs more ends in `permerror`, so SPF can no longer help the message pass DMARC[^rfc7208].',
       title: 'Lookups for alder-county.example\'s SPF record (example)',
       state: { n: 6, nested: false },
       controls: [
@@ -1070,7 +1071,7 @@ LESSON({
         { k: 'nested', type: 'toggle', label: 'Each service\'s record includes one more record' },
       ],
       calc: (s) => { const total = 1 + s.n * (s.nested ? 2 : 1); return { total, res: total > 10 ? 'permerror' : 'within the limit of 10' }; },
-      cap: (s) => `The record needs ${s.total} lookups: one for mx and ${s.nested ? 'two' : 'one'} for each of the ${s.n} services. ${s.total > 10 ? 'That is over 10, so every SPF check of this domain ends in permerror.' : 'That is within the limit.'} Terms such as ip4, ip6 and all need no lookup.`,
+      cap: (s) => `The full record needs ${s.total} lookups: one for mx and ${s.nested ? 'two' : 'one'} for ${s.n === 1 ? 'the one service' : 'each of the ' + s.n + ' services'}. ${s.total > 10 ? 'That is over 10, so any check that has to go past the tenth lookup, including every check of an address the record does not list, ends in permerror.' : 'That is within the limit.'} Terms such as ip4, ip6 and all need no lookup.`,
       draw: (f, s) => Scale({ min: 0, max: 26, width: 440, bands: [{ from: 0, to: 10, label: 'allowed', cls: 'blu' }, { from: 10, to: 26, label: 'permerror', cls: 'acc' }], marks: [{ v: s.total, label: s.total + ' lookups', cls: s.total > 10 ? 'acc' : 'blu' }], ticks: [0, 5, 10, 15, 20, 25] }),
       art: {
         title: 'Python: count the DNS-lookup terms',
@@ -1118,7 +1119,7 @@ LESSON({
     });
     q({
       q: 'Interview question: a county clerk asks how an email can show "From: payroll@alder-county.example" and still be fake. Explain, and say what a DMARC policy of p=reject changes.',
-      a: 'The From line is text the sender writes; SMTP does not check it. SPF checks only the envelope sender, and DKIM checks the signing domain, either of which the attacker can set to its own domain. DMARC ties them together: it passes only if SPF or DKIM passes for a domain aligned with alder-county.example. With p=reject published, receivers that honor the policy refuse mail that fails (RFC 9989 lets them weigh other signals too), so a forged alder-county.example From line usually never reaches an inbox. It does not stop lookalike domains or mail sent from a real county mailbox that was taken over.',
+      a: 'The From line is text the sender writes; SMTP does not check it. SPF checks the envelope sender (and sometimes the EHLO name), never the From line, and DKIM checks the signing domain, either of which the attacker can set to its own domain. DMARC ties them together: it passes only if SPF or DKIM passes for a domain aligned with alder-county.example. With p=reject published, receivers that follow DMARC refuse or quarantine mail that fails (RFC 9989 tells them to weigh other evidence and not to reject on the policy alone), so a forged alder-county.example From line usually never reaches an inbox. RFC 9989 also warns that under p=reject a domain\'s own mail to mailing lists may be rejected, so a county should get there through p=none and p=quarantine. It does not stop lookalike domains or mail sent from a real county mailbox that was taken over.',
     });
     q({
       q: 'Interview question: design a detection for unemployment-claim account takeover from portal audit logs. What would make it noisy, and how would you reduce that?',

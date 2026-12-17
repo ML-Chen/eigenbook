@@ -392,7 +392,7 @@ LESSON({
         ],
       }, { cw: 140, rh: 112 }),
       art: { title: 'What the sensor records for messages to PLC 10.1.3.20 (example)', lang: 'log', body: '08:00:05 10.1.0.10 Read Tag  PS3_LEVEL\n08:00:05 10.1.0.10 Read Tag  PUMP2_RUN\n09:12:40 10.1.0.21 Write Tag PUMP2_START_LVL=45\n02:14:09 10.1.0.77 Write Tag HI_ALARM_SP=101', hl: (s) => [] },
-      note: 'Dragos assessments found adequate network monitoring in only 46% of the environments it examined[^dragos_cip]. Decoding EtherNet/IP and Modbus messages is covered in [[@ot-protocols]].',
+      note: 'Dragos assessments found adequate network monitoring in only 46% of the environments it examined[^dragos_cip]. Decoding Modbus and DNP3 messages is covered in [[@ot-protocols]].',
     });
 
     const EVT = [
