@@ -45,7 +45,7 @@ LESSON({
         { cap: 'With domain admin rights the attacker reaches the backups.', hl: [3] },
       ],
       draw: (f) => Net(NET(f)),
-      art: { title: 'VPN log (example)', lang: 'log', body: '2026-12-11T22:04:51Z vpn01 auth user=jlee src=203.0.113.77 result=success mfa=none\n2026-12-11T22:05:10Z vpn01 session user=jlee assigned=10.20.4.118\n2026-12-11T22:31:02Z dc01 4624 logon type=3 user=jlee src=10.20.4.118\n2026-12-12T01:12:44Z bk01 login user=svc_backup src=10.20.4.118' },
+      art: { title: 'VPN log (example)', lang: 'log', body: '2026-12-12T02:04:51Z asa01 auth user=jlee src=203.0.113.77 result=success mfa=none\n2026-12-12T02:05:10Z asa01 session user=jlee assigned=10.20.250.14\n2026-12-12T02:31:02Z dc01 4624 logon type=3 user=jlee src=10.20.250.14\n2026-12-12T05:12:44Z bk01 login user=svc_backup src=10.20.250.14' },
     });
     ch('Draggable numbers and clickable defences');
     const STAGES = ['Log in', 'Explore', 'Steal admin password', 'Spread', 'Copy data out', 'Encrypt'];
@@ -116,4 +116,4 @@ LESSON({
     q({ q: 'Why does restoring from backup not end a double-extortion attack?', a: 'The data was copied out before encryption, so the attacker can still publish it.' });
   },
 });
-const LOG = ['22:04:51 vpn01 auth user=jlee src=203.0.113.77 result=success mfa=none', '22:05:10 vpn01 session user=jlee assigned=10.20.4.118', '22:31:02 dc01 4624 logon type=3 user=jlee', '08:01:13 vpn01 auth user=akim src=198.51.100.20 result=success mfa=push'];
+const LOG = ['02:04:51 asa01 auth user=jlee src=203.0.113.77 result=success mfa=none', '02:05:10 asa01 session user=jlee assigned=10.20.250.14', '02:31:02 dc01 4624 logon type=3 user=jlee', '08:01:13 asa01 auth user=akim src=198.51.100.20 result=success mfa=push'];
