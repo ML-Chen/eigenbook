@@ -66,10 +66,13 @@ for (const id of targets) {
       await page.screenshot({ path: join(root, 'dist/shots', tag + '-top.png') });
       const n = await page.evaluate(() => document.querySelectorAll('.step').length);
       const [a, b] = range || [1, Math.min(n, 60)];
+      // each step at the page's full width (pictures bleed past the text column on phones), with the sticky bars hidden
+      await page.addStyleTag({ content: 'div.bar,.chnav{visibility:hidden!important}' });
       for (let k = a; k <= Math.min(b, n); k++) {
         const el = await page.$('#s' + k); if (!el) continue;
-        await el.scrollIntoViewIfNeeded();
-        await el.screenshot({ path: join(root, 'dist/shots', `${tag}-s${String(k).padStart(2, '0')}.png`) });
+        await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(150);
+        const bb = await el.boundingBox(), sy = await page.evaluate(() => scrollY);
+        await page.screenshot({ path: join(root, 'dist/shots', `${tag}-s${String(k).padStart(2, '0')}.png`), fullPage: true, clip: { x: 0, y: bb.y + sy, width: page.viewportSize().width, height: Math.min(bb.height, 4000) } });
       }
     }
     await page.close();
