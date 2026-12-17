@@ -680,7 +680,7 @@ LESSON({
       title: 'Johns Hopkins Bayview, 2026: one upload of [[shadowai|shadow AI]]',
       frames: [
         { cap: 'An employee uploads a spreadsheet of patients treated from May to September 2026 to a public AI website that the hospital had not approved for that use[^hitn-jh].', ms: 3000 },
-        { cap: 'The employee uploaded the spreadsheet on September 21 while doing an internal review, and the hospital learned of it the same day[^beckers-jh].', ms: 3000 },
+        { cap: 'The upload happens on September 21, while the employee is doing an internal review, and the hospital learns of it the same day[^beckers-jh].', ms: 3000 },
         { cap: 'The hospital deletes the prompt and history from the tool and asks the tool\'s developer for "further deletion and corrective measures"[^hitn-jh].', ms: 3000 },
         { cap: 'Letters go to 3,182 patients from about October 22. The data included names, admission and treatment dates, medications and record numbers, but not Social Security numbers[^beckers-jh][^hitn-jh].', ms: 3400 },
       ],
