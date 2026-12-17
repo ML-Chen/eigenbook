@@ -8,7 +8,7 @@ LESSON({
   summary: 'The methods US intelligence analysts use to answer a decision-maker\'s question: say how likely and how sure, test competing explanations, rate sources, catch predictable errors and write a product readers can act on.',
   keyPoints: [
     'Keep what you observed apart from what you judge, and give each judgment two separate measures: a likelihood from the seven standard terms of [[icd203|ICD 203]], such as "likely" for 55–80%, and a [[confidence|confidence level]] that describes the evidence[^icd203][^ica2017].',
-    'To choose between explanations, test every plausible hypothesis against every item of evidence and try to rule each one out: the hypothesis with the least evidence against it usually wins, and evidence that fits all of them decides nothing ([[ach|ACH]])[^heuer].',
+    'To choose between explanations, test every plausible hypothesis against every item of evidence and try to rule each one out: the hypothesis with the least evidence against it usually wins, and evidence that fits all of them cannot help choose ([[ach|ACH]])[^heuer].',
     'Start from a decision someone must make: a [[pir|priority intelligence requirement]] turns it into a question with a deadline, and the product is judged by whether it answered that question in time[^odni][^nice][^icd203].',
     'Rate every report twice, the source by its track record (A to F) and the information by whether independent sources confirm it (1 to 6), and count three stories that repeat one claim as one source[^fm2223].',
     'Expect predictable errors: analysts see what they expect, give vivid stories too much weight, overlook missing evidence and [[anchoring|anchor]] on the first number they hear[^heuer].',
@@ -95,7 +95,7 @@ SCALE = [
     const EV = [
       ['E1', 'Alarm logic turned off'],
       ['E2', 'Download from a rented server'],
-      ['E3', 'PLC needs no password'],
+      ['E3', 'No password on the PLC'],
       ['E4', 'Server scanned 41 utilities'],
       ['E5', 'Persona posted a screenshot'],
       ['E6', 'Server in a federal advisory'],
@@ -142,7 +142,7 @@ E7 The district's former SCADA contractor left on bad terms three weeks earlier.
     ch('Know, judge, and say how sure');
 
     const KINDS = {
-      fact: ['Observed facts say what a log, a person or a report recorded, and name the source in brackets. They carry no likelihood word.', [0]],
+      fact: ['Observed facts say what a log, a person or a report recorded, and name the source in brackets. They do not carry a likelihood word.', [0]],
       judg: ['Judgments start with "we assess" or carry a likelihood term from a fixed scale, such as "likely" for 55–80%.', [0, 1]],
       conf: ['The confidence sentence says how good the evidence is and why. It stands alone because ICD 203 forbids a confidence level and a likelihood in the same sentence[^icd203].', [1, 2]],
     };
@@ -170,7 +170,7 @@ E7 The district's former SCADA contractor left on bad terms three weeks earlier.
       text: 'Vague probability words fail because readers turn them into different numbers: when a 1951 [[nie|National Intelligence Estimate]] called a Soviet-bloc attack on Yugoslavia a "serious possibility", the officials who had agreed on that wording meant odds anywhere from 20% to 80%[^kent].',
       title: 'What "serious possibility" meant to the people who wrote it (NIE 29-51, March 1951)',
       frames: [
-        { cap: 'The estimate said an attack on Yugoslavia in 1951 "should be considered a serious possibility". It gave no number[^kent].', hl: [0], ms: 2600 },
+        { cap: 'The estimate said an attack on Yugoslavia in 1951 "should be considered a serious possibility". It did not give a number[^kent].', hl: [0], ms: 2600 },
         { cap: 'Sherman Kent, then deputy head of the board that wrote it, meant odds of about 65 to 35 in favor of an attack. The State Department planning staff had read it as much lower odds[^kent].', hl: [1], ms: 3200 },
         { cap: 'When Kent asked the other board members, their odds ran from 20 to 80 up to 80 to 20: the same two words covered most of the scale[^kent].', hl: [2], ms: 3400 },
       ],
@@ -357,7 +357,7 @@ print(RANGE["${s.tq}"])
         { cap: 'E1 and E3 are consistent with all four hypotheses, so they cannot help choose between them.', hl: [0], ms: 3000 },
         { cap: 'Step 4 drops E1 and E3. Five items remain, and the counts at the bottom do not change.', hl: [0], ms: 2600 },
         { cap: 'E6 is the only item that separates Iran-linked from Opportunist, so it is the most diagnostic item and the first one to check.', hl: [1], ms: 3200 },
-        { cap: 'E7, the angry contractor, is vivid, but it is inconsistent with no hypothesis, so it rules nothing out.', hl: [2], ms: 3200 },
+        { cap: 'E7, the angry contractor, is vivid, but no hypothesis is inconsistent with it, so it does not rule any out.', hl: [2], ms: 3200 },
       ],
       draw: (f) => AchTable(MODEL, { hide: f >= 2 ? ['E1', 'E3'] : [], hi: f === 1 ? { E1: 'acc', E3: 'acc' } : f === 3 ? { E6: 'acc' } : f === 4 ? { E7: 'acc' } : {} }),
       art: {
@@ -440,10 +440,10 @@ print("fewest:", [h for h in HYPS if counts[h] == min(counts.values())])
 
     q({
       q: 'Which single item, if it proved wrong, would most change the Alder Valley judgment?',
-      choices: ['E1, the disabled alarm', 'E6, the advisory listing of the server', 'E7, the angry former contractor', 'E3, the PLC that needs no password'],
+      choices: ['E1, the disabled alarm', 'E6, the advisory listing of the server', 'E7, the angry former contractor', 'E3, the PLC without a password'],
       a: 1,
       why: 'E6 is the only item that is consistent with Iran-linked and inconsistent with Opportunist; without it the two tie. Heuer\'s step 6 asks you to find such items and check them first[^heuer].',
-      hints: ['E1 fits every hypothesis, so removing it changes nothing.', '', 'E7 is inconsistent with no hypothesis, so it rules nothing out either way.', 'E3 explains how the change was possible, not who made it; it fits every hypothesis.'],
+      hints: ['E1 fits every hypothesis, so removing it changes nothing.', '', 'No hypothesis is inconsistent with E7, so it does not rule any out.', 'E3 explains how the change was possible, not who made it; it fits every hypothesis.'],
     });
 
     // =====================================================================
@@ -606,7 +606,7 @@ Next: a full advisory within 48 hours.`,
       choices: ['Send the last 30 days of ransomware news and advisories', 'Ask what decision the answer will feed and by when, then write it down as a requirement', 'Pull every ransomware indicator from the threat feed into a spreadsheet', 'Start a full ransomware threat assessment'],
       a: 1,
       why: 'A requirement starts from the decision: "everything" can be neither collected nor finished. Asking "for which decision, and by when?" turns the request into a question you can answer and check[^odni][^nice].',
-      hints: ['Volume without a question gives the CIO more to read and nothing to decide with.', '', 'Indicators answer a detection question, which the CIO has not asked.', 'A full assessment may answer the wrong question, late.'],
+      hints: ['Thirty days of news gives the CIO more to read but does not answer a question.', '', 'Indicators answer a detection question, which the CIO has not asked.', 'A full assessment may answer the wrong question, and arrive late.'],
     });
 
     // =====================================================================
@@ -685,8 +685,8 @@ Next: a full advisory within 48 hours.`,
 
     const BIAS = {
       expect: ['The pump tripped at 02:00; given the Iranian PLC campaign, this is likely another attack.', 'The analyst expected an attack and read a routine trip as one. It takes more, and clearer, evidence to recognize an unexpected cause than an expected one.', 'List the ordinary causes first (sensor fault, power dip, operator change) and check the PLC log for a remote download before judging.', 'We tend to perceive what we expect to perceive. A corollary of this principle is that it takes more information, and more unambiguous information, to recognize an unexpected phenomenon than an expected one.'],
-      vivid: ['The former contractor\'s angry emails make him our main suspect.', 'A vivid, personal story outweighs duller but stronger evidence, such as a partner\'s scan data from 41 utilities.', 'Put the story into the ACH matrix: it fits one hypothesis and contradicts none, so it rules nothing out.', 'Specifically, information that is vivid, concrete, and personal has a greater impact on our thinking than pallid, abstract information that may actually have substantially greater value as evidence.'],
-      absence: ['No other pump stations were affected.', 'Nobody checked: most stations\' modems keep no logs, so finding nothing says little.', 'Say what was searched and for which dates: "Logs exist for 3 of 14 stations; those 3 show no outside connections from July 1 to 30."', 'We seldom take the absence of evidence into account.'],
+      vivid: ['The former contractor\'s angry emails make him our main suspect.', 'A vivid, personal story outweighs duller but stronger evidence, such as a partner\'s scan data from 41 utilities.', 'Put the story into the ACH matrix: it fits one hypothesis and contradicts none, so it does not rule any out.', 'Specifically, information that is vivid, concrete, and personal has a greater impact on our thinking than pallid, abstract information that may actually have substantially greater value as evidence.'],
+      absence: ['No other pump stations were affected.', 'Nobody checked: most stations\' modems do not keep logs, so finding nothing says little.', 'Say what was searched and for which dates: "Logs exist for 3 of 14 stations; those 3 show no outside connections from July 1 to 30."', 'We seldom take the absence of evidence into account.'],
       small: ['All five phishing emails we saw came from one sender, so the campaign uses a single sender.', 'Five samples that agree feel convincing, but they may not represent a large campaign.', 'Ask partners how many messages they saw, and keep confidence low until the sample grows.', 'If an analyst is stuck with only a small amount of evidence and cannot determine how representative this evidence is, confidence in judgments based on this evidence should be low regardless of the consistency of the information.'],
       discredit: ['The partner withdrew its report about the address, but the Iranian link still looks strong.', 'The impression created by the withdrawn report outlives the report.', 'Re-run the matrix without the withdrawn item and write down what the remaining evidence supports.', 'Impressions tend to persist even after the evidence that created those impressions has been fully discredited.'],
       anchor: ['Day 1: about 2,000 records exposed. Day 10, after forensics found a full export of the customer database: probably 3,000 to 5,000.', 'Each new estimate moved up from the last one in small steps instead of starting again from the new evidence.', 'Re-estimate from the evidence, not from the last number: a full export means up to all 38,000 customers.', 'Typically, however, the starting point serves as an anchor or drag that reduces the amount of adjustment, so the final estimate remains closer to the starting point than it ought to be.'],
@@ -759,7 +759,7 @@ CommonSecurityLog
       q: 'In the ACH matrix, your team lead keeps returning to the former contractor who left angry (E7). Why does that item count for little?',
       choices: ['It fits the insider hypothesis but contradicts none of the others, so it rules nothing out', 'Former contractors cannot be insiders', 'Three weeks is too long ago to matter', 'It contradicts every hypothesis'],
       a: 0,
-      why: 'ACH ranks hypotheses by the evidence against them. E7 is vivid and fits the insider story, but it argues against no hypothesis, so it cannot narrow the field; Heuer warns that vivid, personal information gets more weight than its value as evidence[^heuer].',
+      why: 'ACH ranks hypotheses by the evidence against them. E7 is vivid and fits the insider story, but it does not argue against any hypothesis, so it cannot narrow the field; Heuer warns that vivid, personal information gets more weight than its value as evidence[^heuer].',
       hints: ['', 'A former contractor is a standard insider case.', 'Three weeks is recent.', 'E7 is marked C for Insider and not applicable for the other three.'],
     });
 
@@ -808,7 +808,7 @@ CommonSecurityLog
       kent: ['There is a serious possibility of further attacks.', '"Serious possibility" can mean 20% or 80%, and "further attacks" has no target or time.', 'Further attempts against internet-exposed PLCs at California water utilities are very likely (80–95%) in the next 30 days.', 'Kent: "The word \'possible\' (and its cognates) must not be modified."'],
       mixed: ['We assess with high confidence that Iran was likely behind the attack.', 'A confidence level and a likelihood share one sentence, and "high confidence" overstates a link that rests on one listing.', 'We assess Iranian government-affiliated actors likely (55–80%) changed the program. We have moderate confidence in this judgment, which rests on one federal listing of the server address.', 'ICD 203 (2)(b): products "must not combine a confidence level and a degree of likelihood, which refers to an event or development, in the same sentence."'],
       claim: ['The hacktivist group took control of the district\'s water system.', 'The group\'s claim is reported as fact, and it is larger than what the logs show.', 'A persona claimed control of the district\'s whole water system. The district\'s logs show one PLC changed at one pump station; operators ran it by hand for six hours.', 'ICD 203 (3): "Analytic products should clearly distinguish statements that convey underlying intelligence information used in analysis from statements that convey assumptions or judgments."'],
-      gap: ['No evidence of compromise was found at the other stations.', 'The sentence hides that most stations keep no logs, so nothing could have been found.', 'Modem logs exist for 3 of the other 13 stations; those 3 show no outside connections from July 1 to 30. The other 10 keep no logs.', 'Heuer: "We seldom take the absence of evidence into account."'],
+      gap: ['No evidence of compromise was found at the other stations.', 'The sentence hides that most stations do not keep logs, so nothing could have been found.', 'Modem logs exist for 3 of the other 13 stations; those 3 show no outside connections from July 1 to 30. The other 10 do not keep logs.', 'Heuer: "We seldom take the absence of evidence into account."'],
       action: ['Organizations should patch and harden their systems.', 'Nobody can tell what to do, by when, or how to check that it is done.', 'By August 1, remove public addresses from pump-station modems. Until then, allow port 44818 only from the SCADA server at 10.40.1.5. Owner: SCADA lead.', 'ICD 203 (5): "Products should add value by addressing prospects, context, threats, or factors affecting opportunities for action."'],
     };
     st({

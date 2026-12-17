@@ -8,9 +8,9 @@ LESSON({
   summary: 'What is exposed to the internet, how a firewall decides, why VPNs are the front door, how far segmentation lets an attacker go, and what DNS, TCP, TLS and NAT show a defender.',
   keyPoints: [
     'A service is exposed when a [[firewall]] lets an internet address reach its [[port]]; Censys continually and rapidly scans the whole IPv4 internet on over 100 common ports, so assume attackers find an exposed RDP, SMB, VPN or [[modbus]] port soon after it opens[^censys].',
-    'VPNs and other [[edge|edge devices]] are the front door: they were 22% of exploited targets in Verizon\'s 2025 breach report, up from 3%, and the Akira [[ransomware]] group got in through VPNs that lacked [[mfa]][^dbir][^akira].',
+    'VPNs and other [[edge|edge devices]] are a common way in: they were 22% of exploited targets in Verizon\'s 2025 breach report, up from 3%, and the Akira [[ransomware]] group got in through VPNs that lacked [[mfa]][^dbir][^akira].',
     'A firewall applies the first rule that matches, so one broad rule near the top, such as "allow any to any on port 3389 for a vendor", overrides every careful rule below it.',
-    '[[segmentation]] decides how far an attacker gets from the first machine; California\'s implementation guide says to isolate the systems attackers most want (identity, backup, virtualization management and secrets platforms), starting with identity, backup and virtualization[^cdtguide].',
+    '[[segmentation|Segmentation]] decides how far an attacker gets from the first machine; California\'s implementation guide says to isolate the systems attackers most want (identity, backup, virtualization management and secrets platforms), starting with identity, backup and virtualization[^cdtguide].',
     'Every name lookup passes through the internal [[resolver]], so its log shows where each machine tried to go, including [[c2]] traffic and stolen data hidden inside DNS names[^t1071004].',
     '[[tls]] hides the URL and content of HTTPS but not the addresses, ports, server name and timing; behind [[nat]], only the firewall\'s translation log, matched on source port and exact time, ties a public address to one machine.',
   ],
@@ -175,7 +175,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       title: 'Ports a Windows file server listens on (example)',
       state: { p: 1 },
       cap: (s) => `Port **${LISTEN[s.p][0]}** (${LISTEN[s.p][1]}): ${LISTEN[s.p][2]}. Anyone who can reach this port can talk to this program.`,
-      draw: (f, s) => H([Node('server', 'File server', { sub: '10.20.2.40' }), V(LISTEN.map(([p, n, d], i) => Box([{ s: `${p}  ${n}`, mono: true }], { w: 150, cls: i === s.p ? 'acc' : '', set: ['p', i] })), { gap: 6 })], { gap: 24 }),
+      draw: (f, s) => H([Node('server', 'File server', { sub: '10.20.40.11' }), V(LISTEN.map(([p, n, d], i) => Box([{ s: `${p}  ${n}`, mono: true }], { w: 150, cls: i === s.p ? 'acc' : '', set: ['p', i] })), { gap: 6 })], { gap: 24 }),
       art: {
         title: 'Windows: netstat -ano (example)', lang: 'text',
         body: 'C:\\> netstat -ano | findstr LISTENING\n  TCP    0.0.0.0:135     0.0.0.0:0    LISTENING    1012\n  TCP    0.0.0.0:445     0.0.0.0:0    LISTENING    4\n  TCP    0.0.0.0:3389    0.0.0.0:0    LISTENING    1288\n  TCP    0.0.0.0:5985    0.0.0.0:0    LISTENING    4',
@@ -403,9 +403,9 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       art: {
         title: 'VPN gateway log (example)', lang: 'log',
         body: (s) => [
-          `2026-12-12T02:04:51Z vpn01 auth user=jlee src=203.0.113.77 result=${s.mfa ? 'denied reason=mfa_not_approved' : 'success mfa=none'}`,
-          `2026-12-12T03:40:02Z vpn01 httpd src=198.51.100.66 request="POST /portal/login" bytes=8192 status=${s.patched ? '400' : '200'}`,
-          s.patched ? '2026-12-12T03:40:02Z vpn01 httpd src=198.51.100.66 note="malformed request rejected"' : '2026-12-12T03:40:05Z vpn01 process name=sh parent=httpd user=root',
+          `2026-12-12T02:04:51Z asa01 auth user=jlee src=203.0.113.77 result=${s.mfa ? 'denied reason=mfa_not_approved' : 'success mfa=none'}`,
+          `2026-12-12T03:40:02Z asa01 httpd src=198.51.100.66 request="POST /portal/login" bytes=8192 status=${s.patched ? '400' : '200'}`,
+          s.patched ? '2026-12-12T03:40:02Z asa01 httpd src=198.51.100.66 note="malformed request rejected"' : '2026-12-12T03:40:05Z asa01 process name=sh parent=httpd user=root',
         ].join('\n'),
         hl: (s) => [...(s.mfa ? [] : [0]), ...(s.patched ? [] : [2])],
       },
@@ -416,7 +416,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       nodes: {
         atk: { at: [0, 0], icon: 'attacker', label: 'Attacker', sub: '203.0.113.77', cls: 'acc' },
         vpn: { at: [1, 0], icon: 'vpn', label: 'VPN gateway', sub: 'gives 10.20.250.14', cls: f >= 1 ? 'acc' : '' },
-        fs: { at: [1, 1], icon: 'server', label: 'File server', sub: '10.20.2.40', cls: f >= 2 ? 'acc' : '' },
+        fs: { at: [1, 1], icon: 'server', label: 'File server', sub: '10.20.40.11', cls: f >= 2 ? 'acc' : '' },
         dc: { at: [0, 1], icon: 'server', label: 'Domain controller', sub: '10.20.2.10', cls: f >= 3 ? 'acc' : '' },
       },
       links: [
@@ -438,7 +438,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       draw: (f) => vpnNet(f),
       art: {
         title: 'Logs from three systems (example)', lang: 'log',
-        body: '2026-12-12T02:04:51Z vpn01 auth user=jlee src=203.0.113.77 result=success mfa=none\n2026-12-12T02:04:52Z vpn01 session user=jlee assigned=10.20.250.14\n2026-12-12T02:31:02Z fs01 EventID=4624 LogonType=3 TargetUserName=jlee IpAddress=10.20.250.14\n2026-12-12T02:33:40Z dc01 ldap search base="DC=ad,DC=alder-county,DC=example" filter="(objectClass=user)" client=10.20.250.14',
+        body: '2026-12-12T02:04:51Z asa01 auth user=jlee src=203.0.113.77 result=success mfa=none\n2026-12-12T02:04:52Z asa01 session user=jlee assigned=10.20.250.14\n2026-12-12T02:31:02Z fs01 EventID=4624 LogonType=3 TargetUserName=jlee IpAddress=10.20.250.14\n2026-12-12T02:33:40Z dc01 ldap search base="DC=ad,DC=alder-county,DC=example" filter="(objectClass=user)" client=10.20.250.14',
       },
     });
     q({

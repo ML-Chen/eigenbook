@@ -87,7 +87,7 @@ LESSON({
       { t: 'Thu 07:00', s: 'Hour 72: dispatch and office email back', sub: 'Dispatch rebuilt from clean images and the December 5 offline copy; court e-filing still down' },
     ];
     st({
-      text: 'The response to the [[alder]] [[ransomware]] attack traced in [[@intrusion|the intrusion lesson]] starts when staff find the ransom notes, and its first 72 hours decide whether the attacker is truly out and how much evidence survives.',
+      text: 'The response to the [[alder]] [[ransomware]] attack traced in [[@intrusion|the intrusion lesson]] starts when staff find the ransom notes, and its first 72 hours decide whether the attacker is gone and how much evidence survives.',
       title: 'Monday 07:00 to Thursday 07:00, Pacific time (example)',
       frames: [
         { cap: 'Monday 07:00: staff find README_ALDER.txt on 42 servers. The attacker got in through the VPN on Friday at 18:04, 61 hours earlier.', hl: [1], ms: 2600 },
@@ -208,7 +208,7 @@ Thu 07:00  Dispatch (CAD) rebuilt; email reachable from offices; court e-filing 
           : ways.length ? `The attacker can still get in through ${list(ways)}.`
           : keys.length ? `No way in for now, but the attacker still holds ${list(keys)}, which work again as soon as the VPN or the internet link comes back.`
           : 'Every known way back in is closed and every stolen credential is useless. Next: hunt for ways in that nobody has found yet.';
-        if (s.blk) out += ' Blocking 203.0.113.77 closed nothing: AnyDesk runs through AnyDesk\'s servers, and the attacker can rent another address in minutes.';
+        if (s.blk) out += ' Blocking 203.0.113.77 did not close any way in: AnyDesk runs through AnyDesk\'s servers, and the attacker can rent another address in minutes.';
         return { out, nOpen: ways.length, nKeys: keys.length };
       },
       cap: (s) => s.out,
@@ -287,7 +287,7 @@ krbtgt 12/16/2026 4:01:30 AM      # after reset 2, 10 hours later`,
         { k: 'rot', type: 'toggle', label: 'Generate new machine keys' },
       ],
       cap: (s) => (!s.patch && !s.rot ? 'Both ways in work: the flaw is open and the attacker holds the server\'s keys.'
-        : s.patch && !s.rot ? 'Patched, and still owned: the attacker signs a [[viewstate|ViewState]] with the stolen key and the server runs it. Sophos: the keys "could allow attackers to execute code even on patched systems"[^sophosn].'
+        : s.patch && !s.rot ? 'Patched, but the attacker still gets in: it signs a [[viewstate|ViewState]] with the stolen key and the server runs it. Sophos: the keys "could allow attackers to execute code even on patched systems"[^sophosn].'
         : !s.patch ? 'New keys, but the flaw is still open, so the attacker exploits it again and copies the new keys.'
         : 'Closed: the flaw is fixed and the stolen keys no longer match. Restoring web01 from a backup would bring the old keys back[^huntress].'),
       draw: (f, s) => Seq([['Attacker', 'a', 'attacker'], ['web01 (IIS)', 'w', 'server']], [
@@ -413,7 +413,7 @@ TimeCreated            Service  Path
 
 TaskName           TaskPath State
 --------           -------- -----
-AlderInventoryScan \        Ready`, 'One task, the county\'s own inventory script. This attacker used none, but each line still has to be checked with its owner.'],
+AlderInventoryScan \        Ready`, 'One task, the county\'s own inventory script. This attacker did not add any, but each line still has to be checked with its owner.'],
       ['Accounts created in the last 7 days', 'DC02', String.raw`PS> $d = (Get-Date).AddDays(-7)
 PS> Get-ADUser -Filter {whenCreated -ge $d} -Properties whenCreated | Select-Object Name, whenCreated
 
@@ -694,8 +694,8 @@ For More Information`,
 
     const PAY = {
       none: { rows: ['rebuilt from clean images and offline copies: weeks', 'may be published', 'none', 'still required', 'removed by the response'], cap: 'Most victims do not pay: 69% of ransomware victims in Verizon\'s 2026 data[^dbir], and nearly 80% of the incidents Coveware handled in the third quarter of 2026 were resolved without payment[^coveware].' },
-      decrypt: { rows: ['maybe faster, but OFAC: "there is no guarantee"', 'may still be published', 'a civil penalty if the group is sanctioned, even unknowingly', 'still required', 'still there: paying removes nothing'], cap: 'OFAC "may impose civil penalties for sanctions violations based on strict liability", even if the payer "did not know or have reason to know"[^ofac]. The median payment in Coveware\'s cases that quarter was $400,000[^coveware].' },
-      delete: { rows: ['not addressed: rebuild anyway', 'deletion cannot be verified', 'a civil penalty if the group is sanctioned, even unknowingly', 'still required', 'still there: paying removes nothing'], cap: 'Coveware: "threat actors\' promises to delete stolen data cannot be verified", and a leak of one group\'s chats named victims who had paid to keep their incident out of the public domain[^coveware].' },
+      decrypt: { rows: ['maybe faster, but OFAC: "there is no guarantee"', 'may still be published', 'a civil penalty if the group is sanctioned, even unknowingly', 'still required', 'still there: paying does not remove them'], cap: 'OFAC "may impose civil penalties for sanctions violations based on strict liability", even if the payer "did not know or have reason to know"[^ofac]. The median payment in Coveware\'s cases that quarter was $400,000[^coveware].' },
+      delete: { rows: ['not addressed: rebuild anyway', 'deletion cannot be verified', 'a civil penalty if the group is sanctioned, even unknowingly', 'still required', 'still there: paying does not remove them'], cap: 'Coveware: "threat actors\' promises to delete stolen data cannot be verified", and a leak of one group\'s chats named victims who had paid to keep their incident out of the public domain[^coveware].' },
     };
     st({
       text: 'Paying a ransom does not end the incident: the county still rebuilds, still notifies the people whose data was taken, and risks a federal sanctions penalty if the group turns out to be sanctioned[^ofac][^coveware].',
@@ -717,7 +717,7 @@ For More Information`,
         ['A sophisticated cyberattack hit county systems early Monday.', 'acc', '"Sophisticated" is unverified and sounds like an excuse; the attack also started before Monday.'],
         ['No personal information was accessed.', 'acc', 'Not known, and the firewall already shows 380 GiB leaving. Taking it back later costs more trust than saying "we are investigating".'],
         ['The attack was carried out by a well-known ransomware gang.', 'acc', 'Attribution is not confirmed, and naming the group gives it publicity it wants.'],
-        ['All systems will be restored by Wednesday.', 'acc', 'Recovery usually takes weeks; a missed promise becomes the next story.'],
+        ['All systems will be restored by Wednesday.', 'acc', 'Recovery usually takes weeks, and a missed date becomes news.'],
         ['Call 911 as usual: emergency calls are answered.', '', 'Right: the most useful line for residents.'],
         ['Next update: 5 p.m. today at alder-county.example/update.', '', 'Right: a time and a place for the next update.'],
       ],
@@ -732,7 +732,7 @@ For More Information`,
       ],
     };
     st({
-      text: 'The first public statement should say only what is confirmed, explain what residents will notice and what to do, and promise the next update; guesses about stolen data or restore dates come back to hurt.',
+      text: 'The first public statement should say only what is confirmed, explain what residents will notice and what to do, and promise the next update; guesses about stolen data or restore dates may have to be taken back.',
       title: 'The county\'s first statement, Monday noon (example)',
       state: { ver: 'draft', row: 1 },
       controls: [{ k: 'ver', type: 'choice', label: 'Version', options: [['draft', 'first draft'], ['final', 'revised']] }],

@@ -12,7 +12,7 @@ LESSON({
     'TLP labels are not legal protections and do not decide records requests[^first]; CISA 2015, [[pcii|PCII]] status and California\'s information security exemption can. Under [[cfr23|28 CFR Part 23]], federally funded police intelligence systems need reasonable suspicion of crime to keep data on a person[^pcii][^cpra][^cfr233][^cfr2320].',
     'Send indicators as [[stix|STIX]] 2.1 objects, such as indicator, malware and threat actor linked by relationships, over [[taxii|TAXII]], with a TLP marking on each object and an end date (valid_until) on each indicator, so partners\' tools can act on them without retyping[^stix][^taxii].',
     'Attackers change IP addresses and file hashes cheaply and their behavior rarely, so share behavior where you can, and give every indicator an end date after which partners stop acting on it[^bianco][^stix].',
-    'Contribute, not only receive: [[msisac|MS-ISAC]] has charged fees since federal funding ended in 2025, and since 2026 California has paid for qualifying public agencies\' membership; CISA\'s [[ais|AIS]] is free; and a California Department of Technology guide says "Passive membership is not sharing"[^cisfaq][^caloes][^ais][^cdtguide].',
+    'Send information as well as receiving it: [[msisac|MS-ISAC]] has charged fees since federal funding ended in 2025, and since 2026 California has paid for qualifying public agencies\' membership; CISA\'s [[ais|AIS]] is free; and a California Department of Technology guide says "Passive membership is not sharing"[^cisfaq][^caloes][^ais][^cdtguide].',
   ],
   defs: {
     taxii: ['TAXII', 'protocol', 'Trusted Automated Exchange of Intelligence Information: an OASIS standard for exchanging threat intelligence over HTTPS. Version 2.1 (June 2021) lets a client pull STIX objects from a server\'s collections.'],
@@ -26,7 +26,7 @@ LESSON({
     sar: ['SAR', 'report', 'Suspicious activity report: a record of observed behavior that may indicate a crime or terrorism, written by police, fusion centers or the public. Cyber SARs with only a criminal link go to the FBI\'s eGuardian system.'],
     eguardian: ['eGuardian', 'FBI system', 'The FBI\'s system for sharing suspicious activity reports with law enforcement agencies. Cyber SARs that have only a criminal link are entered there.'],
     client: ['TLP client', 'TLP term', 'Under TLP 2.0, a person or entity that receives cybersecurity services from an organization, such as a city whose network a county security team monitors. TLP:AMBER information may go to clients who need it; TLP:AMBER+STRICT may not.'],
-    community: ['TLP community', 'TLP term', 'Under TLP 2.0, a group who share common goals, practices and informal trust, such as all water utility security staff in a state. If the source names no community, it means the cybersecurity and defense community.'],
+    community: ['TLP community', 'TLP term', 'Under TLP 2.0, a group who share common goals, practices and informal trust, such as all water utility security staff in a state. If the source does not name a community, it means the cybersecurity and defense community.'],
     chatham: ['Chatham House Rule', 'meeting rule', 'A meeting rule: participants may use what they hear but may not reveal who said it or who attended. FIRST says TLP is distinct from it but can be used with it.'],
     json: ['JSON', 'data format', 'JavaScript Object Notation: a text format for data made of named values in braces, lists in square brackets, strings in double quotes, numbers and true or false. STIX 2.1 objects are written in JSON.'],
     sdo: ['STIX object', 'data structure', 'One item in STIX 2.1, such as an indicator, malware, threat actor or relationship. Each has a type, an id, created and modified times, and its own required properties.'],
@@ -206,7 +206,7 @@ LESSON({
     const MIS = {
       post: ['A TLP:GREEN list of indicators pasted into a public blocklist on GitHub', 'Not allowed. TLP:GREEN may not go through publicly accessible channels, and a public repository is one.'],
       space: ['An email subject that says "TLP: Amber"', 'Wrong form. Labels must not contain spaces and should be in capitals: TLP:AMBER.'],
-      white: ['A 2026 bulletin marked TLP:WHITE', 'Outdated. TLP 2.0, authoritative since August 2022, has no TLP:WHITE; its label for unlimited sharing is TLP:CLEAR, and FIRST treats only the labels in its standard as valid.'],
+      white: ['A 2026 bulletin marked TLP:WHITE', 'Outdated. TLP 2.0, authoritative since August 2022, does not include TLP:WHITE; its label for unlimited sharing is TLP:CLEAR, and FIRST treats only the labels in its standard as valid.'],
       cpra: ['Refusing a public records request only because the email says TLP:AMBER', 'Not a legal basis. FIRST says TLP labels are not intended to affect freedom of information or "sunshine" laws. Look for a legal exemption instead.'],
     };
     st({
@@ -330,13 +330,13 @@ LESSON({
     });
 
     const REC = {
-      tlp: ['A vendor\'s outage email marked TLP:AMBER, with no indicators', 'TLP alone gives no exemption. The agency must find one in law, such as the CPRA\'s information security exemption if release would increase the risk of attack.', 'first'],
+      tlp: ['A vendor\'s outage email marked TLP:AMBER, with no indicators', 'TLP alone does not give an exemption. The agency must find one in law, such as the CPRA\'s information security exemption if release would increase the risk of attack.', 'first'],
       ind: ['Indicators the county received from its ISAC under CISA 2015', 'Exempt: CISA 2015 makes indicators shared by or with a state or local government exempt from state open records laws.', 'usc1503'],
       pcii: ['The copy of the district\'s SCADA risk assessment that CISA validated as PCII', 'Protected: validated PCII is shielded from FOIA and from state and local disclosure laws.', 'pcii'],
       vuln: ['The county\'s own list of unpatched internet-facing servers', 'May be withheld under Government Code 7929.210 if, on the facts of the particular case, release would reveal vulnerabilities or otherwise increase the potential for an attack.', 'cpra'],
     };
     st({
-      text: 'When a [[cpra|public records]] request arrives, a TLP label decides nothing: the answer comes from a law, such as CISA 2015 for shared indicators, [[pcii|PCII]] for validated infrastructure information, or California\'s exemption for information security records[^first][^usc1503][^pcii][^cpra].',
+      text: 'When a [[cpra|public records]] request arrives, a TLP label does not decide the answer: the answer comes from a law, such as CISA 2015 for shared indicators, [[pcii|PCII]] for validated infrastructure information, or California\'s exemption for information security records[^first][^usc1503][^pcii][^cpra].',
       title: 'A records request arrives (made-up records; pick one)',
       state: { rec: 'tlp' },
       controls: [{ k: 'rec', type: 'choice', label: 'Record', options: [['tlp', 'TLP:AMBER email'], ['ind', 'Shared indicators'], ['pcii', 'PCII copy'], ['vuln', 'Unpatched list']] }],
@@ -349,7 +349,7 @@ LESSON({
     });
 
     const CI = {
-      ips: ['A list of attacker IP addresses and file hashes', 'Indicators that identify no suspect are usually not criminal intelligence about a person. Share them as indicators through your ISAC or AIS.', 'blu'],
+      ips: ['A list of attacker IP addresses and file hashes', 'Indicators that do not identify a suspect are usually not criminal intelligence about a person. Share them as indicators through your ISAC or AIS.', 'blu'],
       suspect: ['A former contractor whom logs tie to the changed PLC program', 'If the logs give a trained officer a basis to believe he may be involved in a crime (reasonable suspicion), the record may be kept. Share it only on a need and right to know, and review it within five years.', 'blu'],
       activist: ['Posts by a local group criticizing the water district, with no sign of a crime', 'May not be collected: the rules bar recording political, religious or social views unless they directly relate to criminal conduct.', 'acc'],
       sar: ['A suspicious-activity report about a cyber intrusion with only a criminal link', 'Enter it as a cyber SAR in the FBI\'s eGuardian system; a possible terrorism link goes to the national SAR Data Repository instead.', 'blu'],
@@ -398,7 +398,7 @@ LESSON({
 
     q({
       q: 'A county IT department and a public water district each share the same indicators with an ISAC under CISA 2015. Which of them does the law protect from lawsuits over the sharing?',
-      choices: ['Both', 'Only the county IT department', 'Only the water district', 'Neither: CISA 2015 gives no liability protection'],
+      choices: ['Both', 'Only the county IT department', 'Only the water district', 'Neither: CISA 2015 does not give liability protection'],
       a: 2,
       why: 'The liability protection in 6 U.S.C. 1505 covers "private entities". The definition includes a state or local government performing utility services, such as water, but not a general county department. Both may share; only the district has the lawsuit protection[^usc1501][^usc1505].',
     });
@@ -826,7 +826,7 @@ print("forward", len(send), "of", len(bundle["objects"]), "objects to:", AUDIENC
       school: ['Alder Unified School District', 'Network manager, and the assistant superintendent', 'monthly, and within 1 day of any confirmed incident', 'MS-ISAC, the county IT security team', 'TLP:AMBER; no student information in any release'],
     };
     st({
-      text: 'Receiving is not sharing: a [[cdt|CDT]] guide written for California state agency CIOs says "Passive membership is not sharing" and asks each entity to nominate a named contact and a sharing cadence[^cdtguide].',
+      text: 'An agency that only receives information is not sharing it: a [[cdt|CDT]] guide written for California state agency CIOs says "Passive membership is not sharing" and asks each entity to nominate a named contact and a sharing cadence[^cdtguide].',
       title: 'A one-page sharing plan (made-up; pick an organization)',
       state: { org: 'water' },
       controls: [{ k: 'org', type: 'choice', label: 'Organization', options: [['water', 'Water district'], ['county', 'County IT'], ['school', 'School district']] }],

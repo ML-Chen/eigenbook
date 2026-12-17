@@ -9,7 +9,7 @@ LESSON({
   keyPoints: [
     'When attacks are rare, most alerts are false: a rule that catches 90% of attack events and wrongly flags 0.1% of normal ones, run on a million events holding 10 attack events, raises about 1,009 alerts, and 9 are real.',
     'Judge a detection, or an AI that triages alerts, by [[recall]] (share of attacks caught) and [[precision]] (share of alerts that are real), never by accuracy: a rule that never alerts is 99.999% accurate.',
-    'Each question needs its own log: sign-in records say who got in, process records say what ran, [[dns]] and [[proxy]] logs say where a machine reached out; by default Windows writes no log event when a program starts[^mscmd][^auditrec].',
+    'Each question needs its own log: sign-in records say who got in, process records say what ran, [[dns]] and [[proxy]] logs say where a machine reached out; by default Windows does not write a log event when a program starts[^mscmd][^auditrec].',
     'A [[sigma]] rule states a detection once and compiles to many [[siem|SIEMs]]\' query languages, such as [[kql]]; test it on known-bad and known-good records, and tune it narrowly, because every [[exclusion]] is a blind spot[^sigmaspec][^pysigmak].',
     'An AI agent must not close alerts on its own: in one 2026 study, five common [[llm]] triage designs each missed at least 40.4% of attack-related alerts, more often after a search returned no records[^alertbench].',
   ],
@@ -352,7 +352,7 @@ InitiatingProcessFolderPath  ` + W3.toLowerCase(), [3, 5, 6]],
       ['Which URL did the machine fetch?', (s) => s.prx],
     ];
     st({
-      text: 'Windows writes no event when a program starts until an administrator turns it on: Audit Process Creation (event 4688) and the setting that adds each command line are both off by default, so a default server\'s logs cannot show what a [[webshell]] ran[^mscmd][^ms4688]. Switch logs on to see which questions become answerable.',
+      text: 'By default, Windows does not log program starts: Audit Process Creation (event 4688) and the setting that adds each command line are both off, so a default server\'s logs cannot show what a [[webshell]] ran[^mscmd][^ms4688]. Switch logs on to see which questions become answerable.',
       title: 'Questions about the AC-WEB02 intrusion, answerable or not',
       state: { aud: false, cmd: false, sym: false, edr: false, dns: false, prx: false },
       controls: [
@@ -591,7 +591,7 @@ for name, expected, record in SAMPLES:
       choices: ['Turn the rule off on AC-PERMIT01', 'Exclude that exact command line', 'Lower the rule\'s level so nobody looks at it'],
       a: 1,
       why: 'An exclusion for one exact command line removes the 600 false alarms and leaves every other shell started by w3wp.exe, on every server, still detected. The remaining blind spot is small: an intruder who edits nightly.bat.',
-      hints: ['AC-PERMIT01 is a public web server: turning the rule off there leaves the most exposed host unwatched.', '', 'A rule nobody reads is the same as no rule, and it still costs storage and compute.'],
+      hints: ['AC-PERMIT01 is a public web server: turning the rule off there leaves the most exposed host unwatched.', '', 'Alerts that nobody reads do not protect anyone, and the rule still costs storage and compute.'],
     });
 
     // ================================================================ 4
@@ -702,13 +702,13 @@ for name, expected, record in SAMPLES:
         body: (s) => `RULES = [  # (rule, ATT&CK tactic, records it needs), made-up\n${RS.map((r) => `    ("${r[0]}", "${r[1]}", "${r[2]}"),`).join('\n')}\n]\nTACTICS = [${TAC.map(([, t]) => `"${t}"`).join(', ')}]\nendpoint_records = ${s.ep ? 'True' : 'False'}\nusable = [r for r in RULES if endpoint_records or r[2] != "endpoint"]\ncovered = {tactic for _, tactic, _ in usable}\nprint(len(covered), "of", len(TACTICS), "tactics have a rule")\n# ${s.now} of 15 tactics have a rule`,
         hl: [17, 21],
       },
-      note: 'ATT&CK v20.1 lists 15 Enterprise tactics[^attacktac]. Version 19 split Defense Evasion into Stealth (TA0005) and Defense Impairment (TA0112)[^attackupd]. A tactic with a rule is not covered well: one rule may catch one technique out of dozens.',
+      note: 'ATT&CK v20.1 lists 15 Enterprise tactics[^attacktac]. Version 19 split Defense Evasion into Stealth (TA0005) and Defense Impairment (TA0112)[^attackupd]. A tactic with one rule is not necessarily covered well: one rule may catch one technique out of dozens.',
     });
     q({
       q: 'In the password-spray example, raising the threshold from 10 to 20 accounts per address cuts false alarms from 15 to 1 a day. What does the change cost?',
       choices: ['Nothing; the sprayers all try more than 20 accounts', 'The sprayer that tried 14 accounts from one address is no longer caught', 'Analysts now see more alerts'],
       a: 1,
-      why: 'Every threshold has a price on the other side: at 10 the rule catches 4 of the 5 sprayers, at 20 only 3. The slowest sprayer (8 accounts) is missed at both thresholds, which is why spraying needs other signals too, such as many failures for one password or sign-ins from new places after failures.',
+      why: 'A higher threshold also misses more: at 10 the rule catches 4 of the 5 sprayers, at 20 only 3. The slowest sprayer (8 accounts) is missed at both thresholds, which is why spraying needs other signals too, such as many failures for one password or sign-ins from new places after failures.',
       hints: ['Two of the five sprayers stay under 20 accounts per address.', '', 'A higher threshold fires less often, not more.'],
     });
 
@@ -809,7 +809,7 @@ for name, expected, record in SAMPLES:
       choices: ['Alerts handled per hour', 'Recall: the share of real attacks it escalated, measured on your own alerts', 'Its score on a public benchmark'],
       a: 1,
       why: 'When nearly all alerts are false, an agent can close almost everything and still be "99% accurate" while closing real attacks. Recall on your own alerts, with known attacks among them, shows what it misses.',
-      hints: ['Speed matters only after you know what it misses.', '', 'A benchmark is not your network, your logs or your base rate.'],
+      hints: ['Speed matters only after you know what it misses.', '', 'A public benchmark does not use your network, your logs or your base rate.'],
     });
 
     // ================================================================ 6

@@ -214,7 +214,7 @@ LESSON({
       q: 'An Alder Valley Water District operator finds that the alarm logic in a pump station PLC was changed overnight. The PLC is reachable from the internet through a cellular modem. Which 2026 pattern does this match most closely?',
       choices: ['Volt Typhoon pre-positioning', 'The Iranian-affiliated PLC campaign', 'North Korean IT workers', 'APT28 espionage'],
       a: 1,
-      why: 'US agencies reported Iranian-affiliated actors connecting to internet-exposed PLCs, changing their logic and disabling shutdown and alarm logic[^aa26097a]. A matching pattern is a lead, not an attribution: report what happened and which advisory it resembles.',
+      why: 'US agencies reported Iranian-affiliated actors connecting to internet-exposed PLCs, changing their logic and disabling shutdown and alarm logic[^aa26097a]. A matching pattern does not prove who did it: report what happened and which advisory it resembles.',
       hints: ['In public reporting, Volt Typhoon studies OT systems and keeps quiet; its goal is access for later[^aa24038a].', '', 'IT workers are after salaries and data, not PLC logic.', 'APT28 steals information from defense and government targets.'],
     });
 
@@ -274,7 +274,7 @@ LESSON({
     });
 
     const STM = {
-      eset: { title: 'ESET on the Polish energy attacks (2026-01-23)', who: 'ESET Research, a security company', verb: '"attribute"', conf: 'medium', ev: 'overlap with earlier Sandworm wiper attacks that ESET analyzed', miss: 'which Russian agency ordered it; ESET adds it knows of no successful disruption', cite: '[^eset]',
+      eset: { title: 'ESET on the Polish energy attacks (2026-01-23)', who: 'ESET Research, a security company', verb: '"attribute"', conf: 'medium', ev: 'overlap with earlier Sandworm wiper attacks that ESET analyzed', miss: 'which Russian agency ordered it; ESET adds it is not aware of any successful disruption', cite: '[^eset]',
         quote: '"Based on our analysis of the malware and associated TTPs, we attribute the attack to the Russia-aligned Sandworm APT with medium confidence due to a strong overlap with numerous previous Sandworm wiper activity we analyzed"' },
       cisa: { title: 'US agencies on Volt Typhoon (2024-02-07)', who: 'CISA, NSA and FBI, with allied agencies', verb: '"assess"', conf: 'high', ev: 'incident response at infrastructure organizations Volt Typhoon compromised', miss: 'the names of the victims', cite: '[^aa24038a]',
         quote: '"the U.S. authoring agencies assess with high confidence that Volt Typhoon actors are pre-positioning themselves on IT networks to enable lateral movement to OT assets to disrupt functions."' },
@@ -305,7 +305,7 @@ LESSON({
       choices: ['Iran hacked LA Metro.', 'Gambit Security, an Israeli company, assesses that the LA Metro breach was carried out by an Iran-linked group tied to MOIS; US agencies have not attributed it.', 'The FBI confirmed that Iran hacked LA Metro.', 'Ababil of Minab, an independent hacktivist group, hacked LA Metro.'],
       a: 1,
       why: 'One company made the attribution, and the FBI declined to comment[^reutersMetro]. The sentence names the source, its verb, and what the government has not said.',
-      hints: ['Who says so? A bare statement turns one company\'s assessment into a fact.', '', 'The FBI said only that it was aware of the incident and coordinating with partners.', 'That repeats the persona\'s own claim, which Gambit\'s evidence contradicts.'],
+      hints: ['The sentence does not say who made the claim, so it presents one company\'s assessment as a fact.', '', 'The FBI said only that it was aware of the incident and coordinating with partners.', 'That repeats the persona\'s own claim, which Gambit\'s evidence contradicts.'],
     });
 
     // ================================================================ 3. China
@@ -595,7 +595,7 @@ else:
       { t: 'Oct', s: 'Refrigeration sabotaged at about 700 French stores', sub: 'France names the IRGC unit Shahid Kaveh on Nov 9', who: 'French government', cite: '[^recordFrance]' },
       { t: 'Nov 30', s: 'Unit 42: CyberAv3ngers had servers ready since January 2024', sub: 'one company', who: 'one company (Unit 42)', cite: '[^unit42]' },
       { t: 'Dec 4', s: 'Bomb threats on jail tablets in Texas, Iowa and Oklahoma', sub: 'Handala claims; officials confirm the threats', who: 'claim by Handala', cite: '[^reutersJails]' },
-      { t: 'Dec 9', s: 'Dragos finds a second July wave with new malware, TURNTAG', sub: 'Dragos names the group STRUVITE; no clear link to CyberAv3ngers', who: 'nobody: Dragos links STRUVITE to no state', cite: '[^npr]' },
+      { t: 'Dec 9', s: 'Dragos finds a second July wave with new malware, TURNTAG', sub: 'Dragos names the group STRUVITE; no clear link to CyberAv3ngers', who: 'nobody: Dragos does not link STRUVITE to any state', cite: '[^npr]' },
     ];
     st({
       text: 'Iran\'s operations against US targets followed the start of the US–Iran conflict on February 28, 2026, and spread from one company to water systems, transit, jails and French stores; drag the event number {upto} to step through the year.',
@@ -894,7 +894,7 @@ else:
         ['Microsoft', 'CrowdStrike', 'Mandiant', 'Others'],
         ...NAMES.map((r) => [r.ms, r.cs, r.md, r.oth]),
       ], { colW: [104, 118, 74, 168], size: 11, hi: i >= 0 ? { [i + 1]: 'acc' } : {} }); },
-      note: 'Name lists from MITRE ATT&CK[^mitreVolt][^mitreSalt][^mitreAPT28][^mitreSandworm], Microsoft[^msNames], CrowdStrike[^csPressure][^csFamous], Mandiant[^mandiantIT], Unit 42[^unit42], Check Point[^cpHandala] and the April 2026 US advisory[^aa26097a]. A dash means these sources give no name from that company.',
+      note: 'Name lists from MITRE ATT&CK[^mitreVolt][^mitreSalt][^mitreAPT28][^mitreSandworm], Microsoft[^msNames], CrowdStrike[^csPressure][^csFamous], Mandiant[^mandiantIT], Unit 42[^unit42], Check Point[^cpHandala] and the April 2026 US advisory[^aa26097a]. A dash means these sources do not give a name from that company.',
       art: { title: 'Selected group', lang: 'yaml', body: (s) => { const i = findRow(s.qq); if (i < 0) return '# no match'; const r = NAMES[i]; return `country: ${r.cty}\nmicrosoft: ${r.ms}\ncrowdstrike: ${r.cs}\nmandiant: ${r.md}\nothers: ${r.oth}`; } },
     });
 
