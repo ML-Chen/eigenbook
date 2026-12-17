@@ -16,7 +16,7 @@ LESSON({
   defs: {
     nist: ['NIST', 'US federal agency', 'The National Institute of Standards and Technology. It writes the cryptographic standards (FIPS) and transition schedules, such as NIST IR 8547, that federal agencies must follow and many others adopt.'],
     nsa: ['NSA', 'US federal agency', 'The National Security Agency. It sets the cryptography rules for national security systems (CNSA 2.0) and publishes cybersecurity advisories for everyone.'],
-    omb: ['OMB', 'US federal office', 'The Office of Management and Budget in the White House. Its memos, such as M-26-15 on post-quantum migration, tell federal civilian agencies what to do and by when.'],
+    omb: ['OMB', 'US federal office', 'The Office of Management and Budget in the White House. Its memos, such as M-26-15 on post-quantum migration, tell federal agencies what to do and by when.'],
     nss: ['national security system', 'US system category', 'A federal information system used for intelligence, military command, weapons or classified information. NSA, not NIST or OMB, sets its cryptography rules (CNSA 2.0).'],
     hva: ['High Value Asset', 'US federal system category', 'A federal system or dataset whose compromise would seriously harm national security, the economy or public trust. EO 14412 sets the earliest federal post-quantum deadlines for High Value Assets.'],
     crqc: ['CRQC', 'hypothetical machine', 'Cryptanalytically relevant quantum computer: a quantum computer large and reliable enough to break RSA and elliptic-curve cryptography with Shor\'s algorithm. None is known to exist (December 2026).'],
@@ -79,6 +79,7 @@ LESSON({
   build(ch, st, q) {
     // ---------------------------------------------------------------- helpers
     const fmt = (n) => Number(n).toLocaleString('en-US');
+    const yrs = (n) => `${n} ${n === 1 ? 'year' : 'years'}`;
     const TODAY = '2026-12-17';
     const days = (iso) => Math.round((Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(2026, 11, 17)) / 864e5);
     const tx = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 12}" text-anchor="${o.anchor || 'start'}" class="${o.cls || ''}">${String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`;
@@ -126,10 +127,10 @@ LESSON({
     });
     const TLR = [
       ['Inventory and assess cryptographic technologies', 'Feb 15, 2027', 'Complete a cryptographic inventory of priority systems by February 15, 2027, identify cryptographic vulnerabilities and legacy technologies, assess long-term data confidentiality requirements, and prioritize remediation efforts.'],
-      ['Modernize public certificates and network edge services', 'Mar 8, 2027', 'Transition public certificates away from certificate chains that rely on P-256 certificate authority keys and implement post-quantum hybrid key exchange at the network edge by March 8, 2027.'],
+      ['Modernize public certificates and network edge services', 'Mar 8, 2027', 'Transition public certificates away from certificate chains that rely on P-256 certificate authority keys and implement post-quantum hybrid key exchange at the network edge by March 8, 2027, while maintaining the availability and accessibility of state services.'],
       ['Retire weak cryptographic technologies', 'Mar 8, 2027', 'Replace or reconfigure known and suspected weak cryptographic technologies on priority systems by March 8, 2027, in accordance with the state [[ciso|CISO]]\'s determination and established interim measures.'],
       ['Advance post-quantum readiness', 'Dec 31, 2027', 'Incorporate post-quantum cryptographic requirements into technology refresh plans, procurement activities, contractual requirements, departmental roadmaps, and governance documents by December 31, 2027.'],
-      ['Support statewide coordination and oversight', 'ongoing', 'Report legacy cryptographic issues, implementation barriers, and systems requiring interim measures to CDT\'s [[ois|OIS]].'],
+      ['Support statewide coordination and oversight', 'ongoing', 'Report legacy cryptographic issues, implementation barriers, and systems requiring interim measures to CDT\'s [[ois|OIS]] to support statewide risk management and remediation efforts.'],
     ];
     st({
       text: '[[cdt|CDT]]\'s [[tl|Technology Letter]] 26-05 turns the Governor\'s order into five requirements for state entities, and puts first the systems that face the internet, deliver critical services or hold data that must stay confidential for a long time[^tl2605][^n1626].',
@@ -137,7 +138,7 @@ LESSON({
       frames: TLR.map((r) => ({ cap: `"${r[2]}"[^tl2605]`, ms: 3200 })),
       draw: (f) => Doc('CDT Technology Letter 26-05 (December 2026)', TLR.map((r, i) => ({ s: `${r[1]}: ${r[0]}`, cls: i === f ? 'acc' : '', b: i === f })), { width: 380, icon: 'doc' }),
       art: { title: 'Executive Order N-16-26, December 11, 2026, Section 3b', lang: 'text', body: 'Within 72 hours of this order, the California Department of Technology shall, in order to protect state systems and data in the face of evolving threats, direct state entities to retire known and suspected weak encryption protocols and algorithms, as determined by the State Chief Information Security Officer, and replace them with secure cryptographic methods that are robust to AI and quantum computer enabled attacks.' },
-      note: 'CDT sent the detailed guidance, including which public certificates are affected, as a confidential addendum by email to agency information officers and security officers[^tl2605].',
+      note: 'CDT said it would send detailed guidance, reporting requirements and information on affected public certificates in a confidential addendum, by email to agency information officers and security officers[^tl2605].',
     });
     const KEYS = [['ECDSA P-256', 'P-256'], ['ECDSA P-384', 'P-384'], ['RSA-2048', 'RSA-2048'], ['RSA-4096', 'RSA-4096']];
     st({
@@ -155,7 +156,7 @@ LESSON({
         const bad = s.pub && s.after && (s.mid === 'ECDSA P-256' || s.root === 'ECDSA P-256');
         return { bad, res: bad ? 'full-page warning: the chain has a P-256 CA key' : s.pub && s.after ? 'accepted: no P-256 CA key in the chain' : !s.pub ? 'accepted: private (enterprise) roots are not affected' : 'accepted until March 15, 2027' };
       },
-      cap: 'Chrome: **{res}**. About 330 intermediate CAs and 3 roots, owned by 8 CA operators, had P-256 keys; Chrome recommends P-384 or [[rsa]] of at least 3,072 bits for CA keys[^ccadb].',
+      cap: 'Chrome: **{res}**. As of December 2, 2026, about 330 subordinate CA certificates and 3 roots, operated by 8 CA owners, had P-256 keys; Chrome recommends P-384 or [[rsa]] of at least 3,072 bits for CA keys[^ccadb].',
       draw: (f, s) => {
         const caCls = (k) => (s.pub && s.after && k === 'ECDSA P-256' ? 'acc' : 'blu');
         return V([
@@ -182,16 +183,16 @@ LESSON({
     });
     const YALG = [['ECDSA, EdDSA, RSA', 'signatures', 'old'], ['Finite-field and elliptic-curve Diffie-Hellman, RSA', 'key establishment', 'old'], ['ML-KEM', 'key establishment', 'pq'], ['ML-DSA, SLH-DSA', 'signatures', 'pq']];
     const stat = (y, kind) => (kind === 'pq' ? 'acceptable' : y <= 2030 ? 'acceptable' : y <= 2035 ? 'deprecated' : 'disallowed');
-    const SDEF = { acceptable: 'approved for use in accordance with any associated guidance', deprecated: 'may be used, but there is some security risk; the data owner must examine this risk potential and decide', disallowed: 'no longer allowed for the stated purpose' };
+    const SDEF = { acceptable: 'approved for use in accordance with any associated guidance', deprecated: 'may be used, but there is some security risk. The data owner must examine this risk potential and decide whether to continue to use a deprecated algorithm or key length', disallowed: 'no longer allowed for the stated purpose' };
     st({
-      text: '[[nist]] IR 8547 (October 2026) deprecates [[rsa]] and every elliptic-curve algorithm after 2030 and disallows them after 2035, at every key size; drag the year to see the status of each family in {year}[^ir8547].',
+      text: '[[nist]] IR 8547 (October 2026) deprecates [[rsa]] and every elliptic-curve algorithm after 2030 and disallows them after 2035, at every key size still approved today (112-bit security or more, such as RSA-2048 and P-256); drag the year to see the status of each family in {year}[^ir8547].',
       title: 'Status of public-key algorithms under NIST IR 8547, by year',
       state: { year: 2031 },
       controls: [{ k: 'year', type: 'range', min: 2026, max: 2037, step: 1, label: 'Year', fmt: (v) => String(v) }],
       calc: (s) => ({ st: stat(s.year, 'old'), def: SDEF[stat(s.year, 'old')] }),
-      cap: 'In {year}, RSA and elliptic curves are **{st}**: "{def}"[^ir8547]. On December 3, 2026, NIST said it "will soon release a revised and more aggressive deprecation timeline"[^nistdec3].',
+      cap: (s) => `In {year}, RSA and elliptic curves are **{st}**: "${s.def}"[^ir8547]. On December 3, 2026, NIST said it "will soon release a revised and more aggressive deprecation timeline"[^nistdec3].`,
       draw: (f, s) => Table([['Algorithms', 'Used for', String(s.year)], ...YALG.map(([n, u, k]) => { const v = stat(s.year, k); return [{ s: n, b: true }, u, { s: v, cls: v === 'acceptable' ? 'blu' : v === 'deprecated' ? 'ink' : 'acc' }]; })], { colW: [180, 110, 100] }),
-      art: { title: 'status.py', lang: 'py', body: (s) => `def status(year):\n    """NIST IR 8547: RSA, ECDSA, EdDSA, DH and ECDH at every key size"""\n    if year <= 2030:\n        return "acceptable"\n    if year <= 2035:\n        return "deprecated"      # "Deprecated after 2030"\n    return "disallowed"          # "Disallowed after 2035"\n\n${pc(`print(${s.year}, status(${s.year}))`, `${s.year} ${s.st}`)}`, hl: [8] },
+      art: { title: 'status.py', lang: 'py', body: (s) => `def status(year):\n    """NIST IR 8547: RSA, ECDSA, EdDSA, DH and ECDH, 112-bit security or more"""\n    if year <= 2030:\n        return "acceptable"\n    if year <= 2035:\n        return "deprecated"      # "Deprecated after 2030"\n    return "disallowed"          # "Disallowed after 2035"\n\n${pc(`print(${s.year}, status(${s.year}))`, `${s.year} ${s.st}`)}`, hl: [8] },
     });
     const PH = [
       ['Strategy, Planning, and Discovery', '2026–2027', 'Inventory (including High Value Assets and high-impact systems), assessment, strategy, training, governance and accountable officials.'],
@@ -201,11 +202,11 @@ LESSON({
       ['Full Migration', '2035', 'The remaining systems, by risk and by what commercial products support.'],
     ];
     st({
-      text: '[[omb|OMB]] memo M-26-15 (June 2026) moves federal civilian agencies through five phases: discovery in 2026–2027, post-quantum key establishment for priority systems by 2030, their signatures in 2031, and everything else by 2035[^m2615].',
+      text: '[[omb|OMB]] memo M-26-15 (June 2026) moves federal agencies\' systems, other than national security systems, through five phases: discovery in 2026–2027, post-quantum key establishment for priority systems by 2030, their signatures in 2031, and everything else by 2035[^m2615].',
       title: 'M-26-15 migration phases for federal agencies (national security systems excluded)',
       frames: PH.map((p, i) => ({ cap: `Phase ${i + 1}, ${p[0]} (${p[1]}): ${p[2]}[^m2615]`, ms: 2600 })),
       draw: (f) => Stages(PH.map((p, i) => ({ s: `${i + 1}. ${p[0]}`, sub: p[1] })), { on: f, done: true, bw: 136, perRow: 3, gap: 22 }),
-      art: { title: 'M-26-15, Section D (excerpt)', lang: 'text', body: 'Each agency must develop and submit a PQC Migration Plan to OMB and ONCD no later than 120 days from the date of this memorandum.\nSystems incapable of supporting PQC or hybrid cryptography must be identified and given priority for replacement or decommissioning.' },
+      art: { title: 'M-26-15, Sections 3.C.3 and 3.D (excerpts)', lang: 'text', body: 'Systems incapable of supporting PQC or hybrid cryptography must be identified and given priority for replacement or decommissioning.\n...\nEach agency must develop and submit a PQC Migration Plan to OMB and ONCD no later than 120 days from the date of this memorandum.' },
     });
     q({ q: 'Alder County\'s website certificate has a P-256 key and was issued by an intermediate CA whose key is ECDSA P-256, under a public root with a P-384 key. What happens in Chrome on March 16, 2027, and what is the fix?', choices: ['Nothing; only the website\'s own key matters', 'A full-page warning; get a certificate from a CA whose keys are P-384 or RSA', 'A warning; replace the website\'s P-256 key with RSA-2048'], a: 1, why: 'Chrome\'s rule checks the certificate-authority keys in the chain, not the leaf. A new certificate from a chain without P-256 CA keys fixes it; the county may keep a P-256 key for the site itself.', hints: ['The rule is the reverse: the leaf key is not affected, the CA keys are.', '', 'Changing the leaf key does not change the intermediate CA that signed it.'] });
 
@@ -238,17 +239,17 @@ LESSON({
       ['NIST, Dec 3', 'Its post-quantum standards (ML-KEM, ML-DSA, SLH-DSA) stay trusted; RSA and elliptic curves will be retired sooner.', 'the new dates, which were not published as of December 17, 2026', 'nistdec3'],
       ['White House, NSA, CISA, Dec 2', 'Some cryptography in use is affected; the threat is not immediate and widespread; upgrade expeditiously.', 'which algorithms or products are affected', 'oncd'],
       ['NSA, Dec 2', 'National security systems: inventory now; replace algorithms outside CNSA 2.0; move TLS to version 1.3 with post-quantum settings.', 'separate rules for systems outside national security', 'nsacsa'],
-      ['Governor, Dec 11', 'State entities retire "known and suspected weak" encryption, as the State Chief Information Security Officer determines.', 'the list of weak algorithms, which CDT sent in a confidential addendum', 'n1626'],
+      ['Governor, Dec 11', 'State entities retire "known and suspected weak" encryption, as the State Chief Information Security Officer determines.', 'which algorithms count as weak; CDT said its confidential addendum would give detailed implementation guidance', 'n1626'],
     ];
     st({
-      text: 'The December statements change dates, not algorithms: [[nist]] still trusts [[mlkem]] and its other post-quantum standards, and the response everywhere is to move off [[rsa]] and elliptic curves sooner[^nistdec3][^nsacsa][^tl2605].',
+      text: 'The December statements change dates, not algorithms: [[nist]] still trusts [[mlkem]] and its other post-quantum standards, and the responses are to move to post-quantum algorithms sooner and, meanwhile, to drop weaker classical options such as [[p256|P-256]] certificate authorities[^nistdec3][^nsacsa][^chromeblog].',
       title: 'What each statement says, and what it leaves out (click a row)',
       state: { row: 0 },
-      cap: (s) => `**${SAY[s.row][0]}.** ${SAY[s.row][1]} Left out: ${SAY[s.row][2]}[^${SAY[s.row][3]}].`,
+      cap: (s) => `**${SAY[s.row][0]}.** ${SAY[s.row][1]} Left out: ${SAY[s.row][2]}[^${SAY[s.row][3]}]${s.row === 3 ? '[^tl2605]' : ''}.`,
       draw: (f, s) => Table([['Who', 'Says'], ...SAY.map((r, i) => [{ s: r[0], b: true, set: ['row', i], cls: s.row === i ? 'blu' : '' }, { s: r[1], set: ['row', i], cls: s.row === i ? 'blu' : '' }])], { colW: [116, 290] }),
       art: { title: 'NIST statement, December 3, 2026 (excerpt)', lang: 'text', body: 'NIST has assessed the recent research results reported by Anthropic and remains confident in the security of our post-quantum cryptography standards.\n...\nNIST is assessing the adequacy of current quantum-vulnerable encryption standards and will soon release a revised and more aggressive deprecation timeline', hl: [0] },
     });
-    q({ q: 'A manager reads the December 2026 headlines and says: "The new post-quantum algorithms were broken, so we should wait." What is accurate?', a: 'NIST said on December 3, 2026 that it remains confident in its post-quantum standards (ML-KEM, ML-DSA, SLH-DSA). The disclosures concern "some cryptography currently in use", and every agency response is to retire RSA and elliptic curves sooner. Waiting makes the problem worse: the state deadlines are February and March 2027.' });
+    q({ q: 'A manager reads the December 2026 headlines and says: "The new post-quantum algorithms were broken, so we should wait." What is accurate?', a: 'NIST said on December 3, 2026 that it remains confident in its post-quantum standards (ML-KEM, ML-DSA, SLH-DSA). The disclosures concern "some cryptography currently in use", and every agency response is to speed up the move to post-quantum cryptography. Waiting makes the problem worse: the state deadlines are February and March 2027.' });
 
     // ================================================================ 3
     ch('Inventory: find the cryptography you run');
@@ -261,13 +262,13 @@ LESSON({
       ['Building, badge and OT devices', 'embedded, often fixed', 'whether the cryptography can be updated at all', 'ask the vendor, and plan to isolate or replace what cannot be updated.'],
     ];
     st({
-      text: 'A cryptographic inventory lists every place public-key cryptography protects data or proves identity; [[nsa]] tells owners to check [[tls]], [[ipsec]], [[ssh]], [[pki]] and certificates, code signing, Wi-Fi and identity credentials, and to flag internet-facing, mission-critical and long-lived systems first[^nsacsa][^calsecure].',
+      text: 'A cryptographic inventory lists every place public-key cryptography protects data or proves identity, and flags first the mission-critical, internet-facing or widely depended-on systems whose data needs long-term protection[^nsacsa][^calsecure].',
       title: 'Where to look in Alder County\'s systems (example; click a row)',
       state: { pl: 0 },
       cap: (s) => `**${PLACES[s.pl][0]}.** Record ${PLACES[s.pl][2]}. To find out, ${PLACES[s.pl][3]}`,
       draw: (f, s) => Table([['Place', 'Cryptography'], ...PLACES.map((r, i) => [{ s: r[0], b: true, set: ['pl', i], cls: s.pl === i ? 'blu' : '' }, { s: r[1], set: ['pl', i], cls: s.pl === i ? 'blu' : '' }])], { colW: [200, 190] }),
       art: { title: 'Cal-Secure 2.0, "Prepare for Post-Quantum Cryptography"', lang: 'text', body: 'Inventory cryptographic use across state systems (protocols, libraries, key lengths, certificate authorities, embedded devices).\nEstablish crypto-agility to enable the ability to change algorithms without re-architecting applications.\nTrack and adopt NIST-standardized post-quantum algorithms as they are published and validated.', hl: [0] },
-      note: 'NSA also tells owners to look for algorithms not approved in [[cnsa2]] or CNSA 1.0, "e.g., [[dsa]], elliptic curves other than P-384 or P-521 for [[ecdh]] or [[ecdsa]], [[eddsa]], deprecated Diffie-Hellman groups, pairing-based cryptography"[^nsacsa].',
+      note: '[[nsa]] lists the places to check: [[tls]], [[ipsec]], [[ssh]], [[pki]] and certificates, code signing, Wi-Fi and identity credentials[^nsacsa]. It also tells owners to look for algorithms not approved in [[cnsa2]] or CNSA 1.0, "e.g., [[dsa]], elliptic curves other than P-384 or P-521 for [[ecdh]] or [[ecdsa]], [[eddsa]], deprecated Diffie-Hellman groups, pairing-based cryptography"[^nsacsa].',
     });
     const TLSOUT = {
       'default|ECDSA P-256': ['TLSv1.3', 'X25519MLKEM768', 'ECDSA P-256', true],
@@ -396,7 +397,7 @@ LESSON({
       });
     };
     st({
-      text: 'Data that must stay secret for {x} years, on a system that takes {y} years to migrate, is exposed if a [[crqc]] arrives within {z} years: [[mosca|Mosca\'s inequality]] flags a system whenever x + y > z[^ir8547].',
+      text: 'Data that must stay secret for {x} years, on a system that takes {y} years to migrate, is exposed if a [[crqc]] arrives within {xy} years: [[mosca|Mosca\'s inequality]] flags a system whenever x + y > z[^ir8547].',
       title: 'Mosca\'s inequality: x + y compared with z',
       state: { x: 10, y: 4, z: 10 },
       controls: [
@@ -404,7 +405,7 @@ LESSON({
         { k: 'y', type: 'range', min: 0, max: 12, step: 1, label: 'y: years to migrate' },
         { k: 'z', type: 'range', min: 2, max: 30, step: 1, label: 'z: years until a CRQC' },
       ],
-      calc: (s) => ({ res: s.x + s.y > s.z ? `exposed: data recorded today becomes readable ${s.x + s.y - s.z} years before it stops being secret` : `safe, with ${s.z - s.x - s.y} years to spare` }),
+      calc: (s) => ({ xy: s.x + s.y, res: s.x + s.y > s.z ? `exposed: data sent ${s.y ? `just before the migration finishes, ${yrs(s.y)} from now,` : 'today'} becomes readable ${yrs(s.x + s.y - s.z)} before it stops being secret` : `safe, with ${yrs(s.z - s.x - s.y)} to spare` }),
       cap: 'Result: **{res}**. Nobody knows z; the next step shows what experts estimate.',
       draw: (f, s) => mosca(s.x, s.y, s.z),
       art: { title: 'mosca.py', lang: 'py', body: (s) => `x, y, z = ${s.x}, ${s.y}, ${s.z}   # years secret, years to migrate, years until a CRQC\nif x + y > z:\n    print("exposed for", x + y - z, "years")\nelse:\n    print("safe,", z - x - y, "years to spare")\n# ${s.x + s.y > s.z ? 'exposed for ' + (s.x + s.y - s.z) + ' years' : 'safe, ' + (s.z - s.x - s.y) + ' years to spare'}` },
@@ -530,7 +531,7 @@ LESSON({
       state: { lv: 2 },
       cap: (s) => `**${LAD[s.lv][0]}.** Example: ${LAD[s.lv][1]}. Typical time: ${LAD[s.lv][2]}.`,
       draw: (f, s) => Stages(LAD.map((r, i) => ({ s: r[0], set: ['lv', i], cls: i === s.lv ? 'acc' : i < s.lv ? 'off' : '' })), { bw: 100, gap: 20 }),
-      art: { title: 'Questions to ask vendors (ASD, Table 1)', lang: 'text', body: 'Is any cryptography hardcoded, fixed or hardware bound?\nCryptography embedded in software, firmware or hardware can be difficult to replace and may dictate PQC transition timelines.\n\nHow is cryptography updated?\nPatch-based cryptographic updates support cryptographic agility, reduce operational disruption and help avoid large-scale system replacements.' },
+      art: { title: 'Questions to ask vendors (ASD, Table 1)', lang: 'text', body: 'Is any cryptography hardcoded, fixed or hardware bound?\nCryptography embedded in software, firmware or hardware can be difficult to replace and may dictate PQC transition timelines.\n\nHow is cryptography updated?\nPatch-based cryptographic updates support cryptographic agility, reduce operational disruption and help avoid large-scale system replacements during PQC transition.' },
       note: 'Times are rough examples, not measurements. The y in Mosca\'s inequality is mostly the rung a system sits on.',
     });
     q({ q: 'To meet CNSA 2.0, an engineer sets a public web server to offer only SecP384r1MLKEM1024. What happens to visitors using default browsers and libraries?', choices: ['They connect with SecP384r1MLKEM1024', 'Their handshakes fail, because default clients do not offer that group', 'They fall back to TLS 1.2'], a: 1, why: 'In our measurement, an OpenSSL 3.5 default client could not complete a handshake with a server offering only SecP384r1MLKEM1024. Agility includes keeping a group every client supports until clients catch up.', hints: ['The default client list does not include it.', '', 'TLS 1.3 servers do not silently fall back; with no common group the handshake fails.'] });
@@ -545,7 +546,7 @@ LESSON({
       { t: '2025-04-09', s: 'OpenSSH 10.0: mlkem768x25519-sha256 by default' },
       { t: '2026-08', s: 'RFC 10024 standardizes X25519MLKEM768 for TLS 1.3' },
       { t: '2026-10-06', s: 'OpenSSH 10.6: hybrid ML-DSA signatures; servers log non-post-quantum clients' },
-      { t: '2026-12', s: 'About 73% of human HTTPS connections to Cloudflare are post-quantum', cls: 'acc' },
+      { t: '2026-12', s: 'Nearly 73% of human HTTPS connections to Cloudflare are post-quantum', cls: 'acc' },
     ];
     st({
       text: 'Much of the key-exchange migration arrives through software defaults: OpenSSH, OpenSSL and Chrome all prefer hybrid post-quantum key exchange, so upgrading software is often the whole fix[^openssh][^openssl35][^chromium23][^radar].',
@@ -556,9 +557,9 @@ LESSON({
         { cap: 'September 2024: OpenSSH 9.9 adds the ML-KEM hybrid[^openssh].' },
         { cap: 'April 2025: OpenSSL 3.5\'s default group list includes and prefers hybrid groups[^openssl35].' },
         { cap: 'April 2025: OpenSSH 10.0 makes the ML-KEM hybrid its default[^openssh].' },
-        { cap: 'August 2026: the hybrid for [[tls]] becomes an internet standard, [[rfc|RFC]] 10024[^rfc10024].' },
+        { cap: 'August 2026: the hybrid for [[tls]] is published as a standards-track [[rfc|RFC]], RFC 10024[^rfc10024].' },
         { cap: 'October 2026: OpenSSH adds hybrid post-quantum signatures and server-side warnings[^openssh].' },
-        { cap: 'December 2026: about 73% of human HTTPS traffic to Cloudflare is post-quantum, up from about 60% in January[^radar].', ms: 3200 },
+        { cap: 'December 2026: nearly 73% of human HTTPS connections to Cloudflare are post-quantum, up from about 60% at the start of the year[^radar].', ms: 3200 },
       ],
       draw: (f) => Timeline(ADO, { on: f, width: 400 }),
       art: { title: 'OpenSSH 10.0 release notes (April 9, 2025)', lang: 'text', body: 'ssh(1): the hybrid post-quantum algorithm mlkem768x25519-sha256 is now used by default for key agreement.\nThis algorithm is considered to be safe against attack by quantum computers, is guaranteed to be no less strong than the popular curve25519-sha256 algorithm, has been standardised by NIST and is considerably faster than the previous default.' },
@@ -601,7 +602,7 @@ LESSON({
       note: 'ASD also asks that any use of hybrid approaches be temporary, and lists on-premises, legacy, [[ot|OT]], Internet of Things, building management and physical access systems as places where cryptography is "often embedded, difficult to update and tied to long asset lifecycles"[^asd].',
     });
     st({
-      text: 'Procurement deadlines are coming on both sides: state entities must write post-quantum requirements into procurement and contracts by December 31, 2027, and Executive Order 14412 orders a [[far|FAR]] rule requiring federal contractors to meet post-quantum [[fips|FIPS]] by December 31, 2030[^tl2605][^eo14412].',
+      text: 'State entities must put post-quantum requirements into procurement and contracts by December 31, 2027, and Executive Order 14412 orders the [[far|FAR]] Council to propose a rule requiring covered federal contractors to comply with NIST\'s [[fips|FIPS]], including the post-quantum ones, by December 31, 2030[^tl2605][^eo14412].',
       title: 'Example contract requirement (made-up, for a county purchase)',
       draw: () => Doc('Alder County RFP 27-014, Section 9.3 (example)', [
         { s: 'The Contractor shall provide a cryptographic bill of materials listing every algorithm, protocol, library and certificate authority the product uses, updated with each release.' },
@@ -610,7 +611,7 @@ LESSON({
         { s: 'Algorithms shall be selectable by configuration without replacing hardware.' },
       ], { width: 380, icon: 'doc', tag: 'example', tagCls: 'blu' }),
       art: { title: 'EO 14412, Section 6(c)', lang: 'text', body: 'Within 180 days of the date of this order, the Federal Acquisition Regulatory Council (FAR Council) ... shall publish a proposed rule amending the Federal Acquisition Regulation (FAR) to require covered contractors to comply by December 31, 2030, with NIST\'s FIPS, including all applicable FIPS incorporating PQC compliant algorithms.' },
-      note: 'The clause is an illustration, not legal language. The 180-day date fell on December 19, 2026; we could not confirm that the proposed rule had been published.',
+      note: 'The clause is an illustration, not legal language. The 180-day deadline falls on December 19, 2026[^eo14412]; we found no published proposed rule as of December 17, 2026.',
     });
     q({ q: 'A badge-reader vendor answers: "Our cryptography runs in a hardware security chip; we will add post-quantum support when the standards are final." What should the county take from that answer?', a: 'Two problems. The standards it is waiting for are already final: FIPS 203, 204 and 205 were published in August 2024. And cryptography in a hardware chip may be "hardware bound": the county should ask whether the chip can be updated by firmware or must be replaced, and get a roadmap with dates. If the answer is replacement, the readers sit on the hardest rung of the agility ladder and belong early in the plan.' });
 
@@ -650,7 +651,7 @@ LESSON({
       calc: (s) => ({ sig: fmt(DSA[s.ds]), over: DSA[s.ds] - 2000 }),
       cap: 'ML-DSA-{ds}: **{sig} bytes**, {over} bytes above the top of the memo\'s range. Plan bandwidth and storage from FIPS 204, not from summaries.',
       draw: (f, s) => Bars([{ label: 'M-26-15: "~1-2 KB" (top)', v: 2000, text: '2,000', cls: 'off' }, { label: `FIPS 204: ML-DSA-${s.ds}`, v: DSA[s.ds], text: fmt(DSA[s.ds]), cls: 'acc' }], { max: 4800, width: 200 }),
-      art: { title: 'check_sizes.py', lang: 'py', body: (s) => `FIPS204_SIG = {"ML-DSA-44": 2420, "ML-DSA-65": 3309, "ML-DSA-87": 4627}   # bytes\nfor name, size in FIPS204_SIG.items():\n    print(name, size, "within ~1-2 KB" if size <= 2048 else "larger than 2 KB")\n# ML-DSA-44 2420 larger than 2 KB\n# ML-DSA-65 3309 larger than 2 KB\n# ML-DSA-87 4627 larger than 2 KB`, hl: (s) => [{ 44: 3, 65: 4, 87: 5 }[s.ds]] },
+      art: { title: 'check_sizes.py', lang: 'py', body: (s) => `FIPS204_SIG = {"ML-DSA-44": 2420, "ML-DSA-65": 3309, "ML-DSA-87": 4627}   # bytes\nfor name, size in FIPS204_SIG.items():\n    print(name, size, "within ~1-2 KB" if size <= 2000 else "larger than 2 KB")\n# ML-DSA-44 2420 larger than 2 KB\n# ML-DSA-65 3309 larger than 2 KB\n# ML-DSA-87 4627 larger than 2 KB`, hl: (s) => [{ 44: 3, 65: 4, 87: 5 }[s.ds]] },
     });
     const PIVS = ['Issuing systems and PKI', 'Smart cards', 'Card readers', 'Middleware', 'Applications that accept the card'];
     st({

@@ -10,8 +10,8 @@ LESSON({
     'Whoever controls [[ad]] controls every account and computer in the domain, so [[ransomware]] groups such as LockBit and Qilin take it over first and then push the encryptor to every machine through Group Policy[^t1484001].',
     'Windows keeps reusable credentials in [[lsass]] memory after interactive and Remote Desktop logons; an attacker with admin rights on that machine copies them and logs in elsewhere with the hash alone, no password needed[^logontypes][^t1550002].',
     'Any domain user can request a service ticket encrypted with a service account\'s password and guess it offline ([[kerberoasting]]); a 240-byte random [[gmsa]] password makes that hopeless[^t1558003][^gmsa].',
-    'With domain admin rights an attacker copies every password hash ([[dcsync]]) and can forge tickets with the [[krbtgt]] key; only resetting krbtgt twice, 10 hours apart, ends those forgeries[^t1003006][^krbtgt].',
-    'Keep admin logons off ordinary PCs, give every PC its own admin password ([[laps]]), and log events 4768, 4769, 4624 and 4662 on [[dc|domain controllers]]: each attack leaves its trace there[^eam][^laps].',
+    'With domain admin rights an attacker copies every password hash ([[dcsync]]) and can forge tickets with the [[krbtgt]] key; only resetting krbtgt twice, at least 10 hours apart, ends those forgeries[^t1003006][^krbtgt].',
+    'Keep admin logons off ordinary PCs, give every PC its own admin password ([[laps]]), and collect events 4768, 4769, 4776 and 4662 from [[dc|domain controllers]] and 4624 and 4688 from servers and PCs: most attacks in this lesson leave a trace in one of them[^eam][^laps][^ev4769][^ev4662].',
   ],
   defs: {
     ad: ['Active Directory', 'directory service', 'Microsoft\'s directory for Windows networks: one database of users, groups, computers and policies, stored on domain controllers, that decides who can log in where. Example: a county\'s domain ad.alder-county.example holds every employee account.'],
@@ -20,14 +20,14 @@ LESSON({
     tgt: ['ticket-granting ticket', 'Kerberos ticket', 'TGT: the ticket a user gets at login, encrypted with the krbtgt account\'s key. The user shows it to a domain controller to get service tickets. It lasts 10 hours by default.'],
     spn: ['service principal name', 'Kerberos name', 'SPN: the name of a service in Kerberos, such as MSSQLSvc/sql01.ad.alder-county.example:1433, registered on the account that runs the service. The domain controller encrypts tickets for that service with that account\'s key.'],
     ntlm: ['NTLM', 'protocol', 'The older Windows login protocol, a challenge and response computed from the password\'s NT hash. Microsoft deprecated it in 2024 and plans to turn network NTLM off by default in the next major Windows Server release.'],
-    nthash: ['NT hash', 'credential', 'The MD4 hash of a Windows password. NTLM and RC4 Kerberos use it directly as the key, so anyone holding the hash can log in as the user without knowing the password.'],
+    nthash: ['NT hash', 'credential', 'The MD4 hash of a Windows password. NTLM derives its response key from it and RC4 Kerberos uses it directly as the key, so anyone holding the hash can log in as the user without knowing the password.'],
     lsass: ['LSASS', 'Windows process', 'The Local Security Authority Subsystem Service (lsass.exe): the Windows process that checks logins and keeps the logged-on users\' credentials (NT hashes, Kerberos tickets) in memory so they can reach network resources without retyping passwords.'],
     gpo: ['Group Policy Object', 'Windows feature', 'GPO: a bundle of settings, scripts and scheduled tasks stored on the domain controllers and applied by every computer in the part of the directory it is linked to. Example: a "Workstation baseline" GPO that sets screen locks on all county PCs.'],
     krbtgt: ['krbtgt', 'account', 'The built-in account whose key encrypts and signs every ticket-granting ticket in the domain. Whoever has its key can forge a ticket for any user (a golden ticket).'],
     laps: ['LAPS', 'Windows feature', 'Windows Local Administrator Password Solution: gives every computer\'s local administrator account its own random password, rotates it, and stores it in Active Directory or Entra ID. One stolen local admin hash then opens one machine, not all of them.'],
     gmsa: ['group managed service account', 'account type', 'gMSA: a service account whose password Windows generates (240 random bytes) and changes every 30 days, so no person knows it and it cannot be guessed. Example: the account that runs a SQL Server service.'],
     kerberoasting: ['Kerberoasting', 'attack', 'Requesting Kerberos service tickets for accounts that have an SPN, then guessing the account\'s password offline by trying to decrypt the ticket (ATT&CK T1558.003). Any domain user can do it.'],
-    dcsync: ['DCSync', 'attack', 'Pretending to be a domain controller and asking a real one to replicate password data, which returns the hashes of any account, including krbtgt (ATT&CK T1003.006). Needs the Replicating Directory Changes All right.'],
+    dcsync: ['DCSync', 'attack', 'Pretending to be a domain controller and asking a real one to replicate password data, which returns the hashes of any account, including krbtgt (ATT&CK T1003.006). Needs the Replicating Directory Changes and Replicating Directory Changes All rights.'],
     goldenticket: ['golden ticket', 'attack', 'A ticket-granting ticket forged with the stolen krbtgt key, for any user and any groups (ATT&CK T1558.001). Domain controllers accept it because they can decrypt it.'],
     pth: ['pass-the-hash', 'attack', 'Logging in to another machine with a stolen NT hash instead of the password, which works because NTLM computes its response from the hash (ATT&CK T1550.002).'],
     tier0: ['Tier 0', 'administrative zone', 'The systems and accounts that control identity: domain controllers, Active Directory, Entra Connect, and their admins. Microsoft now calls it the control plane. Anything that can change Tier 0 is Tier 0.'],
@@ -40,7 +40,7 @@ LESSON({
     rfc4120: { t: 'The Kerberos Network Authentication Service (V5) (RFC 4120)', by: 'IETF', d: '2005-07', u: 'https://www.rfc-editor.org/rfc/rfc4120' },
     rfc4757: { t: 'The RC4-HMAC Kerberos Encryption Types Used by Microsoft Windows (RFC 4757)', by: 'IETF', d: '2006-12', u: 'https://www.rfc-editor.org/rfc/rfc4757' },
     rfc3962: { t: 'Advanced Encryption Standard (AES) Encryption for Kerberos 5 (RFC 3962)', by: 'IETF', d: '2005-02', u: 'https://www.rfc-editor.org/rfc/rfc3962' },
-    msnlmp: { t: '[MS-NLMP]: NT LAN Manager (NTLM) Authentication Protocol', by: 'Microsoft', d: '2024', u: 'https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/b38c36ed-2804-4868-a9ff-8dd3182128e4' },
+    msnlmp: { t: '[MS-NLMP]: NT LAN Manager (NTLM) Authentication Protocol', by: 'Microsoft', d: '2026-11-10', u: 'https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp/b38c36ed-2804-4868-a9ff-8dd3182128e4' },
     ev4768: { t: '4768(S, F): A Kerberos authentication ticket (TGT) was requested', by: 'Microsoft', d: '2025', u: 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768' },
     ev4769: { t: '4769(S, F): A Kerberos service ticket was requested', by: 'Microsoft', d: '2025', u: 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769' },
     ev4776: { t: '4776(S, F): The computer attempted to validate the credentials for an account', by: 'Microsoft', d: '2021', u: 'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4776' },
@@ -64,7 +64,8 @@ LESSON({
     t1003003: { t: 'OS Credential Dumping: NTDS (T1003.003)', by: 'MITRE ATT&CK', d: '2026', u: 'https://attack.mitre.org/techniques/T1003/003/' },
     t1003006: { t: 'OS Credential Dumping: DCSync (T1003.006)', by: 'MITRE ATT&CK', d: '2026-11-04', u: 'https://attack.mitre.org/techniques/T1003/006/' },
     t1550002: { t: 'Use Alternate Authentication Material: Pass the Hash (T1550.002)', by: 'MITRE ATT&CK', d: '2026', u: 'https://attack.mitre.org/techniques/T1550/002/' },
-    t1558: { t: 'Steal or Forge Kerberos Tickets (T1558)', by: 'MITRE ATT&CK', d: '2026', u: 'https://attack.mitre.org/techniques/T1558/' },
+    t1558001: { t: 'Steal or Forge Kerberos Tickets: Golden Ticket (T1558.001)', by: 'MITRE ATT&CK', d: '2026', u: 'https://attack.mitre.org/techniques/T1558/001/' },
+    t1558002: { t: 'Steal or Forge Kerberos Tickets: Silver Ticket (T1558.002)', by: 'MITRE ATT&CK', d: '2026', u: 'https://attack.mitre.org/techniques/T1558/002/' },
     t1558003: { t: 'Steal or Forge Kerberos Tickets: Kerberoasting (T1558.003)', by: 'MITRE ATT&CK', d: '2026-11-04', u: 'https://attack.mitre.org/techniques/T1558/003/' },
     t1484001: { t: 'Domain or Tenant Policy Modification: Group Policy Modification (T1484.001)', by: 'MITRE ATT&CK', d: '2026-05-12', u: 'https://attack.mitre.org/techniques/T1484/001/' },
     hashcat: { t: 'Hashcat v6.2.6 benchmark on the Nvidia RTX 4090', by: 'Chick3nman (hashcat developer)', d: '2022-10-14', u: 'https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd' },
@@ -103,7 +104,7 @@ LESSON({
         return V([bx(0, 360), H([bx(1, 114), bx(2, 114), bx(3, 114)], { gap: 9 }), H([bx(4, 114), bx(5, 114), bx(6, 114)], { gap: 9 })], { gap: 9 });
       },
       art: { title: 'What a PowerShell query shows (example)', lang: 'log', body: (s) => OBJ[s.o].body },
-      note: 'Domain Admins is by default a member of the local Administrators group on every computer that joins the domain, domain controllers included[^secgroups]. In this example the krbtgt password was last set in 2014, which means it has never been rotated.',
+      note: 'Domain Admins is by default a member of the local Administrators group on every computer that joins the domain, domain controllers included[^secgroups]. In this example the krbtgt password was last set in 2014, so it has not been changed in more than 12 years.',
     });
 
     const PATH = [
@@ -168,8 +169,8 @@ LESSON({
     const KEYS = [
       { k: 'user', name: 'jlee\'s key (or NT hash)', rows: [1, 2], out: 'request TGTs as jlee and act as her until her password changes. Where RC4 is allowed, her NT hash is her Kerberos key, so a hash from LSASS is enough ("overpass-the-hash")[^rfc4757].' },
       { k: 'tgt', name: 'a TGT from memory', rows: [], out: 'replay it from another machine (pass-the-ticket) until it expires: 10 hours, renewable for 7 days by default[^krbtgt][^renew].' },
-      { k: 'svc', name: 'svc-sql\'s password', rows: [3], out: 'log in as svc-sql, and forge service tickets to SQL01 for any user (a "silver ticket"). The DC never sees forged service tickets, so it logs nothing[^t1558].' },
-      { k: 'krbtgt', name: 'the krbtgt key', rows: [0], out: 'forge a TGT for any user, with any groups and any lifetime (a [[goldenticket|golden ticket]]). Every DC accepts it, because it decrypts correctly[^t1558].' },
+      { k: 'svc', name: 'svc-sql\'s password', rows: [3], out: 'log in as svc-sql, and forge service tickets to SQL01 for any user (a "silver ticket"). The DC never sees forged service tickets, so it logs no 4769 for them[^t1558002].' },
+      { k: 'krbtgt', name: 'the krbtgt key', rows: [0], out: 'forge a TGT for any user, with any groups and any lifetime (a [[goldenticket|golden ticket]]). Every DC accepts it, because it decrypts correctly[^t1558001].' },
     ];
     st({
       text: 'Each piece of a Kerberos exchange is locked with a different key, so what an attacker can forge depends on which key they stole; pick a stolen secret.',
@@ -282,7 +283,7 @@ LESSON({
       frames: [
         { cap: 'The attacker has adm-tnguyen\'s NT hash, copied from LSASS on a PC, but not the password. Their machine starts NTLM with FS01.' },
         { cap: 'FS01 replies with an 8-byte random challenge.' },
-        { cap: 'The client computes the response from the challenge, keyed with the NT hash (HMAC-MD5 in NTLMv2). The password itself is never used, so the hash works just as well.' },
+        { cap: 'The client computes the response from the challenge with HMAC-MD5, using a key derived from the NT hash, user name and domain (NTLMv2). The password itself is never used, so the hash works just as well.' },
         { cap: 'FS01 cannot check the response itself; it passes it to a domain controller over Netlogon. The DC logs event 4776[^ev4776].' },
         { cap: 'The DC recomputes the response from the hash it stores and confirms it. FS01 logs event 4624: logon type 3, authentication package NTLM.' },
       ],
@@ -417,7 +418,7 @@ print("AES-256:", human(space / (RATE["aes256"] * GPUS)))  # AES-256: ${human(sp
     };
     const pyList = (a) => '[' + a.map((x) => `'${x}'`).join(', ') + ']';
     st({
-      text: 'Kerberoasting shows up on the DC as one account asking for RC4 tickets to many different services in a few minutes; since Microsoft\'s 2026 updates, DCs issue RC4 tickets only to accounts explicitly set to allow RC4, so such requests stand out more[^t1558003][^rc4kb]; move the threshold.',
+      text: 'Kerberoasting shows up on the DC as one account asking for RC4 tickets to many different services in a few minutes; since Microsoft\'s 2026 updates, DCs by default issue RC4 service tickets only for service accounts explicitly set to allow RC4, so such requests stand out more[^t1558003][^rc4kb]; move the threshold.',
       title: 'Finding Kerberoasting in ten minutes of 4769 events (example)',
       state: { th: 4 },
       controls: [{ k: 'th', type: 'range', min: 1, max: 7, step: 1, label: 'Alert when one account requests RC4 tickets for at least', fmt: (v) => `${v} services` }],
@@ -445,7 +446,7 @@ for account, service, etype in EVENTS:
 print(sorted(a for a, svcs in services.items() if len(svcs) >= THRESHOLD))  # ${pyList(roasters(s.th))}`,
         hl: [EV69.length + 4],
       },
-      note: 'From April 2026, Windows updates make DCs assume AES only for accounts without an explicit encryption setting, and since July 2026 that can no longer be rolled back[^rc4kb]. Accounts an administrator explicitly set to allow RC4 still get RC4 tickets, so audit those settings.',
+      note: 'From April 2026, Windows updates make DCs assume AES only for accounts without an explicit encryption setting, and since July 2026 that can no longer be rolled back[^rc4kb]. Services whose accounts an administrator explicitly set to allow RC4, and DCs whose default encryption setting was set by hand to include RC4, still produce RC4 tickets, so audit those settings.',
     });
     q({
       q: 'Which change makes Kerberoasting a service account useless?',
@@ -464,12 +465,12 @@ print(sorted(a for a, svcs in services.items() if len(svcs) >= THRESHOLD))  # ${
       { a: 1, b: 0, label: 'NT hash + Kerberos keys', ret: true },
     ];
     st({
-      text: 'Domain controllers copy changes to each other with a replication protocol, and an account holding the "Replicating Directory Changes All" right can ask any DC for any account\'s password hashes the same way: [[dcsync]][^t1003006][^dsrights].',
+      text: 'Domain controllers copy changes to each other with a replication protocol, and an account holding the "Replicating Directory Changes" and "Replicating Directory Changes All" rights can ask any DC for any account\'s password hashes the same way: [[dcsync]][^t1003006][^dsrights].',
       title: 'DCSync from a laptop (example)',
       frames: [
-        { cap: 'Logged in with a stolen Domain Admin account, the attacker\'s laptop opens the DC\'s directory replication interface (MS-DRSR), as a new domain controller would.' },
+        { cap: 'Logged in with a stolen Domain Admin account, the attacker\'s laptop opens the DC\'s directory replication interface (MS-DRSR), as another domain controller would.' },
         { cap: 'It asks for the latest changes to one object: the krbtgt account. Administrators, Domain Admins, Enterprise Admins and the DCs\' own accounts hold the needed rights by default[^t1003006].' },
-        { cap: 'The DC sends the account\'s NT hash and Kerberos keys. No program ran on the DC; if auditing is set up, the only trace there is event 4662.' },
+        { cap: 'The DC sends the account\'s NT hash and Kerberos keys. No program ran on the DC; it logs only an ordinary network logon and service ticket (4624, 4769) and, if auditing is set up, event 4662, the one event that names the replication right.' },
       ],
       draw: (f) => Seq(DL, DM, f, { gx: 230, rh: 36 }),
       art: {
@@ -530,7 +531,7 @@ print(is_dcsync(event))  # ${REQ[s.r].alert ? 'True' : 'False'}`,
       text: 'A [[goldenticket|golden ticket]] stays valid until the [[krbtgt]] key changes, and DCs also accept tickets made with the previous key, so the password must be reset twice, at least 10 hours apart, to cut the forger off[^krbtgt][^cm0050]; reset it.',
       title: 'krbtgt keys the domain controllers accept',
       state: { n: 0 },
-      controls: [{ k: 'n', type: 'choice', label: 'krbtgt password resets since the theft', options: [[0, 'none'], [1, 'one'], [2, 'two, 10 hours apart']] }],
+      controls: [{ k: 'n', type: 'choice', label: 'krbtgt password resets since the theft', options: [[0, 'none'], [1, 'one'], [2, 'two, at least 10 hours apart']] }],
       calc: (s) => ({ res: RESETS[s.n].ok ? 'accepted' : 'rejected' }),
       cap: 'The attacker\'s forged ticket, made with key 7, is **{res}**.',
       draw: (f, s) => {
@@ -600,7 +601,7 @@ print(is_dcsync(event))  # ${REQ[s.r].alert ? 'True' : 'False'}`,
       { name: 'Pass-the-hash', stop: 'LAPS (unique local admin passwords); Protected Users (no NTLM); tiering', see: '4624 logon type 3 with NTLM from an unusual workstation; 4776 on DCs', ref: 'T1550.002' },
       { name: 'Kerberoasting', stop: 'gMSAs or passwords of 25+ characters; AES only; least privilege for service accounts', see: '4769 with encryption type 0x17, many services from one account', ref: 'T1558.003' },
       { name: 'DCSync', stop: 'Few holders of replication rights; tiering for those who have them', see: '4662, access mask 0x100, replication GUID, not a DC', ref: 'T1003.006' },
-      { name: 'Golden ticket', stop: 'Keep the krbtgt key in Tier 0; after a compromise reset krbtgt twice, 10 hours apart', see: 'Hard to see: a forged TGT never passes through the DC\'s login exchange, so no 4768 records it; watch for the key theft (4662) instead', ref: 'T1558.001' },
+      { name: 'Golden ticket', stop: 'Keep the krbtgt key in Tier 0; after a compromise reset krbtgt twice, at least 10 hours apart', see: 'Hard to see: a forged TGT never passes through the DC\'s login exchange, so no 4768 records it; watch for the key theft (4662) instead', ref: 'T1558.001' },
       { name: 'Group Policy ransomware', stop: 'Few people with GPO edit rights; tiering; offline backups', see: '5136 on a groupPolicyContainer; new scheduled tasks in SYSVOL', ref: 'T1484.001' },
     ];
     st({

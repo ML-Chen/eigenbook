@@ -10,15 +10,15 @@ LESSON({
     'Stolen or guessed [[creds|credentials]] appear at some point in 39% of breaches, more than any other technique, and 82% of CrowdStrike\'s 2025 detections involved no malware, which fits intruders who sign in and use the system\'s own tools[^dbir][^cs].',
     'After sign-in, the [[sessioncookie|session token]] is the credential: an attacker who copies it, through an [[aitm]] phishing proxy or an [[infostealer]], skips both the password and [[mfa]] until the session is revoked[^aitm][^mddr].',
     'Only [[fido2|FIDO2]] security keys, [[passkey|passkeys]] and smart-card certificates resist phishing: the browser tells the authenticator which website is asking, so a lookalike page gets nothing it can use at the real site[^cisapr][^webauthn].',
-    'In 2026 attackers went around MFA rather than through it: they phoned help desks to reset it, registered their own authenticator apps, sent victims [[devicecode|device codes]], and used a SonicWall VPN flaw that skipped SAML MFA[^ms0909][^caladv][^sonic].',
-    'If password hashes leak, storage decides the damage: one graphics card tries every 8-character password of printable characters against [[ntlm]] hashes in about 5.4 hours, but would need about 7 trillion years for 12 random characters under [[slowhash|bcrypt]] cost 12[^hashcat][^owasp].',
-    'To recover a taken-over account, revoke its sessions, remove the methods the attacker registered and revoke app consents, not only reset the password; to catch takeovers, watch for a new MFA method or consent followed by sign-ins from a new network[^revoke][^ms0909].',
+    'In 2026 attackers went around MFA rather than through it: posing as the IT help desk, they called employees and steered them to proxy pages or [[devicecode|device code]] sign-ins, registered their own authenticator apps, and used a SonicWall VPN flaw that skipped SAML MFA[^ms0909][^sonic].',
+    'If password hashes leak, storage decides the damage: one graphics card tries every 8-character password of printable characters against [[ntlm|NTLM]] hashes in about 5.4 hours, but would need about 7 trillion years for 12 random characters under [[slowhash|bcrypt]] cost 12[^hashcat][^owasp].',
+    'To recover a taken-over account, revoke its sessions, remove the methods the attacker registered and revoke app consents, not only reset the password; to catch takeovers, watch for a new MFA method or consent followed by sign-ins from a new network[^revoke][^ms0909][^graphapi].',
   ],
   defs: {
-    passkey: ['passkey', 'authentication method', 'A FIDO2 credential: a key pair made for one website, whose private key stays in a phone, a laptop or a password manager and signs each sign-in after a fingerprint, face or PIN. The browser only lets it sign for the website it was made for, so phishing pages cannot use it.'],
+    passkey: ['passkey', 'authentication method', 'A FIDO2 credential: a key pair made for one website, whose private key stays in a phone, a laptop or a password manager and signs each sign-in after a fingerprint, face or PIN. The browser lets it sign only for the website it was made for and that site\'s subdomains, so phishing pages on other domains cannot use it.'],
     fido2: ['FIDO2 / WebAuthn', 'standard', 'The FIDO Alliance and W3C standards for signing in with public-key cryptography instead of a shared secret. WebAuthn is the browser part: a website asks the browser for a signature, and the browser adds the website\'s real origin before the authenticator signs. Security keys and passkeys use it.'],
     rpid: ['RP ID', 'WebAuthn term', 'Relying party identifier: the domain a passkey belongs to, such as alder-county.example. The browser lets a page use a passkey only if the RP ID is the page\'s own domain or a parent of it, and the authenticator stores keys per RP ID.'],
-    authdata: ['authenticator data', 'WebAuthn data structure', 'The bytes an authenticator signs at each sign-in: the SHA-256 hash of the RP ID (32 bytes), one byte of flags (user present, user verified, backup eligible, backed up) and a 4-byte signature counter.'],
+    authdata: ['authenticator data', 'WebAuthn data structure', 'The bytes an authenticator signs at each sign-in, together with the hash of the browser\'s clientDataJSON: the SHA-256 hash of the RP ID (32 bytes), one byte of flags (user present, user verified, backup eligible, backed up) and a 4-byte signature counter; 37 bytes when nothing else is attached.'],
     totp: ['TOTP', 'algorithm', 'Time-based one-time password (RFC 6238): a 6-digit code computed from a secret shared by the app and the server and the current 30-second time window. Authenticator apps show TOTP codes; anyone who sees a code can use it until the window ends.'],
     aitm: ['adversary in the middle', 'attack technique', 'A phishing site that relays every page between the victim and the real login, so the victim completes real MFA while the attacker\'s server keeps the password and the session cookie the real site returns. Toolkits such as Evilginx automate it. Abbreviated AiTM.'],
     infostealer: ['infostealer', 'kind of malware', 'Malware that copies saved passwords, browser session cookies, autofill data and crypto wallets from an infected computer and sends them to the attacker, often within minutes. Lumma Stealer infected more than 394,000 Windows computers in two months of 2025.'],
@@ -47,10 +47,10 @@ LESSON({
     dbir: { t: '2026 Data Breach Investigations Report', by: 'Verizon', d: '2026-05-19', u: 'https://www.verizon.com/business/resources/T408/reports/2026-dbir-data-breach-investigations-report.pdf' },
     cs: { t: 'CrowdStrike 2026 Global Threat Report: The Evasive Adversary Wields AI', by: 'CrowdStrike', d: '2026-02-24', u: 'https://www.crowdstrike.com/en-us/blog/crowdstrike-2026-global-threat-report-findings/' },
     mddr: { t: 'Microsoft Digital Defense Report 2025', by: 'Microsoft', d: '2025-10-16', u: 'https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/bade/documents/products-and-services/en-us/security/Microsoft-Digital-Defense-Report-2025.pdf' },
-    ms0909: { t: 'Passkey-themed social engineering leads to identity and cloud compromise', by: 'Microsoft Threat Intelligence', d: '2026-09-09', u: 'https://www.microsoft.com/en-us/security/blog/2026/09/09/passkey-themed-social-engineering-leads-identity-cloud-compromise/' },
-    caladv: { t: 'Emerging Threat Advisory CAL-CSIC-202609-T-001.2: Microsoft Perswaysion follow-up (TLP:GREEN)', by: 'California Cybersecurity Integration Center, Cal OES', d: '2026-09-21', u: 'https://www.caloes.ca.gov/wp-content/uploads/Microsoft-Perswaysion-Follow-Up-2.pdf' },
+    ms0909: { t: 'Passkey-themed social engineering leads to identity and cloud compromise', by: 'Microsoft Security Research', d: '2026-09-09', u: 'https://www.microsoft.com/en-us/security/blog/2026/09/09/passkey-themed-social-engineering-leads-identity-cloud-compromise/' },
     sonic: { t: 'SNWLID-2026-0014: SonicOS SSLVPN vulnerabilities, including CVE-2026-19868 (SAML MFA bypass)', by: 'SonicWall PSIRT', d: '2026-11-06, updated 2026-11-09', u: 'https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0014' },
     kev: { t: 'CISA Adds One Known Exploited Vulnerability to Catalog (CVE-2026-19868)', by: 'CISA', d: '2026-11-06', u: 'https://www.cisa.gov/news-events/alerts/2026/11/06/cisa-adds-one-known-exploited-vulnerability-catalog' },
+    kevfeed: { t: 'Known Exploited Vulnerabilities Catalog (JSON feed), entry CVE-2026-19868', by: 'CISA', d: 'accessed 2026-12-17', u: 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json' },
     nj: { t: 'NJDOL statement on cybersecurity incident', by: 'New Jersey Department of Labor and Workforce Development', d: '2026-12-10', u: 'https://www.nj.gov/labor/lwdhome/press/2026/20261210_cybersecurity_incident.shtml' },
     hashcat: { t: 'RTX 5090 hashcat benchmarks (hashcat v6.2.6-851)', by: 'Chick3nman (hashcat developer)', d: '2025-02-10', u: 'https://gist.github.com/Chick3nman/09bac0775e6393468c2925c1e1363d5c' },
     owasp: { t: 'Password Storage Cheat Sheet', by: 'OWASP', d: 'accessed 2026-12-17', u: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html' },
@@ -196,7 +196,7 @@ LESSON({
       ['search', 'Guessing', 'any account that uses Winter2026!', 'password spraying'],
     ];
     st({
-      text: 'Attackers get working credentials in four main ways: reusing passwords leaked from other sites ([[credstuff]]), copying them from an infected computer with an [[infostealer]], catching them on a fake login page, and trying common passwords on many accounts ([[spray]])[^lumma][^aa23].',
+      text: 'Attackers get working credentials in four main ways: reusing passwords leaked from other sites ([[credstuff]]), copying them from an infected computer with an [[infostealer]], catching them on a fake login page, and trying common passwords on many accounts ([[spray]])[^cisanm][^lumma][^mddr].',
       title: 'Where stolen credentials come from',
       frames: [
         { cap: 'A password leaked from a shopping site works on the county mailbox if the employee reused it.', hl: [1] },
@@ -212,19 +212,18 @@ LESSON({
     });
 
     const EV26 = [
-      { t: 'Sep 9', s: 'Callers posing as IT push passkey-themed lures, then steal sessions', d: 'Microsoft described a campaign running since May 2026: calls and texts to employees\' personal phones, claiming to be the IT help desk, led to fake "add a passkey" pages that were [[aitm]] proxies or [[devicecode|device code]] sign-ins; the attackers then registered their own MFA methods[^ms0909].' },
-      { t: 'Sep 21', s: 'California advisory on help-desk impersonation', d: 'A California state advisory described attackers impersonating help desks by phone, text and Teams, registering their own phones and authenticator apps, then copying SharePoint, OneDrive and email through [[graphapi|Microsoft Graph]] at fewer than 1,000 items an hour[^caladv].' },
+      { t: 'Sep 9', s: 'Callers posing as IT push passkey-themed lures, then steal sessions', d: 'Microsoft described a campaign running since May 2026: calls and texts to employees\' personal phones, claiming to be the IT help desk, led to fake "add a passkey" pages that were [[aitm]] proxies or [[devicecode|device code]] sign-ins; the attackers then registered their own MFA methods and collected SharePoint, OneDrive and Exchange content, fewer than 1,000 files or emails in any hour[^ms0909].' },
       { t: 'Nov 6', s: 'SonicWall VPN flaw that skips SAML MFA added to CISA\'s KEV list', d: 'CVE-2026-19868 let a user with a valid LDAP, RADIUS or TACACS+ password sign in to a SonicWall SSL VPN without the SAML sign-in and its MFA; [[cisa]] added it to the [[kev]] catalog because attackers were exploiting it[^sonic][^kev].' },
       { t: 'Dec 2', s: 'New Jersey takes benefit systems offline after activity on its single sign-on servers', d: 'New Jersey\'s labor department took unemployment, disability, family leave and workers\' compensation systems offline after the state\'s homeland security office flagged unusual activity on its single sign-on servers[^nj].' },
       { t: 'Dec 10', s: 'New Jersey: 112 people\'s personal information compromised', d: 'New Jersey reported that the personal information of 112 people was compromised, that no bank information was exposed, and that more than a dozen state labor departments had been targeted[^nj].' },
     ];
     st({
-      text: 'In five identity events from autumn 2026, attackers called help desks, registered their own MFA, used a VPN sign-in path that skipped MFA, and reached a state\'s single sign-on servers; click an event for details.',
+      text: 'In four identity events from September to December 2026, attackers posed as IT help desks, registered their own MFA, used a VPN sign-in path that skipped MFA, and reached a state\'s single sign-on servers; click an event for details.',
       state: { ev: 0 },
       cap: (s) => EV26[s.ev].d,
       draw: (f, s) => Timeline(EV26.map((e, i) => ({ t: e.t, s: e.s, set: ['ev', i] })), { on: s.ev, width: 430 }),
-      art: { title: 'ATT&CK techniques named in the advisories cited here', lang: 'text', body: 'T1684.001  Impersonation (help-desk calls)\nT1556.006  Modify Authentication Process: MFA\nT1621      MFA Request Generation (push spam)\nT1539      Steal Web Session Cookie' },
-      note: 'The California advisory lists T1684.001 and T1556.006[^caladv]; CISA\'s Scattered Spider advisory lists T1621 and T1539[^aa23]. The New Jersey events are from the state labor department\'s statement[^nj].',
+      art: { title: 'ATT&CK techniques named in the reports cited here', lang: 'text', body: 'T1656      Impersonation (help-desk calls)\nT1556.006  Modify Authentication Process: MFA\nT1621      MFA Request Generation (push spam)\nT1539      Steal Web Session Cookie' },
+      note: 'Microsoft maps the 2026 campaign to 12 ATT&CK techniques, including T1556.006 for the MFA methods the attackers registered[^ms0909]; CISA\'s Scattered Spider advisory lists T1656, T1621 and T1539[^aa23]. The New Jersey events are from the state labor department\'s statement[^nj].',
     });
     q({
       q: 'An attacker has jlee\'s password, and Alder County requires push MFA for every sign-in. Which stolen item lets the attacker read jlee\'s mailbox with no prompt at all?',
@@ -357,7 +356,7 @@ LESSON({
     // ================================================================ 3
     ch('MFA and the ways around it');
     st({
-      text: '[[mfa|MFA]] stops most identity attacks because more than 97% of them are password spraying or guessing; the few percent that remain go around MFA by stealing tokens or relaying the sign-in[^mddr].',
+      text: '[[mfa|MFA]] stops most identity attacks because more than 97% of them are password spraying or guessing; the few percent that remain are mostly attacks that go around MFA by stealing tokens or relaying the sign-in[^mddr].',
       title: 'Identity attacks seen by Microsoft, April to June 2025',
       draw: () => Table([
         ['Attack', 'Share', 'Does ordinary MFA stop it?'],
@@ -385,7 +384,7 @@ LESSON({
       if (c === 0) return r === 4 ? 'The browser tells the passkey which site is asking, and a passkey made for alder-county.example will not sign for a lookalike domain[^webauthn][^cisapr].' : r === 3 ? 'A proxy page shows the same two-digit number the real sign-in page shows, so the user types it in; CISA rates number matching as resistant to push spam but not to phishing[^cisapr].' : 'A proxy page passes the code or triggers the push in real time, then keeps the session cookie[^aitm][^cisapr].';
       if (c === 1) return r === 2 ? 'A tired user, or one told by a caller that IT is testing, taps Approve on a prompt they did not start[^uber][^cisanm].' : r === 3 ? 'A blind tap is not enough: the user must type the number shown on the sign-in screen, which only the attacker can see[^cisanm].' : 'Not applicable: this method sends no prompt to approve.';
       if (c === 2) return r === 0 ? 'The carrier moves the phone number to the attacker\'s SIM card, so the codes go to the attacker[^aa23][^cisapr].' : 'The secret is stored in the app or key on the device, not tied to the phone number, so moving the number does not move it.';
-      if (c === 3) return 'A caller who convinces the help desk to reset MFA, or to add a new device, replaces the method entirely; its strength no longer matters[^aa23][^caladv].';
+      if (c === 3) return 'A caller who convinces the help desk to reset MFA, or to add a new device, replaces the method entirely; its strength no longer matters[^aa23][^ms0909].';
       return 'Every method ends in a session token; malware that copies it from the browser skips MFA of any kind until the session ends[^lumma][^mddr].';
     };
     st({
@@ -428,7 +427,7 @@ LESSON({
     });
 
     st({
-      text: 'With plain push MFA, an attacker who has the password can send prompts until the user taps Approve; [[numbermatch|number matching]] makes a blind tap useless, but not a user who reads the number to a caller[^uber][^cisanm].',
+      text: 'With plain push MFA, an attacker who has the password can send prompts until the user taps Approve; [[numbermatch|number matching]] makes a blind tap useless, but not a user who types in a number that a caller reads out[^uber][^cisanm].',
       title: 'Push spam against jlee (example)',
       state: { n: 12, nm: false, call: false },
       controls: [
@@ -440,7 +439,7 @@ LESSON({
         const approved = !s.nm || s.call, declined = approved ? s.n - 1 : s.n, alert = declined > 9;
         let out;
         if (!s.nm) out = s.call ? 'jlee taps Approve because "IT" asked on the phone: the attacker is in.' : 'One tap on Approve, from fatigue or by mistake, lets the attacker in.';
-        else out = s.call ? 'The caller asks jlee to read out the number on "his" screen; if jlee types it in, the attacker is in.' : 'jlee cannot approve without the number on the attacker\'s screen: tapping does nothing.';
+        else out = s.call ? 'The caller, posing as IT, reads out the number on his sign-in screen; if jlee types it in, the attacker is in.' : 'jlee cannot approve without the number on the attacker\'s screen: tapping does nothing.';
         return { declined, out, alertTxt: alert ? 'the alert fires' : 'the alert does not fire' };
       },
       cap: '{out} With {declined} declined prompts in 10 minutes, {alertTxt} (rule: more than 9).',
@@ -487,7 +486,7 @@ LESSON({
       ['manager', 'Manager confirms on a known channel', false, 'no: the manager has not heard of it'],
     ];
     st({
-      text: 'Attackers phone the help desk as the employee, or phone the employee as the help desk, to get MFA reset or their own device enrolled; only checks that use something the caller cannot find online stop them[^aa23][^caladv][^ms0909].',
+      text: 'Attackers phone the help desk as the employee, or phone the employee as the help desk, to get MFA reset or their own device enrolled; only checks that use something the caller cannot find online stop them[^aa23][^ms0909].',
       title: 'A caller asks the Alder County help desk to reset MFA (click a check)',
       state: { idq: true, video: false, callback: false, existing: false, manager: false },
       calc: (s) => {
@@ -539,7 +538,7 @@ LESSON({
         body: (s) => `FIXED = {7: (7, 3, 4, 7013), 8: (8, 2, 3, 8015)}   # first fixed builds, SNWLID-2026-0014\n\ndef exposed(version, saml_for_sslvpn, ldap_radius_or_tacacs):\n    v = tuple(int(p) for p in version.replace("-", ".").split("."))\n    return saml_for_sslvpn and ldap_radius_or_tacacs and v < FIXED[v[0]]\n\nprint(exposed("${s.ver}", ${s.saml ? 'True' : 'False'}, ${s.alt ? 'True' : 'False'}))   # ${s.py}`,
         hl: [6],
       },
-      note: 'SonicWall lists Gen7 7.3.3-7015 and older and Gen8 8.2.2-8015 and older as affected, fixed in 7.3.4-7013 and 8.2.3-8015, and gives disabling LDAP, RADIUS and TACACS+ servers as a workaround[^sonic]. CISA added the flaw to the KEV catalog on November 6, 2026, with a deadline of November 20 for federal agencies[^kev].',
+      note: 'SonicWall lists Gen7 7.3.3-7015 and older and Gen8 8.2.2-8015 and older as affected, fixed in 7.3.4-7013 and 8.2.3-8015, and gives disabling LDAP, RADIUS and TACACS+ servers as a workaround[^sonic]. CISA added the flaw to the KEV catalog on November 6, 2026, with a deadline of November 20 for federal agencies[^kev][^kevfeed].',
     });
     q({
       q: 'Alder County uses push MFA with number matching. An employee types her password into a lookalike page and then types the two-digit number that page shows into her phone. What does the attacker now have?',
@@ -564,7 +563,7 @@ LESSON({
     ];
     const PK_UPTO = [0, 2, 3, 4, 6, 7];
     st({
-      text: 'A [[passkey]] cannot be relayed: the browser itself checks which website is asking, and a passkey made for `alder-county.example` will not sign for any other domain[^webauthn][^cisapr].',
+      text: 'A [[passkey]] cannot be relayed: the browser itself checks which website is asking, and a passkey made for `alder-county.example` will not sign for a page outside alder-county.example and its subdomains, unless the real site itself lists that page as a related origin[^webauthn][^cisapr].',
       title: 'The same proxy attack against a passkey',
       frames: [
         { cap: 'The employee opens the phishing link; the page comes from alder-county-login.example.net.', hl: [] },
@@ -615,13 +614,13 @@ LESSON({
           `    if auth_data[:32] != hashlib.sha256(RP_ID.encode()).digest():\n        return "reject: passkey belongs to another site"\n    if not auth_data[32] & 0x01:                     # UP flag: user present\n        return "reject: user not present"\n    return "pass: next, verify the signature with the stored public key"\n\nauth_data = hashlib.sha256(RP_ID.encode()).digest() + bytes([0x05, 0, 0, 0, 42])\nclient_data = json.dumps({"type": "webauthn.get", "challenge": "q7Lw3Xx0kPAc9bVn",\n                          "origin": "${s.origin}"})\nprint(check(client_data, auth_data, "q7Lw3Xx0kPAc9bVn"))\n# ${s.py}`,
         hl: (s) => (s.strict ? [11, 12] : [11]),
       },
-      note: 'Python\'s standard library has no ECDSA, so the code stops before the signature check, which a real server must do last. A browser allows a passkey for alder-county.example on any subdomain, which is why a taken-over subdomain is dangerous and why the server should compare the exact origin[^webauthn].',
+      note: 'Python\'s standard library has no ECDSA, so the code stops before the signature check, which a real server must still do, followed by the signature-counter check. A browser allows a passkey for alder-county.example on any subdomain, which is why a taken-over subdomain is dangerous and why the server should compare the exact origin[^webauthn].',
     });
 
     const GAPS = [
       ['Session cookie stolen by an infostealer', 'The passkey protects the sign-in, not the session that follows; a copied cookie works until it expires or is revoked[^lumma].', 'Revoke sessions on any infection; prefer short sessions and device-bound tokens for sensitive apps.'],
       ['Weaker methods still allowed', 'If SMS or push is still enabled on the account, a phishing page can ask for that method instead, and the passkey never comes into play.', 'Require phishing-resistant MFA for the account, at least for administrators, finance and the help desk[^castrength].'],
-      ['Help desk resets MFA for a caller', 'A reset or a newly added device replaces the passkey; attackers in 2026 registered their own methods after help-desk calls[^ms0909][^caladv].', 'Verify callers through the HR-record phone number or the existing method.'],
+      ['Help desk resets MFA for a caller', 'A reset or a newly added device replaces the passkey; attackers in 2026 registered their own methods after help-desk calls[^ms0909].', 'Verify callers through the HR-record phone number or the existing method.'],
       ['Device code or consent phishing', 'The victim signs in on Microsoft\'s real page, so the passkey signs correctly, but the tokens go to the attacker\'s device or app; Microsoft saw passkey-themed lures lead to device code sign-ins[^ms0909][^storm].', 'Block the device code flow where it is not needed; restrict user consent to verified apps.'],
     ];
     st({
@@ -666,7 +665,7 @@ LESSON({
         body: 'POST   /users/{upn}/revokeSignInSessions\nGET    /users/{upn}/authentication/methods\nDELETE /users/{upn}/authentication/softwareOathMethods/{id}\nDELETE /oAuth2PermissionGrants/{id}',
         hl: (s) => [s.revoke && 0, s.methods && 1, s.methods && 2, s.consent && 3].filter((x) => x !== false),
       },
-      note: 'An admin password reset in the Entra admin center revokes refresh tokens from password sign-ins but not tokens from passwordless sign-ins, so it is "partly"[^rt]. Revoking sessions invalidates all refresh tokens, including the consented app\'s, but the grant itself stays until it is deleted[^graphapi].',
+      note: 'An admin password reset in the Entra admin center revokes refresh tokens from password sign-ins and from passwordless sign-ins in apps on the user\'s device, but browser cookies from passwordless sign-ins and tokens issued to confidential clients, such as a consented web app, stay alive, so it is "partly"[^rt]. Revoking sessions invalidates all refresh tokens, including the consented app\'s, but the grant itself stays until it is deleted[^graphapi].',
     });
 
     st({
@@ -712,7 +711,7 @@ LESSON({
     });
 
     st({
-      text: 'Attackers who get in pace the theft: the California advisory describes copying SharePoint, OneDrive and email through [[graphapi|Microsoft Graph]] at fewer than 1,000 items an hour for hours or days[^caladv], so an alert set at 1,000 an hour never fires.',
+      text: 'Attackers who get in pace the theft: Microsoft saw them collect SharePoint and OneDrive files, and in some cases Exchange email through REST APIs, at fewer than 1,000 files or emails in any hour, for hours or days[^ms0909], so an alert set at 1,000 an hour never fires.',
       title: 'An attacker\'s pace against a volume alert (example)',
       state: { rate: 900, hours: 48, thr: 1000 },
       controls: [
@@ -724,12 +723,12 @@ LESSON({
       cap: 'At {rate} items an hour for {hours}, the attacker copies {total} items, and the alert {fires}.',
       draw: (f, s) => Bars([{ label: 'Attacker, per hour', v: s.rate, text: s.rate.toLocaleString('en-US'), cls: s.rate > s.thr ? 'blu' : 'acc' }, { label: 'Alert threshold', v: s.thr, text: s.thr.toLocaleString('en-US') }], { max: 5000, width: 260, rh: 28 }),
       art: {
-        title: 'KQL: heavy readers in Graph activity logs',
+        title: 'KQL: heavy readers in Microsoft Graph activity logs',
         lang: 'kql',
-        body: (s) => `MicrosoftGraphActivityLogs\n| where TimeGenerated > ago(1d) and RequestMethod == "GET"\n| where RequestUri has_any ("/messages", "/drive")\n| summarize Requests = count() by UserId, IPAddress, bin(TimeGenerated, 1h)\n| where Requests > ${s.thr}          // example threshold`,
-        hl: [4],
+        body: (s) => `MicrosoftGraphActivityLogs\n| where TimeGenerated > ago(1d)\n    and RequestMethod == "GET"\n| where RequestUri has_any ("/messages", "/drive")\n| summarize Requests = count()\n    by UserId, IPAddress, bin(TimeGenerated, 1h)\n| where Requests > ${s.thr}  // example threshold`,
+        hl: [6],
       },
-      note: 'A context rule catches what a volume rule misses: Graph reads from an IP address or ASN the account has never used, soon after a new MFA method was registered. Column names from Microsoft\'s reference[^graphlogs].',
+      note: 'This table records only [[graphapi|Microsoft Graph]] requests, so mail copied through Exchange REST APIs needs the mailbox audit log as well. A context rule catches what a volume rule misses: reads from an IP address or ASN the account has never used, soon after a new MFA method was registered. Column names from Microsoft\'s reference[^graphlogs].',
     });
     q({
       q: 'Alder County confirms that jlee\'s account was taken over through an AiTM page and that the attacker registered an authenticator app. The help desk resets jlee\'s password. What is still open?',
@@ -853,7 +852,7 @@ LESSON({
     const RPH = '64b760714a7cf14967b36196347c70391cf9828913a85fbba587bbbf0fde4771';
     const FLAGBITS = [['UP', 0, 'user present'], ['UV', 2, 'user verified (PIN or biometric)'], ['BE', 3, 'backup eligible (can sync)'], ['BS', 4, 'backed up (synced now)'], ['AT', 6, 'credential data attached'], ['ED', 7, 'extension data attached']];
     st({
-      text: 'The authenticator signs 37 bytes of [[authdata|authenticator data]]: the SHA-256 hash of the [[rpid|RP ID]], one byte of flags, and a 4-byte signature counter; the flags show whether the user was present and verified and whether the passkey can sync to other devices[^webauthn].',
+      text: 'At sign-in the authenticator signs 37 bytes of [[authdata|authenticator data]] (the SHA-256 hash of the [[rpid|RP ID]], one byte of flags and a 4-byte signature counter) together with the hash of clientDataJSON; the flags show if the user was present and verified[^webauthn].',
       title: 'Authenticator data for alder-county.example',
       state: { kind: 'synced', field: 1 },
       controls: [{ k: 'kind', type: 'choice', label: 'Authenticator', options: [['key', 'Security key'], ['synced', 'Synced passkey']] }],

@@ -431,7 +431,7 @@ LESSON({
         const t = i * 30, x = r.tr[t];
         let c = `tank ${PYF(x.level).replace(/\.0$/, '')}%, pump ${x.run ? 'on' : 'off'}${x.alarm ? ', PLC alarm on' : ''}`;
         if (s.spoof) c += '; the HMI still shows 62%, pump off, no alarm';
-        if (r.event && t > r.event.t) c += r.event.kind === 'overflow' ? `; overflowing since ${HM(r.event.t)}` : `; empty since ${HM(r.event.t)}`;
+        if (r.event && t > r.event.t) c += r.event.kind === 'overflow' ? `; overflowing since ${HM(r.event.t)}` : `; the tank ran dry at ${HM(r.event.t)}`;
         if (r.restored !== null && t >= r.restored) c += `; the operator restored the settings at ${HM(r.restored)}`;
         o['c' + i] = c + '.';
       }
@@ -439,7 +439,7 @@ LESSON({
     };
     const simDraw = (f, s, cur) => {
       const r = s.r, t = cur ?? f * 30, x = r.tr[t];
-      const spilling = !!(r.event && r.event.kind === 'overflow' && t > r.event.t), dry = !!(r.event && r.event.kind === 'empty' && t > r.event.t);
+      const spilling = !!(r.event && r.event.kind === 'overflow' && t > r.event.t), dry = !!(r.event && r.event.kind === 'empty' && t > r.event.t && x.level <= 0);
       const stopNow = r.restored !== null && t > r.restored ? 90 : s.stop, startNow = r.restored !== null && t > r.restored ? 40 : s.start;
       const hmi = s.spoof ? { lv: '62.0', pump: 'OFF', stop: 90, al: false } : { lv: x.level.toFixed(1), pump: x.run ? 'RUNNING' : 'OFF', stop: stopNow, al: x.alarm };
       const pts = r.tr.filter((p) => p.t <= t).map((p) => [p.t, p.level]);
@@ -503,7 +503,7 @@ LESSON({
       { what: 'Disabled shutdown and alarm logic', who: 'AA26-097A', sim: 'alarm logic off', quote: '"the changes disabled critical shutdown and alarm logic, allowing systems to enter unsafe conditions without notifying operators of the anomalies."\n(AA26-097A, FBI, CISA and partners, updated July 22, 2026)', cap: 'The advisory reports this at victims of a campaign that has run since at least March 2026; in the simulation it is the "switch alarms off" button.[^aa26]' },
       { what: 'Manipulated data on HMI and SCADA displays', who: 'AA26-097A', sim: 'spoof the HMI', quote: '"the manipulation of data displayed on human machine interface (HMI) and supervisory control and data acquisition (SCADA) displays."\n(AA26-097A)', cap: 'An operator trusts the screen; in the simulation the spoofed HMI shows 62% while the real tank overflows.[^aa26]' },
       { what: 'Moved operating limits outside safe ranges', who: 'Dragos, on TurnTag', sim: 'stop level 120%', quote: 'The modifications that Dragos observed include "starting pumps and valves, extending or disabling alarms, generating false alarms, forcing shutdown, moving operating limits outside safe ranges, and disabling alarm notifications."\n(BleepingComputer, December 10, 2026)', cap: 'Dragos believes most of these changes were experimental, based on guessing what each tag meant.[^bc_turntag]' },
-      { what: 'Kept the logic running, but overrode safety instructions', who: 'AA26-097A', sim: 'a quieter version of the stop-level attack', quote: '"the project file retained ladder logic for downstream function but added logic that overrode specific instruction sets responsible for maintaining safe operating parameters"\n(AA26-097A, July 22, 2026 update)', cap: 'The plant kept working normally, which made the change harder to notice.[^aa26]' },
+      { what: 'Kept the logic running, but overrode safety instructions', who: 'AA26-097A', sim: 'a quieter version of the stop-level attack', quote: '"the project file retained ladder logic for downstream function but added logic that overrode specific instruction sets responsible for maintaining safe operating parameters"\n(AA26-097A, July 22, 2026 update)', cap: 'The project file kept its logic for downstream functions but added logic that overrode the instructions responsible for keeping operating parameters safe.[^aa26]' },
     ];
     st({
       text: 'Each attack button above matches something done to real US control systems in 2026, as reported in the joint advisory AA26-097A and in Dragos\'s analysis of [[turntag]][^aa26][^bc_turntag]. Click a row.',
@@ -537,11 +537,11 @@ LESSON({
       art: { title: 'NIST SP 800-82r3, IT and OT compared (excerpt)', lang: 'text', body: 'Availability\n  IT: Responses such as rebooting are acceptable.\n  OT: Responses such as rebooting may not be acceptable ... Outages must be planned and scheduled days or weeks in advance.\nRisk management\n  IT: Data confidentiality and integrity is paramount.\n  OT: Human safety is paramount, followed by protection of the process.\nComponent lifetime\n  IT: on the order of three to five years\n  OT: on the order of 10 to 15 years' },
     });
     st({
-      text: '[[nist]] puts typical [[it]] equipment at three to five years of life and [[ot]] equipment at 10 to 15 years or more[^nist82]: a pump-station [[plc]] installed in {yr} is {age} years old in 2026, and the office has bought about {gens} generations of laptops since.',
+      text: '[[nist]] puts typical [[it]] equipment at three to five years of life and [[ot]] equipment at 10 to 15 years or more[^nist82]: a pump-station [[plc]] installed in {yr} is {age} years old in 2026, and the office has gone through about {gens} of laptops in that time.',
       title: 'One controller\'s life against office laptops (example)',
       state: { yr: 2009 },
       controls: [{ k: 'yr', type: 'range', min: 1996, max: 2024, step: 1, label: 'PLC installed in', fmt: (v) => String(v) }],
-      calc: (s) => ({ age: 2026 - s.yr, gens: Math.max(1, Math.ceil((2026 - s.yr) / 4)) }),
+      calc: (s) => ({ age: 2026 - s.yr, gens: ((n) => n + (n === 1 ? ' generation' : ' generations'))(Math.max(1, Math.ceil((2026 - s.yr) / 4))) }),
       cap: (s) => (s.age > 15 ? 'Past the 10 to 15 years NIST gives: still running, and probably still on its original firmware and operating system.' : 'Within the 10 to 15 years NIST gives; NIST adds that many OT systems run operating systems their vendor no longer patches.[^nist82]'),
       draw: (f, s) => Raw(440, 150, (x, y) => {
         const X = (yr) => x + 20 + ((yr - 1995) / 40) * 400;
@@ -571,7 +571,7 @@ LESSON({
       art: { title: 'Average wait for a plant patch', lang: 'py', body: (s) => `TEST_WEEKS, OUTAGE_MONTHS = ${s.test}, ${s.gap}         # example values\nwait = TEST_WEEKS * 7 + OUTAGE_MONTHS * 30 / 2   # test, then wait for the next outage\nprint(wait, 'days')   # prints: ${PYF(s.wait)} days`, hl: [0, 2] },
     });
     st({
-      text: 'Remote access lets a vendor fix a pump station without driving there, and it lets an attacker in the same way: the actors in advisory AA26-097A targeted cellular modems at field sites on the [[ssh]] port, as well as controllers on the internet[^aa26]. Flip the switches.',
+      text: 'Remote access lets a vendor fix a pump station without driving there, and lets an attacker in the same way: the actors in advisory AA26-097A targeted modems on the [[ssh]] port, port 22, and controllers on the internet; the advisory asks owners to secure the cellular modems used for remote field access[^aa26]. Flip the switches.',
       title: 'Two ways into the Hilltop PLC (example)',
       state: { modem: true, jump: false },
       controls: [
@@ -623,7 +623,7 @@ LESSON({
         { a: 1, b: 2, label: 'OK', ret: true },
         { a: 1, self: 'stop level is now 120' },
       ], f, { gx: 160 }),
-      art: { title: 'The two requests as Modbus/TCP bytes', lang: 'hex', body: '# from the HMI, 10.20.3.15\n00 07 00 00 00 06 01 06 00 01 00 5A\n# from 10.20.3.99\n00 01 00 00 00 06 01 06 00 01 00 78\n# both: function 06 (write one\n# register) to register 00 01.\n# Only the transaction number and\n# the value differ: 5A = 90, 78 = 120.' },
+      art: { title: 'The two writes as Modbus/TCP bytes (example: the station\'s Modbus gateway passes them to the PLC as unit 1)', lang: 'hex', body: '# from the HMI, 10.20.3.15\n00 07 00 00 00 06 01 06 00 01 00 5A\n# from 10.20.3.99\n00 01 00 00 00 06 01 06 00 01 00 78\n# both: function 06 (write one\n# register) to register 00 01.\n# Only the transaction number and\n# the value differ: 5A = 90, 78 = 120.' },
     });
     q({ q: 'The district\'s IT team wants to add the plant network to tonight\'s weekly vulnerability scan. What should the analyst advise?', choices: ['Run it: a scan only reads, so it cannot affect the plant', 'Scan the plant only during a planned outage, or use passive monitoring, because active scans can upset controllers', 'Leave the plant out of all security monitoring to be safe'], a: 1, why: 'NIST warns that active scans may cause device instability or interfere with the process state, and recommends scheduling them during planned OT outages[^nist82]. Passive monitoring listens to traffic without sending any.', hints: ['A scan sends traffic that old controllers may not handle.', '', 'The plant still needs monitoring; it needs methods that do not disturb it.'] });
 
@@ -700,7 +700,7 @@ LESSON({
       art: { title: 'Which layers an attacker on the network can change', lang: 'text', body: 'layer                 PLC     changeable\n                      code?   by network?\n1 PLC control logic   yes     yes\n2 alarm and operator  yes     yes\n3 float switch        no      no\n4 overflow pipe       no      no\n5 emergency response  no      no' },
     });
     st({
-      text: 'A [[interlock]] such as a float switch wired to the pump starter keeps working when the [[plc]] and [[hmi]] lie, because it runs no code: with the stop level at 120%, alarms off and the HMI spoofed, {outcome} (example model).',
+      text: 'A [[interlock]] such as a float switch wired to the pump starter keeps working when the [[plc]] and [[hmi]] lie, because it runs no code: with the stop level at {stop}, alarms off and the HMI spoofed, {outcome} (example model).',
       title: 'Hilltop tank level with and without the float switch (example)',
       state: { start: 40, stop: 120, alarms: false, spoof: true, resp: 5, float: false },
       controls: [
@@ -768,7 +768,7 @@ LESSON({
         Layers(PURDUE.map((p, i) => ({ label: p.label, items: p.items, set: ['lv', i] })), { on: s.lv, width: 430, lw: 128, bh: 56, cuts: [{ at: 0, label: 'firewall', cls: 'ink' }, { at: 1, label: 'firewall', cls: 'ink' }] }),
         Doc(PURDUE[s.lv].label, [{ s: 'What lives here', b: true }, PURDUE[s.lv].lives, { s: 'What an attacker here can do', b: true }, { s: PURDUE[s.lv].gain, cls: 'acc' }, { s: PURDUE[s.lv].ex, dim: true }], { width: 430, size: 13.5 }),
       ], { gap: 12 }),
-      note: 'SANS describes the original Purdue Enterprise Reference Architecture as never intended to be a cybersecurity model; the DMZ was added later. It remains a common way to describe where systems sit[^sans_purdue].',
+      note: 'SANS describes the original Purdue Enterprise Reference Architecture as never intended to be a cybersecurity model, and notes that it has no DMZ, though DMZs are common in practice. It remains a common way to describe where systems sit[^sans_purdue].',
     });
     st({
       text: 'The model assumes traffic crosses each level in turn, but a controller that answers from the internet or a cellular modem at a pump station gives an attacker a path that skips every level above it[^aa26]. With these switches, the easiest path crosses {fw} firewalls.',
@@ -780,7 +780,7 @@ LESSON({
         { k: 'vendor', type: 'toggle', label: 'Vendor remote tool on the HMI' },
       ],
       calc: (s) => ({ fw: s.exposed || s.modem ? 0 : s.vendor ? 1 : 2 }),
-      cap: (s) => (s.exposed ? 'The 2026 campaigns found PLCs like this by scanning the internet for industrial ports[^aa26]; CISA\'s first mitigation is to remove OT connections to the internet[^cisa_pm].' : s.modem ? 'A modem with an open port is a door in the pump station wall: AA26-097A reports attackers on modems at port 22[^aa26].' : s.vendor ? 'A remote-support tool installed on the HMI crosses the office and DMZ in one hop, on the vendor\'s password.' : 'With no shortcuts, an attacker must get into the office, then through two firewalls, before reaching the HMI or the PLC.'),
+      cap: (s) => (s.exposed ? 'In the 2026 campaign the actors connected to internet-facing PLCs on ports 44818, 2222, 102 and 502[^aa26]; CISA warns that such devices are quickly found by searching public IP ranges for open ports, and its first mitigation is to remove OT connections to the internet[^cisa_pm].' : s.modem ? 'A modem with an open port is a door in the pump station wall: AA26-097A reports attackers on modems at port 22[^aa26].' : s.vendor ? 'A remote-support tool installed on the HMI crosses the office and DMZ in one hop, on the vendor\'s password.' : 'With no shortcuts, an attacker must get into the office, then through two firewalls, before reaching the HMI or the PLC.'),
       draw: (f, s) => Net({
         nodes: {
           atk: { at: [0, 0], icon: 'attacker', label: 'Attacker', cls: 'acc' },
@@ -838,7 +838,7 @@ LESSON({
     };
     const SL = ['SL 1: casual or coincidental violation', 'SL 2: intentional, with simple means, low resources, generic skills, low motivation', 'SL 3: intentional, with sophisticated means, moderate resources, control-system-specific skills, moderate motivation', 'SL 4: intentional, with sophisticated means, extended resources, control-system-specific skills, high motivation'];
     st({
-      text: 'The [[iec62443]] standards replace fixed levels with [[zone|zones]] of assets that share security needs, joined by [[conduit|conduits]], and give each zone a target [[seclevel]] from a risk assessment[^isa62443]. Click a zone.',
+      text: 'Instead of placing systems on fixed levels, the [[iec62443]] standards group assets that share security requirements into [[zone|zones]], joined by [[conduit|conduits]], and give each zone a target [[seclevel]] from a risk assessment[^isa62443]. Click a zone.',
       title: 'The district as zones and conduits (example)',
       state: { z: 'cc' },
       controls: [{ k: 'z', type: 'choice', label: 'Zone', options: [['off', 'Business'], ['dmz', 'DMZ'], ['cc', 'Control center'], ['ps', 'Pump stations'], ['sis', 'Safety']] }],
@@ -862,7 +862,7 @@ LESSON({
     });
     const MODES = { run: 1, rrun: 2, rprog: 3, prog: 4 };
     st({
-      text: 'Rockwell Logix controllers have four main modes, set by the key switch or, in the remote modes, by software; only the program modes accept a new project, and only Run mode also blocks online edits and mode changes from software[^rockmodes]. Pick a mode.',
+      text: 'Rockwell\'s manual lists five Logix controller modes; the four in daily use, Run, Remote Run, Remote Program and Program, are set by the key switch or, in the remote modes, by software. Only the program modes accept a new project; only Run also blocks online edits and mode changes from software[^rockmodes]. Pick a mode.',
       title: 'What a Logix controller allows in each mode',
       state: { m: 'run' },
       controls: [{ k: 'm', type: 'choice', label: 'Mode', options: [['run', 'Run'], ['rrun', 'Remote Run'], ['rprog', 'Remote Program'], ['prog', 'Program']] }],

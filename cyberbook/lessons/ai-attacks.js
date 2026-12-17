@@ -331,8 +331,8 @@ LESSON({
       { cap: 'Result: internal data reached the attacker\'s server with no click. Microsoft rated it Critical (CVSS 9.3), fixed it on its servers, and said customers did not need to act and it was not exploited[^msrc-echoleak].', ms: 3400 },
     ];
     st({
-      text: '[[echoleak]] (CVE-2025-32711) let one email make Microsoft 365 Copilot send internal data out with no click: researchers at Aim Labs found it in January 2025 by chaining four bypasses, and Microsoft fixed it in May[^bc-echoleak][^msrc-echoleak].',
-      title: 'EchoLeak: four defenses and how one email got past each',
+      text: '[[echoleak]] (CVE-2025-32711) let one email make Microsoft 365 Copilot send internal data out with no click: researchers at Aim Labs found it in January 2025 by chaining several bypasses, and Microsoft fixed it in May[^bc-echoleak][^msrc-echoleak].',
+      title: 'EchoLeak, step by step: the defenses and how one email got past them',
       frames: ECHO,
       draw: (f) => Table([
         ['Step', 'Defense', 'What got past it'],
@@ -635,7 +635,7 @@ LESSON({
       draw: (f, s) => DayBars(REL, s.days),
       cap: 'The delay is for new components and new versions you choose to adopt. It is not a reason to wait on security fixes for software you already run: CDT wants critical flaws on internet-facing systems fixed within hours[^cdt-speed].',
       art: { title: 'The same rule in Python', lang: 'py', hl: [1], body: (s) => `live = {"litellm 1.107.0": 0.07, "postmark-mcp 1.0.16": 9}   # days until pulled\ndelay = ${s.days}          # days you wait before adopting a new version\nfor name, days in live.items():\n    print(name, "installed" if delay < days else "skipped")\n` + REL.map((r) => `# ${r.name} ${s.days < r.days ? 'installed' : 'skipped'}`).join('\n') },
-      note: 'Times up: LiteLLM about 1 h 44 min on PyPI[^litellm]; postmark-mcp 1.0.16 from September 17 until shortly after the September 25 reports, rounded to 9 days[^bc-postmark].',
+      note: 'Times up: LiteLLM about 1 h 43 min on PyPI[^litellm]; postmark-mcp 1.0.16 from September 17 until shortly after the September 25 reports, rounded to 9 days[^bc-postmark].',
     });
     q({
       q: 'A team\'s requirements file says `litellm>=1.100`. On the morning of October 21, 2026, did that protect a fresh install?',

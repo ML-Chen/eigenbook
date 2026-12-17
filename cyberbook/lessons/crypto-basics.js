@@ -82,8 +82,8 @@ LESSON({
   summary: 'The four building blocks of every HTTPS connection, which of them the December 2026 warnings and future quantum computers threaten, and how to check a certificate chain yourself.',
   keyPoints: [
     'Every HTTPS connection combines four building blocks: a [[keyex]] agrees on a fresh secret, [[sig|signatures]] in a [[cert]] chain prove who the server is, [[symenc]] protects the data, and [[hash|hashes]] tie the steps together.',
-    'The [[pubkey|public-key]] blocks, key exchange and signatures built on [[rsa]] and [[ecc]], are the ones under threat: from future quantum computers, and from the classical advances that US agencies disclosed on December 2, 2026[^joint].',
-    'From March 15, 2027, Chrome plans to reject website certificates whose chain contains a [[p256]] CA key[^ccadb]; listing the key type of every certificate a server sends shows whether a site is affected.',
+    'The [[pubkey|public-key]] blocks ([[rsa]] and [[ecc]]) are what a future quantum computer would break. In December 2026, US agencies also said AI companies had disclosed "discoveries that impact the security of some cryptography currently in use"[^joint]; Mozilla understands this as a classical advance[^mozilla].',
+    'From March 15, 2027, Chrome plans to reject website certificates whose chain contains a [[p256]] CA key[^ccadb]; listing the key type of every certificate a server sends, and checking the root in the browser\'s certificate viewer, shows whether a site is affected.',
     'Hashes and AES are not the weak point, but [[aesgcm]] fails badly if a [[nonce]] ever repeats under the same key: NIST calls nonce uniqueness "almost as important as the secrecy of the key"[^sp80038d].',
     'A browser trusts a server key only if every signature from a root in its [[truststore]] down to the server certificate verifies and the dates and name match; one bad link fails the whole chain.',
     'Every TLS 1.3 public-key exchange uses throwaway keys ([[fs]]), so a stolen server key does not unlock recorded traffic[^rfc9846]. A future quantum computer would, which is why key exchange is moving to the [[hybrid]] hybrid first.',
@@ -174,7 +174,7 @@ LESSON({
           TPILL[s.threat][i] ? Pill(TPILL[s.threat][i], { cls: /acc/.test(c) ? 'acc' : 'blu' }) : gap(90, 10),
         ], { gap: 8 });
       }), { gap: 8, align: 'left' }),
-      art: { title: 'What the test connection negotiated (openssl s_client)', lang: 'log', body: 'Server Temp Key: X25519, 253 bits\nPeer signature type: ECDSA\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nVerify return code: 0 (ok)', hl: (s) => [[0], [1, 3], [2], [2]][s.part] },
+      art: { title: 'What the test connection negotiated (openssl s_client)', lang: 'log', body: 'Peer signature type: ECDSA\nServer Temp Key: X25519, 253 bits\nNew, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384\nVerify return code: 0 (ok)', hl: (s) => [[1], [0, 3], [2], [2]][s.part] },
     });
     st({
       text: 'On December 2, 2026, the [[oncd]], the [[nsa]] and [[cisa]] said American AI companies had disclosed "discoveries that impact the security of some cryptography currently in use", and judged that they "do not present an immediate and widespread threat"[^joint].',
@@ -194,7 +194,7 @@ LESSON({
       title: 'December 2026 to March 2027',
       frames: [
         { cap: 'December 2: the joint statement[^joint] and NSA\'s advisory[^nsacsa].', ms: 2400 },
-        { cap: 'December 3: about 330 subordinate CA certificates trusted by Chrome and 3 Chrome roots have P-256 keys. They belong to 8 CA owners and account for about 25% of unexpired TLS certificates that Chrome trusts[^ccadb].', ms: 3600 },
+        { cap: 'December 3: Chrome reports that, as of December 2, about 330 subordinate CA certificates trusted by Chrome and 3 Chrome roots have P-256 keys. They belong to 8 CA owners and account for about 25% of unexpired TLS certificates that Chrome trusts[^ccadb].', ms: 3600 },
         { cap: 'December 3: Firefox keeps preferring the hybrid key exchange and, when the hybrid is not available, will put P-384 ahead of X25519 and P-256[^mozilla].', ms: 3000 },
         { cap: 'December 11: Chrome clarifies that it "will not block P-256 root or intermediate CAs in locally trusted private PKIs"[^chrome].', ms: 3000 },
         { cap: 'From December 15: a 90-day certificate from a P-256 CA will still be valid on March 15, so it "will stop working in Chrome before it expires"[^ccadb].', ms: 3000 },
@@ -332,20 +332,20 @@ LESSON({
     const IV = [0x5c, 0x2f, 0x8e, 0x0a, 0x91, 0xd3, 0xb7, 0x46, 0x6e, 0x0f, 0x12, 0xaa];
     const h2 = (x) => x.toString(16).padStart(2, '0');
     st({
-      text: 'TLS 1.3 never repeats a nonce within a connection: each record\'s nonce is a per-connection IV XORed with the record\'s sequence number, and each direction has its own key and IV[^rfc9846]. Drag {seq}.',
+      text: 'TLS 1.3 never repeats a nonce under the same key: each record\'s nonce is the current key\'s write IV XORed with the record\'s sequence number, which restarts at 0 whenever the key changes, and each direction has its own key and IV[^rfc9846]. Drag {seq}.',
       title: 'Per-record nonce = IV ⊕ sequence number (example IV)',
       state: { seq: 3 },
       controls: [{ k: 'seq', type: 'range', min: 0, max: 15, step: 1, label: 'Record number' }],
       calc: (s) => { const sq = Array(12).fill(0); sq[11] = s.seq; const nn = IV.map((x, i) => x ^ sq[i]); return { sq, nn, nhex: nn.map(h2).join('') }; },
-      cap: 'Record {seq} uses nonce {nhex}; no two records on this connection share one.',
+      cap: 'Record {seq} uses nonce {nhex}; no two records under this key share one.',
       draw: (f, s) => V([
-        Cells('Per-connection IV (from the key schedule)', IV.map(h2), () => '', 30, 12.5),
+        Cells('Write IV for this traffic key (from the key schedule)', IV.map(h2), () => '', 30, 12.5),
         T('⊕', { size: 16, cls: 'dim' }),
         Cells('Sequence number, padded to 12 bytes', s.sq.map(h2), (i) => (i === 11 ? 'blu' : 'off'), 30, 12.5),
         T('=', { size: 16, cls: 'dim' }),
         Cells('Nonce for this record', s.nn.map(h2), (i) => (i === 11 ? 'acc' : ''), 30, 12.5),
       ], { gap: 4, align: 'left' }),
-      art: { title: 'Python', lang: 'py', body: (s) => `iv = bytes.fromhex("${IV.map(h2).join('')}")  # example per-connection IV\nseq = ${s.seq}  # record number on this connection\nnonce = bytes(a ^ b for a, b in zip(iv, seq.to_bytes(12, "big")))\nprint(nonce.hex())  # ${s.nhex}`, hl: [1] },
+      art: { title: 'Python', lang: 'py', body: (s) => `iv = bytes.fromhex("${IV.map(h2).join('')}")  # example write IV for the current traffic key\nseq = ${s.seq}  # record number under this key\nnonce = bytes(a ^ b for a, b in zip(iv, seq.to_bytes(12, "big")))\nprint(nonce.hex())  # ${s.nhex}`, hl: [1] },
     });
     q({ q: 'A vendor gateway at an Alder Valley Water District pump station encrypts telemetry with AES-GCM under one fixed key, and its nonce counter restarts at 0 after every power cycle. What is the problem?', choices: ['None: AES-GCM is an approved algorithm', 'After each restart, nonces repeat under the same key, which leaks plaintext and lets an attacker forge telemetry', 'The authentication tag gets shorter'], a: 1, why: 'Every restart replays nonces 0, 1, 2 … under the same key. NIST says nonce uniqueness "is almost as important as the secrecy of the key"[^sp80038d]: a repeat leaks the XOR of plaintexts and lets the attacker forge tags.', hints: ['An approved algorithm used against its rules is not secure.', '', 'The tag length is fixed; the problem is elsewhere.'] });
 
@@ -504,7 +504,7 @@ LESSON({
       draw: (f) => CHAIN({ on: [-1, 1, 2, 3, 3][f], verdict: f === 4 ? 'Trusted: use the server key' : null }),
     });
     st({
-      text: 'Break any link and validation fails. Flip a fault to see the real error that `openssl verify` printed for that chain, and how Chrome will treat the same chain after March 15, 2027.',
+      text: 'Break any link and validation fails. Flip a fault to see the real error that `openssl verify` printed for that chain, and how Chrome will treat the same chain after March 15, 2027 if its root were in the Chrome Root Store.',
       title: 'Break the chain (test PKI built with OpenSSL)',
       state: { tamper: false, expired: false, untrusted: false, name: false, p256: false },
       controls: [
@@ -520,7 +520,7 @@ LESSON({
         const verdict = m ? `Rejected: ${m[3]}` : s.p256 ? 'Rejected in Chrome: P-256 CA key in the chain' : 'Trusted';
         return { out, verdict };
       },
-      cap: (s) => (s.verdict === 'Trusted' ? 'Every link checks out: **trusted**.' : `**${s.verdict}.** Verification stops at the first failure it meets, so fixing one fault can reveal the next.`),
+      cap: (s) => (s.verdict === 'Trusted' ? 'Every link checks out: **trusted**.' : `**${s.verdict}.** OpenSSL keeps checking after some faults, such as an expired certificate, but stops at others, such as a name mismatch, so fixing one fault can reveal the next.`),
       draw: (f, s) => CHAIN({ ...s, on: -1, verdict: s.verdict }),
       art: { title: 'openssl verify -CAfile root.pem -untrusted int.pem -verify_hostname … leaf.pem', lang: 'log', body: (s) => s.out },
       note: 'Error depth counts from the server certificate (0) up to the intermediate (1). The test PKI is made up; the messages are real OpenSSL 3.0 output for each combination. OpenSSL does not apply Chrome\'s P-256 rule.',

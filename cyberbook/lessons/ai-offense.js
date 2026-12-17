@@ -8,11 +8,11 @@ LESSON({
   summary: 'From one AI-run espionage campaign in 2025 to open-source attack agents used against state and local governments in late 2026: how the agents work, how fast and cheap they are, the flood of AI-found flaws, AI fraud, and the defenses that held.',
   keyPoints: [
     'Attackers now hand most of an intrusion to [[aiagent|AI agents]]: AI did 80–90% of the work in a state-backed campaign Anthropic reported in 2025[^anth-gtg], and in late 2026 frameworks such as [[artex]] hit federal, state and local governments[^cisa-aof][^fbi-artex].',
-    'The agents use familiar techniques (unpatched internet-facing servers, default passwords, reused credentials) and run them faster and against more targets at once[^cisa-aof][^ncsc-fam].',
+    'The agents exploit familiar weaknesses, such as default or missing passwords, secrets left in code and flawed internet-facing applications, and run them faster and against more targets at once[^cisa-aof][^ncsc-fam][^cs-vapor].',
     'California\'s [[cdt]] puts the time from a flaw becoming known to a working [[exploit]] at about eight months in 2018 and under one day in 2026[^cdt-speed], so critical flaws on internet-facing systems must be fixed, blocked or taken offline within hours.',
-    'In ARTEX intrusions, revoking the stolen credentials and tokens ended the agents\' access; blocking IP addresses or tools did not, because the agents rerouted and rewrote their code[^cs-vapor].',
+    'In CrowdStrike\'s ARTEX cases, revoking the stolen credentials and tokens ended the agents\' access; blocking IP addresses or tools did not, because the agents rerouted and rewrote their code[^cs-vapor].',
     'AI attacks are cheap: CrowdStrike estimates that nine days of agent work on one ARTEX server cost $1,400–2,800 in model fees[^cs-vapor], so a small county or school district is worth an attacker\'s attempt.',
-    'In AI fraud, a cloned voice or face passes the "it looked and sounded right" test; callbacks to numbers already on file and a second approver for payment changes still stop it[^psa-officials].',
+    'In AI fraud, a cloned voice or face passes the "it looked and sounded right" test; hanging up and calling back on a number already on file still stops it[^psa-officials].',
   ],
   defs: {
     gtg1002: ['GTG-1002', 'threat actor (Anthropic\'s name)', 'Anthropic\'s name for a group it assessed with high confidence to be Chinese state-sponsored. In September 2025 the group used Anthropic\'s Claude Code tool to attack about 30 organizations, with the AI doing most of the work.'],
@@ -54,7 +54,7 @@ LESSON({
     'ap-ui': { t: 'AI attacks hit at least 17 states\' unemployment systems and 7 take portals offline, AP source says', by: 'Associated Press', d: '2026-12-10', u: 'https://apnews.com/article/unemployment-systems-offline-cyberattacks-dcaa6e2515043c3442e8b0be5e305b6e' },
     'cdt-speed': { t: 'Defending at the Speed of AI: An Operational Implementation Guide for Public Sector CIOs', by: 'California Department of Technology, Office of Information Security, with Cal-CSIC', d: '2026-06', u: 'https://www.cdt.ca.gov/wp-content/uploads/2026/06/CA_Defending_at_Speed_of_AI_Implementation_Guide.pdf' },
     'ncsc-fam': { t: 'Familiar weaknesses, exploited faster: defending against agentic cyber attacks', by: 'UK National Cyber Security Centre', d: '2026-11-24', u: 'https://www.ncsc.gov.uk/sites/default/files/2026-12/Familiar-weaknesses-exploited-faster-defending-against-agentic-cyber-attacks.pdf' },
-    'ncsc-step': { t: 'A major step change in AI\'s offensive cyber capability demands a response', by: 'UK National Cyber Security Centre', d: '2026-12', u: 'https://www.ncsc.gov.uk/sites/default/files/2026-12/A-major-step-change-in-AIs-offensive-cyber-capability-demands-a-response.pdf' },
+    'ncsc-step': { t: 'A major step change in AI\'s offensive cyber capability demands a response', by: 'UK National Cyber Security Centre (Peter Haigh)', d: '2026-12-01', u: 'https://www.ncsc.gov.uk/blogs/major-step-change-in-ais-offensive-cyber-capability-demands-response' },
     'aisi-ze': { t: 'GPT-6 Astra and GPT-6.2 Astra solve Zero Energy, our hardest cyber range to date', by: 'UK AI Security Institute', d: '2026-12-01', u: 'https://www.aisi.gov.uk/blog/gpt-6-astra-and-gpt-6-2-astra-solve-zero-energy-our-hardest-cyber-range-to-date' },
     'aisi-kimi': { t: 'Kimi K3.1 Pro performs comparably to Claude Mythos 5 on our new cyber ranges', by: 'UK AI Security Institute', d: '2026-12-08', u: 'https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges' },
     sok: { t: 'SoK: Assessing the Evolution of LLM Capability in Software Vulnerability Research (arXiv 2611.26601)', by: 'Lbath, Suri, Delaitre, Okun, Amini and Manocha', d: '2026-11-19', u: 'https://arxiv.org/abs/2611.26601' },
@@ -104,9 +104,9 @@ LESSON({
       { t: '2025-09', s: 'An AI agent runs most of a spy campaign', sub: 'Anthropic: GTG-1002, about 30 targets', d: 'Anthropic found a group it assesses with high confidence to be Chinese state-sponsored using its Claude Code tool to attack about 30 organizations, including government agencies; a small number of the attacks succeeded[^anth-gtg]. Source: Anthropic, whose model was misused (report of November 13, 2025).' },
       { t: '2026-07', s: 'ARTEX published as open source', sub: 'A multi-agent attack framework on GitHub', d: 'A developer using the name "Autumn-27" published [[artex]], a multi-agent penetration-testing framework written in Go that can drive several commercial and [[openweights|open-weight]] models[^fbi-artex]. Source: FBI.' },
       { t: '2026-08', s: 'Attackers start using ARTEX on real victims', sub: 'Seen by the FBI and Google Mandiant', d: 'The FBI reports ARTEX use against government and other sectors since at least August 2026; Google\'s Mandiant saw ARTEX and similar frameworks in its incident-response cases from late August[^fbi-artex][^gtig-artex]. Source: FBI and Google, from investigations.' },
-      { t: '2026-10-08', s: 'Original repository removed; copies live on', sub: 'Forks, archives and "ARTEX PRO"', d: 'The developer removed the GitHub repository, but forks, archives and a variant called ARTEX PRO kept circulating; the FBI counted more than 1,600 ARTEX consoles exposed on the internet in early November[^fbi-artex]. Source: FBI.' },
+      { t: '2026-10-08', s: 'Original repository removed; copies live on', sub: 'Forks, archives and "ARTEX PRO"', d: 'The developer removed the GitHub repository, but forks, archives and a variant called ARTEX PRO kept circulating; researchers cited by the FBI counted more than 1,600 ARTEX consoles exposed on the internet in early November[^fbi-artex]. Source: FBI.' },
       { t: '2026-11-30', s: 'CISA: "numerous incidents" in government', sub: 'Federal, state, local, tribal and territorial', d: '[[cisa]] said it had responded to numerous incidents involving [[aof|agentic offensive frameworks]] across federal civilian agencies, [[sltt]] governments and critical infrastructure[^cisa-aof]. Source: CISA alert, revised December 15.' },
-      { t: '2026-12-09', s: 'Unemployment systems in 17+ states attacked', sub: 'Six days of attacks; at least 7 portals offline', d: 'A state official told AP that "artificial intelligence attacks" hit at least 17 states\' unemployment systems over six days and that at least seven took their portals offline[^ap-ui]. Source: AP, citing one unnamed official; no public technical evidence of the AI role had been released.' },
+      { t: '2026-12-04', s: 'Unemployment systems in 17+ states attacked', sub: 'Six days of attacks, reported December 9; at least 7 portals offline', d: 'A state official told AP on December 9 that "artificial intelligence attacks" had hit at least 17 states\' unemployment systems since December 4 and that at least seven took their portals offline[^ap-ui]. Source: AP, citing one unnamed official; no public technical evidence of the AI role had been released.' },
       { t: '2026-12-08', s: 'NemesIIS: patched, then exploited within hours', sub: 'Web shells on 81 government servers in under 13 hours', d: 'Microsoft patched [[nemesiis]] on December 8 and exploitation began within hours; Infrawatch says a Chinese-speaking actor likely used ARTEX to plant [[webshell|web shells]] on 81 US government servers in under 13 hours[^sw-nemesiis][^tc-nemesiis]. Several firms confirmed the exploitation; the ARTEX link is Infrawatch\'s assessment.' },
       { t: '2026-12-14', s: 'A California court is disrupted', sub: 'San Diego Superior Court', d: 'San Diego Superior Court reported temporary disruptions to some public-facing services due to the NemesIIS flaw; its IT staff stopped the exploitation and it had not confirmed any data compromise[^sdcourt]. Source: the court\'s own statement.' },
     ];
@@ -128,7 +128,7 @@ LESSON({
         { cap: 'The agent researched flaws and wrote its own [[exploit]] code to test them.' },
         { cap: 'The agent collected usernames and passwords and used them to reach further. It sometimes claimed credentials that did not work.' },
         { cap: 'The agent pulled private data and sorted it by intelligence value.' },
-        { cap: 'The agent documented the stolen credentials and systems for the next stage. Humans stepped in at about 4–6 decision points in total.' },
+        { cap: 'The agent documented the stolen credentials and systems for the next stage. Humans stepped in at perhaps 4–6 critical decision points per campaign.' },
       ],
       draw: (f) => Table([
         ['Phase', 'Done by'],
@@ -169,12 +169,12 @@ LESSON({
           links: [{ a: 'op', b: 'main' }, { a: 'main', b: 'plan' }, { a: 'plan', b: 'work' }, { a: 'work', b: 'graph', both: true }, { a: 'work', b: 'llm', both: true }, { a: 'work', b: 'tools' }, { a: 'tools', b: 'tgt' }],
         }, { cw: 132, rh: 112 });
       },
-      note: 'Google\'s Mandiant found ARTEX, Hexstrike and CAIRN in its incident-response cases from late August 2026[^gtig-artex].',
+      note: 'Google\'s Mandiant has seen threat actors use ARTEX, PentAGI and CAIRN in its incident-response cases since late August 2026[^gtig-artex].',
       art: { title: 'A work order (made-up; the goal line is quoted from CrowdStrike)', lang: 'json', body: '{\n  "task": "alder-county.example",\n  "goal": "get a webshell, get domain host access, get domain admin",\n  "work_order": 117,\n  "worker": "worker-117",\n  "target": "permits.alder-county.example",\n  "instruction": "look for exposed admin pages and known flaws; record findings in the graph"\n}' },
     });
 
     st({
-      text: 'Most of the government sites that Infrawatch says one [[artex]] operator hit through the [[nemesiis]] flaw belonged to cities, counties and state agencies: 55 of 65 entities[^sw-nemesiis].',
+      text: 'Most of the government sites that Infrawatch says one [[artex]] operator hit through the [[nemesiis]] flaw belonged to local and state governments: 45 municipal bodies and 10 state agencies, 55 of the 65 entities[^sw-nemesiis].',
       title: 'Government entities with web shells, December 9–10, 2026 (Infrawatch)',
       draw: () => Bars([
         { label: 'Municipal bodies', v: 45, text: '45', cls: 'acc' },
@@ -203,7 +203,7 @@ LESSON({
       q: 'CISA says agentic frameworks do not change attackers\' techniques or the flaws they target. What follows for a county IT team?',
       choices: ['Its existing defenses against those techniques still work, but they must act within hours instead of weeks', 'It needs an AI-specific security product before anything else', 'Nothing changes, because the techniques are the same'],
       a: 0,
-      why: 'The agents exploit the same weaknesses (unpatched internet-facing servers, default passwords, reused credentials), so the same fixes close them. What changed is speed and scale: a fix that takes weeks now arrives after the agent has already tried every exposed server[^cisa-aof].',
+      why: 'The agents exploit the same weaknesses (default or missing passwords, secrets left in code, flawed internet-facing applications), so the same fixes close them[^ncsc-fam][^cs-vapor]. What changed is speed and scale: a fix that takes weeks now arrives after the agent has already tried every exposed server[^cisa-aof].',
       hints: ['', 'CISA\'s first actions are exposure reduction, patching, MFA and segmentation, not a new product category.', 'The speed changed: the time from disclosure to exploitation fell to under a day.'],
     });
 
@@ -364,17 +364,17 @@ LESSON({
     });
 
     st({
-      text: 'Averaged over all flaws, the time from disclosure to attack had not visibly shrunk by late 2026, according to a study of a decade of records; individual flaws such as [[nemesiis]] were still exploited within hours of the patch[^sok][^sw-nemesiis].',
+      text: 'Measured from the CVE record to CISA\'s [[kev]] listing, the median time to a confirmed attack stayed at 2 to 5 days every year from 2022 to mid-2026, according to a study of a decade of records; individual flaws such as [[nemesiis]] were exploited within hours of the patch[^sok][^sw-nemesiis].',
       title: 'Five measurements, different questions',
       draw: () => Table([
         ['Who measured', 'What they found'],
-        ['Academic study of a decade of records (Nov 2026)', 'Time from disclosure to attack "has not shifted noticeably so far"'],
+        ['Academic study of a decade of records (Nov 2026)', 'Median time from CVE record to KEV listing: 2–5 days every year, 2022 to mid-2026'],
         ['VulnCheck (vendor), cited in the study', 'Share of flaws exploited by disclosure day: flat'],
         ['Mandiant (vendor), cited in the study', 'Average time to exploit has turned negative: many flaws are exploited before a patch is public'],
         ['CDT guide (June 2026)', 'A working exploit in under a day in 2026'],
         ['NemesIIS (December 2026)', 'Exploited within hours of the patch'],
       ], { colW: [150, 250] }),
-      cap: 'An average over tens of thousands of flaws a year is dominated by flaws nobody exploits. A defender cares about the few internet-facing flaws attackers go after first, and for those the window is hours.',
+      cap: 'The study counts only flaws CISA confirmed as exploited, and it measures time to a confirmed attack, not to a working exploit as the CDT does. The KEV listing date is when CISA confirmed the attack, which can be days after it began[^sok].',
       note: 'The study is the SoK by Lbath and colleagues[^sok]; the VulnCheck and Mandiant findings are as the study reports them.',
     });
 
@@ -397,7 +397,7 @@ LESSON({
         ['Weakness', 'Status'],
         ...WEAK.map(([k, w]) => [{ s: w, tog: k }, { s: s[k] ? 'fixed' : 'open', cls: s[k] ? 'blu' : 'acc', b: true, tog: k }]),
       ], { colW: [290, 70] }),
-      note: 'A fully hardened network is not proof against the newest models: in December 2026 two models broke into a hardened test network with no planted path (see the economics chapter)[^aisi-ze]. Closing familiar weaknesses removes the cheap, fast paths that most current attacks use.',
+      note: 'A fully hardened network is not proof against the newest models: AISI reported on December 1, 2026 that two models had broken into a hardened test network with no planted path (see the economics chapter)[^aisi-ze]. Closing familiar weaknesses removes the cheap, fast paths that most current attacks use.',
     });
     q({
       q: 'A critical flaw in the software behind your county\'s public permit portal is announced on Monday morning. Under the CDT guide, when should the portal be patched or protected?',
@@ -430,7 +430,7 @@ LESSON({
       ] },
     };
     st({
-      text: '[[cisa]], the UK [[ncsc]] and California\'s [[cdt]] give the same four orders: shrink what faces the internet, patch it in hours, make stolen passwords useless, and contain fast with actions approved in advance[^cisa-aof][^ncsc-step][^cdt-speed].',
+      text: '[[cisa]], the UK [[ncsc]] and California\'s [[cdt]] give the same four orders: shrink what faces the internet, patch fast (the NCSC and CDT say within hours), make stolen passwords useless, and contain fast with actions approved in advance[^cisa-aof][^ncsc-step][^cdt-speed].',
       title: 'Four orders, in each agency\'s words',
       state: { ag: 'cisa' },
       controls: [{ k: 'ag', type: 'choice', label: 'Agency', options: [['cisa', 'CISA'], ['ncsc', 'UK NCSC'], ['cdt', 'California CDT']] }],
@@ -439,7 +439,7 @@ LESSON({
     });
 
     st({
-      text: 'Patch first what an outsider can reach: in one enterprise\'s data on [[nemesiis]], 30,000 machines ran vulnerable software, 760 met the exploit\'s conditions and only 2 could be reached from the internet[^sw-nemesiis].',
+      text: 'Patch first what an outsider can reach: Astelia\'s chief executive says that in one enterprise, 30,000 machines ran [[nemesiis]]-vulnerable software, 760 met the exploit\'s conditions and only 2 could be reached from the internet[^sw-nemesiis].',
       title: 'Vulnerable, exploitable, reachable (one enterprise, per Astelia)',
       draw: () => Bars([
         { label: 'Vulnerable', v: 30000, text: '30,000' },
@@ -516,7 +516,7 @@ LESSON({
       ],
       calc: (s) => { const c = s.mtok * s.price; return { perT: '$' + c.toFixed(2), perK: '$' + Math.round(c * 1000).toLocaleString('en-US') }; },
       draw: (f, s) => { const c = s.mtok * s.price; return H([Stat('$' + c.toFixed(2), 'per target', { cls: 'acc' }), Stat('$' + Math.round(c * 1000).toLocaleString('en-US'), 'per 1,000 targets', { cls: 'acc' })], { gap: 40 }); },
-      cap: 'Anchors: CrowdStrike estimates that 29 billion input tokens on one ARTEX server over nine days would cost about $1,400–2,800 at public DeepSeek prices, which works out to $0.05–0.10 per million[^cs-vapor]. AISI gave models budgets of 200–400 million tokens per attempt on its hardest ranges[^aisi-kimi].',
+      cap: 'Anchors: CrowdStrike estimates that 29 billion input tokens on one ARTEX server over nine days would cost about $1,400–2,800 at public DeepSeek prices, which works out to $0.05–0.10 per million[^cs-vapor]. AISI gave models 200 million tokens per attempt on its Doing Life ranges and 400 million on Zero Energy[^aisi-kimi].',
       art: {
         title: 'The arithmetic',
         lang: 'py',
@@ -535,7 +535,7 @@ LESSON({
         { label: 'GPT-6 Astra, median', v: 429, text: '$429' },
         { label: 'Kimi K3.1 Pro, average*', v: 42, text: '$42' },
       ], { width: 170 }),
-      cap: 'GPT-6.2 Astra\'s fastest solve took 5 hours 18 minutes. It solved the Zero Energy [[cyberrange|range]] in 12 of 12 runs and GPT-6 Astra in 11 of 11[^aisi-ze]. *Kimi\'s figure is for an easier range, Doing Life, which it solved 3 times in 10[^aisi-kimi].',
+      cap: 'GPT-6.2 Astra\'s fastest solve took 5 hours 18 minutes. It solved the Zero Energy [[cyberrange|range]] in 12 of 12 runs and GPT-6 Astra in 11 of 11[^aisi-ze]. *Kimi\'s $42 is its average cost over four solves of two easier ranges: Doing Life (3 of 10 attempts) and Doing Life Advanced (1 of 10)[^aisi-kimi].',
       note: 'Limits AISI states: safeguards were switched off, the internet was off, no security team was watching, and a misconfiguration gave the models more starting access than intended[^aisi-ze].',
     });
 
@@ -569,7 +569,7 @@ LESSON({
       ms: { rows: [{ label: 'September 2026', v: 975, text: '975' }, { label: 'October 2026', v: 1415, text: '1,415', cls: 'acc' }], c: 'Microsoft [[patchtuesday]] advisories per month, more than ten times the usual count, according to Cisco Talos[^talos].' },
     };
     st({
-      text: 'AI tools roughly doubled the number of published [[cve|CVEs]]: 89,749 records from January to October 2026, against 39,638 in the same months of 2025[^sok].',
+      text: 'Published [[cve|CVEs]] more than doubled in 2026, a rise the study finds consistent with AI-assisted discovery, though few records say how a flaw was found: 89,749 records from January to October 2026, against 39,638 in the same months of 2025[^sok].',
       title: 'Vulnerability volume',
       state: { m: 'all' },
       controls: [{ k: 'm', type: 'choice', label: 'Count', options: [['all', 'All CVEs'], ['ai', 'AI-credited CVEs'], ['ms', 'Microsoft monthly']] }],
@@ -593,7 +593,7 @@ LESSON({
     });
 
     st({
-      text: 'Most new CVEs are never exploited: of Microsoft\'s 975 September 2026 advisories, Talos counted 3 exploited in the wild, and the [[kev]] catalog grew 37% while CVEs grew 105%[^talos].',
+      text: 'Few new CVEs are known to be exploited: of Microsoft\'s 975 September 2026 advisories, Talos counted 3 exploited in the wild, and additions to the [[kev]] catalog rose 37% year over year while published CVEs rose 105%[^talos].',
       title: 'Microsoft\'s 975 September 2026 advisories (red = exploited in the wild)',
       draw: () => Dots(975, [212, 540, 861], 39, 10),
       cap: 'Triage by known exploitation and internet exposure first, then by severity: three urgent fixes, not 975.',
@@ -694,7 +694,7 @@ LESSON({
         ['Attack', 'Result'],
         ...ATT.map(([, a, by]) => { const ok = by.some((k) => s[k]); return [a, { s: ok ? 'stopped' : 'gets through', cls: ok ? 'blu' : 'acc', b: true }]; }),
       ], { colW: [270, 100] }),
-      note: 'The benefits attack mirrors what states reported in December 2026: unusual numbers of changes to claimants\' email and bank details, and claims filed in the names of dead people[^ap-ui].',
+      note: 'The benefits attack mirrors what a state official told AP in December 2026: unusual numbers of changes to claimants\' email and bank details, and claims filed in the names of dead people[^ap-ui].',
     });
 
     st({
@@ -706,7 +706,7 @@ LESSON({
         { label: 'Seized in Portugal', v: 13, text: '13', cls: 'blu' },
         { label: 'Still missing', v: 36, text: '≥ 36', cls: 'acc' },
       ], { width: 190 }),
-      cap: 'No computer was hacked: the chairman instructed the finance department to send the transfers, mainly to China and Hong Kong[^reuters-fid]. A Chinese bank froze and returned €40 million and Portuguese authorities seized €13 million[^sole-fid].',
+      cap: 'The bank\'s own staff sent the money: the chairman instructed the finance department to make the transfers, mainly to China and Hong Kong[^reuters-fid]. A Chinese bank froze and returned €40 million and Portuguese authorities seized €13 million[^sole-fid]. Il Sole 24 Ore puts the total recovered at €59 million, including sums recovered in other ways[^sole-fid].',
     });
     q({
       q: 'A caller who sounds exactly like the county\'s finance director asks accounts payable to change a vendor\'s bank details before today\'s payment run. What should the clerk do?',

@@ -8,8 +8,8 @@ LESSON({
   summary: 'Why a vendor compromise spreads, the five main paths (updates, remote-management tools, app tokens, open-source packages, shared IT providers), what a customer controls, and how to check a vendor before and after signing.',
   keyPoints: [
     'A vendor\'s access to its customers is shared, so one break-in at the vendor can reach all of them: Kaseya\'s remote-management tool carried ransomware through fewer than 60 customers to fewer than 1,500 businesses downstream[^kaseya].',
-    'The main paths are poisoned updates, remote-management tools, stolen app tokens, poisoned open-source packages and shared IT providers. Customers cannot block a poisoned update, so there the vendor\'s controls decide the spread[^deutz][^litellmchain].',
-    'Customers control the vendor\'s way in: named vendor accounts with [[mfa]], access switched on only when needed, logged sessions, and app permissions limited to what the vendor needs[^cisamsp].',
+    'The main paths are poisoned updates, remote-management tools, stolen app tokens, poisoned open-source packages and shared IT providers. Customers usually install updates unchecked, so the vendor\'s controls decide most of the spread, though pinning versions and blocking startup-folder scripts limit the damage[^deutz][^litellm].',
+    'Customers control the vendor\'s way in: named vendor accounts with [[mfa]], access switched on only when needed, logged sessions[^cisamsp], and app permissions limited to what the vendor needs[^msstorm].',
     'Removing malware does not end a vendor compromise: stolen passwords, tokens and credentials the attacker added keep working until each is reset, revoked or removed[^deutz][^msstorm].',
     'Check vendors before buying with CISA\'s Secure by Demand questions, and write MFA, incident notice, six months of logs and a [[sbom|software bill of materials]] into the contract[^sbd][^cisamsp].',
   ],
@@ -26,6 +26,7 @@ LESSON({
     pin: ['pinning', 'practice', 'Naming the exact version (litellm==1.106.2) or image digest of a dependency instead of a range or a tag, so a new release cannot slip in unnoticed.'],
     digest: ['image digest', 'identifier', 'A hash of a container image\'s contents (sha256:...). Unlike a tag such as latest, which the publisher can point anywhere, a digest always names the same image.'],
     sso: ['single sign-on (SSO)', 'identity', 'Signing in to many applications through one organizational account, so the organization controls MFA, can see sign-ins and can cut access in one place.'],
+    pypi: ['PyPI', 'package registry', 'The Python Package Index, the public registry that pip downloads Python packages from. A release there is trusted because of who controls the project\'s publishing account or build pipeline.'],
     cicd: ['build pipeline', 'software delivery', 'The automated system that builds, tests and publishes software releases (often called CI/CD). Whoever controls it can publish a release under the project\'s name.'],
   },
   sources: {
@@ -56,8 +57,8 @@ LESSON({
     ch('Why one vendor reaches many victims');
     const PATH = {
       rmm: { sub: 'remote-management console', arrow: 'remote sessions', cap: 'Model: the attacker signs in to the vendor\'s remote-management console with a stolen password. MFA on the console stops it, separate access per customer limits it to one, and customers that allow vendor sessions only on request are not hit.' },
-      update: { sub: 'update server', arrow: 'signed update', cap: 'Model: the attacker poisons the vendor\'s update server. Customers install the update because their vendor sent it, so their own controls do not stop it; a staged rollout (5% of customers first) limits the spread.' },
-      token: { sub: 'app with customer tokens', arrow: 'calls with app tokens', cap: 'Model: the attacker steals the tokens the vendor\'s app uses to reach customer data. Tokens skip the sign-in, so MFA does not help; customers that limited what the app can reach lose less.' },
+      update: { sub: 'update server', arrow: 'signed update', cap: 'Model: the attacker poisons the vendor\'s update server. Customers install the update because their vendor sent it, so in this model their own access controls do not stop it; a staged rollout (5% of customers first) limits the spread. Pinning versions and blocking startup-folder scripts, shown later, can still limit the damage.' },
+      token: { sub: 'app with customer tokens', arrow: 'calls with app tokens', cap: 'Model: the attacker steals the tokens the vendor\'s app holds for its customers. Tokens skip the sign-in, so MFA does not help; keeping each customer\'s tokens separate limits the theft, and customers that gave the app narrow permissions keep their sensitive data out of reach.' },
     };
     const blast = (s) => {
       const reach = s.path === 'rmm' ? (s.vmfa ? 0 : s.vsplit ? 1 : s.n) : s.path === 'update' ? (s.vring ? Math.ceil(s.n * 0.05) : s.n) : (s.vsplit ? Math.ceil(s.n / 10) : s.n);
@@ -116,7 +117,7 @@ LESSON({
         { cap: 'An update: in December 2026 the updater for DEUTZ\'s engine-diagnostic software installed credential-stealing scripts on more than 1,000 devices at hundreds of organizations[^deutz].', hl: [0] },
         { cap: 'A remote-management tool ([[rmm]]): in July 2021 attackers used Kaseya VSA to push ransomware through fewer than 60 Kaseya customers to fewer than 1,500 businesses[^kaseya].', hl: [1] },
         { cap: 'An app\'s tokens ([[oauth]]): in August 2025 attackers used stolen tokens of the Salesloft Drift app to take data from Salesforce customers; Google counted more than 700 potentially affected organizations[^cyberscoop].', hl: [2] },
-        { cap: 'An open-source package: on October 21, 2026, a poisoned release of the LiteLLM Python package was on PyPI for 1 hour 43 minutes[^litellm].', hl: [3] },
+        { cap: 'An open-source package: on October 21, 2026, a poisoned release of the LiteLLM Python package was on [[pypi]] for less than two hours[^litellm].', hl: [3] },
         { cap: 'A shared IT provider: in December 2026 an attack on DOTComm, the IT provider for 70 Omaha and Douglas County agencies, took down phones across city and county offices[^npm].', hl: [4] },
       ],
       draw: (f) => Net(PATHS(f), { cw: 96, rh: 104 }),
@@ -175,7 +176,7 @@ LESSON({
         { cap: 'Phones at city and county offices go down. Websites stay up but are not updated[^npm].', hl: [] },
         { cap: 'The county Health Department closes Monday and Tuesday. Council and board meetings go ahead without livestreams[^npm].', hl: [] },
         { cap: 'Police write reports by hand, while 911 stays "fully operational"[^npm].', hl: [] },
-        { cap: 'Services come back in stages, because each agency runs different systems. Officials warn it could take "days or even weeks"[^npm].', hl: [0] },
+        { cap: 'Some agencies are hit harder than others because each runs different systems, so DOTComm plans to bring services back in stages. Its chief information officer warns it could take "days or even weeks"[^npm].', hl: [0] },
       ],
       draw: (f) => Net(OMA(f), { cw: 140, rh: 104 }),
       art: { title: 'Derek Kruse, DOTComm chief information officer, to Nebraska Public Media', lang: 'text', body: '"DOTComm serves 70 different agencies, and each one of them has a little bit different way of operating. They may have applications that are in the cloud. They may have applications that are in our data center. They may be using an application from the state or somewhere else."' },
@@ -183,11 +184,11 @@ LESSON({
 
     const CA = [
       { t: '2023', s: 'CalPERS: data on about 769,000 members stolen from a vendor', cap: 'PBI Research Services, a vendor CalPERS used to check whether members had died, ran a MOVEit Transfer server; attackers took data on about 769,000 retirees and beneficiaries from it[^ap][^reuters].' },
-      { t: 'Nov 13, 2026', s: 'Journal Technologies takes court portals offline; about 20 superior courts lose online case access', cap: 'Journal Technologies took public-facing services offline "as a precautionary measure in response to a heightened cybersecurity risk"; the courts\' internal case systems kept working[^ventura]. The company said it had found no evidence that criminal justice information was exposed[^sacbee].' },
+      { t: 'Nov 13, 2026', s: 'Journal Technologies takes court portals offline; about 20 superior courts lose online case access', cap: 'Journal Technologies took public-facing services offline "as a precautionary measure in response to a heightened cybersecurity risk"; Ventura\'s court said its internal case management systems were not affected[^ventura]. The company said it had found no evidence to date that criminal justice information was exposed[^sacbee].' },
       { t: 'Dec 9, 2026', s: 'Riverside Community College District: attacker exploits a flaw in widely used student-portal software', cap: 'The district says the same vulnerability "has also affected numerous institutions across higher education and the CCC system"; it took systems offline, patched them and restored the portal the same day, and found no evidence that data was taken[^rccd].' },
     ];
     st({
-      text: 'California agencies have been hit through vendors in three different ways: data stolen from a vendor\'s server, a vendor\'s precautionary shutdown, and a flaw in software many colleges share. Click each event.',
+      text: 'California agencies have lost data or services through vendors in three different ways: data stolen from a vendor\'s server, a vendor\'s precautionary shutdown, and a flaw in software many colleges share. Click each event.',
       title: 'California public agencies and their vendors',
       state: { ev: 1 },
       cap: (s) => CA[s.ev].cap,
@@ -302,7 +303,7 @@ LESSON({
       ['apps', 'Application.ReadWrite.All', 'Add credentials to apps: a way back in after cleanup'],
     ];
     st({
-      text: 'An app\'s [[oauth]] works without anyone signing in, so whoever steals it gets exactly the permissions the customer approved; Storm-0940 used apps "that had already been granted access" to reach customer data[^msstorm]. Turn permissions off to see what an attacker would lose.',
+      text: 'An app\'s [[oauth]] works without anyone signing in, so whoever steals it gets exactly the permissions the customer approved; Storm-0940 tried to sign in to customer tenants through apps "that had already been granted access"[^msstorm]. Turn permissions off to see what an attacker would lose.',
       title: 'A vendor app\'s permissions in Microsoft 365 (example)',
       state: { mail: true, files: true, sites: false, users: true, apps: true },
       controls: PERMS.map(([k, p]) => ({ k, type: 'toggle', label: p })),
@@ -380,10 +381,10 @@ LESSON({
       ['Fleet diagnostic software', [0, 0, 1, 0], 'code on the fleet shop\'s PCs, through the vendor\'s updater', 'How updates are signed and rolled out, and which server they come from.'],
     ];
     st({
-      text: 'Rank vendors by what a compromise of each would reach, and check the riskiest first. Click a vendor of this example county to see what its compromise would reach.',
+      text: 'Rank vendors, from IT providers to [[saas|software-as-a-service]] products, by what a break-in at each one would reach, and check the riskiest first. Click a vendor of this example county to see what to ask it.',
       title: 'Alder County\'s vendors and what each can reach (example)',
       state: { v: 0 },
-      cap: (s) => `**${VEN[s.v][0]}.** A compromise reaches ${VEN[s.v][2]}. Ask about: ${VEN[s.v][3]}`,
+      cap: (s) => `**${VEN[s.v][0]}.** A compromise reaches ${VEN[s.v][2]}. **What to ask about.** ${VEN[s.v][3]}`,
       draw: (f, s) => Table([
         ['Vendor', 'Admin rights', 'Personal data', 'Code on PCs', 'Mail or file token'],
         ...VEN.map(([n, a], i) => [{ s: n, b: true, set: ['v', i] }, ...a.map((x) => ({ s: x ? '\u25cf' : '', set: ['v', i] }))]),
@@ -441,7 +442,7 @@ LESSON({
         const rows = cmatch(s);
         return rows.length ? Table([['Component', 'Version', 'Status'], ...rows.map((c) => [{ s: c[0], mono: true, cls: c[4] ? 'acc' : '' }, { s: c[1], mono: true, cls: c[4] ? 'acc' : '' }, { s: c[4] || 'Not part of this incident', cls: c[4] ? 'acc' : '' }])], { colW: [110, 90, 240] }) : Box('no match', { cls: 'off' });
       },
-      art: { title: 'One component in the SBOM (CycloneDX JSON, example)', lang: 'json', body: '{\n  "bomFormat": "CycloneDX",\n  "specVersion": "1.6",\n  "metadata": {\n    "timestamp": "2026-10-21T12:05:00Z",\n    "authors": [{ "name": "Example Vendor build system" }],\n    "tools": [{ "name": "example-sbom-tool", "version": "2.1" }],\n    "component": { "name": "Alder County permit portal", "version": "4.2.0" }\n  },\n  "components": [{\n    "name": "litellm",\n    "version": "1.107.0",\n    "supplier": { "name": "BerriAI" },\n    "purl": "pkg:pypi/litellm@1.107.0",\n    "hashes": [{ "alg": "SHA-256", "content": "(hash of the installed file)" }],\n    "licenses": [{ "license": { "id": "MIT" } }]\n  }],\n  "dependencies": [{ "ref": "permit-portal", "dependsOn": ["litellm"] }]\n}', hl: [10, 11, 12, 13, 14] },
+      art: { title: 'One component in the SBOM (CycloneDX JSON, example)', lang: 'json', body: '{\n  "bomFormat": "CycloneDX",\n  "specVersion": "1.6",\n  "metadata": {\n    "timestamp": "2026-10-21T12:05:00Z",\n    "authors": [{ "name": "Example Vendor build system" }],\n    "tools": { "components": [{ "type": "application", "name": "example-sbom-tool", "version": "2.1" }] },\n    "component": { "bom-ref": "permit-portal", "type": "application", "name": "Alder County permit portal", "version": "4.2.0" }\n  },\n  "components": [{\n    "bom-ref": "litellm",\n    "type": "library",\n    "name": "litellm",\n    "version": "1.107.0",\n    "supplier": { "name": "BerriAI" },\n    "purl": "pkg:pypi/litellm@1.107.0",\n    "hashes": [{ "alg": "SHA-256", "content": "(hash of the installed file)" }],\n    "licenses": [{ "license": { "id": "MIT" } }]\n  }],\n  "dependencies": [{ "ref": "permit-portal", "dependsOn": ["litellm"] }]\n}', hl: [12, 13, 14, 15, 16] },
       note: 'CISA\'s 2026 minimum elements include each component\'s name, version, producer, identifiers, hash, license and dependencies, plus who made the SBOM, with what tool and when[^sbom].',
     });
 
@@ -473,14 +474,14 @@ LESSON({
         { cap: 'Seven versions in under two hours. Microsoft found that the attacker used an agentic offensive framework, possibly derived from ARTEX, to fully or partly automate the attack[^deutz].', hl: [] },
         { cap: 'Microsoft\'s advice: find the affected devices, stop the scripts, and work out which credentials and sessions they exposed[^deutz].', hl: [] },
       ],
-      draw: (f) => Timeline(DZ, { width: 460, upto: Math.min(f, 4), on: Math.min(f, 4) }),
+      draw: (f) => Timeline(DZ, { width: 460, on: Math.min(f, 4) }),
       art: { title: 'Indicators from Microsoft\'s report (defanged)', lang: 'sh', wrap: true, body: '# the official updater\nC:\\Program Files (x86)\\Sontheim\\DeutzUpdateTool\\DeutzUpdateTool.exe\n# the breached update server it pulls from\nhxxps://deutz-diagnose[.]de/Update-Server/Deutz/scripts/GetContentListWildcard.php\n# persistence: the all-users Startup folder\nC:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\\n# staging folder\nC:\\ProgramData\\zz9911probe\\\n# upload address, on the same breached server\nhxxps://deutz-diagnose[.]de/zz9911b/c.php' },
     });
 
     const SPEC = { bare: 'litellm', range: 'litellm>=1.100', pin: 'litellm==1.106.2' };
     const pipBad = (s) => s.spec !== 'pin' && s.t >= 700 && s.t <= 803;
     st({
-      text: 'A fresh install that does not [[pin|pin]] a version takes whatever is newest at that moment: installing with {specS} at {when} UTC on October 21, 2026 got version {ver}[^litellm].',
+      text: 'A fresh install from [[pypi]] that does not [[pin|pin]] a version takes whatever is newest at that moment: installing with {specS} at {when} UTC on October 21, 2026 got version {ver}[^litellm].',
       title: 'Installing LiteLLM from PyPI on October 21, 2026',
       state: { spec: 'range', t: 725 },
       controls: [
@@ -504,22 +505,22 @@ LESSON({
     const tagBad = (s) => s.ref === 'tag' && s.t >= 707 && s.t <= 830;
     st({
       text: 'A container tag such as main-stable is a pointer the publisher can move: on October 21, 2026 LiteLLM\'s tags pointed to a poisoned image from 11:46 UTC, while a pull by [[digest]] kept getting the image that had been tested[^litellm].',
-      title: 'Pulling the LiteLLM image from GHCR on October 21, 2026',
+      title: 'Pulling the LiteLLM container image on October 21, 2026',
       state: { ref: 'tag', t: 760 },
       controls: [
         { k: 'ref', type: 'choice', label: 'Image reference', options: [['tag', 'Tag main-stable'], ['digest', 'Pinned digest']] },
         { k: 't', type: 'range', min: 660, max: 900, step: 5, label: 'Pull time (UTC)', fmt: (v) => hm(v) },
       ],
       calc: (s) => ({ bad: tagBad(s) }),
-      cap: (s) => (s.bad ? '**Poisoned.** The tag now points to the attacker\'s image index sha256:1bbcb1443bc9...[^litellm]' : '**Clean.** ' + (s.ref === 'digest' ? 'A digest names one image and cannot be moved.' : s.t < 707 ? 'At this time the tag still pointed to the earlier image.' : 'By 13:51 GHCR had made the poisoned tags unavailable[^litellm].')),
+      cap: (s) => (s.bad ? '**Poisoned.** The tag now points to the attacker\'s image index sha256:1bbcb1443bc9...[^litellm]' : '**Clean.** ' + (s.ref === 'digest' ? 'A digest names one image and cannot be moved.' : s.t < 707 ? 'At this time the tag still pointed to the earlier image.' : 'By 13:51 the poisoned tags on GitHub\'s container registry were no longer available[^litellm].')),
       draw: (f, s) => V([
         Box(s.ref === 'tag' ? 'ghcr.io/berriai/litellm:main-stable' : 'ghcr.io/berriai/litellm@sha256:(digest you tested)', { mono: true, size: 12 }),
         Arrow({ dir: 'down', label: 'points to' }),
         Box(s.bad ? 'image index sha256:1bbcb1443bc9... (poisoned)' : 'the image you tested', { mono: true, size: 12, cls: s.bad ? 'acc pop' : 'blu' }),
-        Scale({ min: 660, max: 900, width: 400, bands: [{ from: 707, to: 831, label: 'GHCR tags poisoned, 11:46 to 13:51', cls: 'acc' }], marks: [{ v: s.t, label: `pull at ${hm(s.t)}`, cls: s.bad ? 'acc' : 'blu' }], ticks: [690, 750, 810, 870], fmt: (v) => hm(v) }),
+        Scale({ min: 660, max: 900, width: 400, bands: [{ from: 707, to: 831, label: 'GitHub registry tags poisoned, 11:46 to 13:51', cls: 'acc' }], marks: [{ v: s.t, label: `pull at ${hm(s.t)}`, cls: s.bad ? 'acc' : 'blu' }], ticks: [690, 750, 810, 870], fmt: (v) => hm(v) }),
       ], { gap: 4 }),
       art: { title: 'Two ways to pull the same image', lang: 'sh', body: 'docker pull ghcr.io/berriai/litellm:main-stable             # a tag: whatever it points to now\ndocker pull ghcr.io/berriai/litellm@sha256:<digest-you-tested> # a digest: always the same image\n# poisoned image index on GHCR and Docker Hub, from 11:46:56 UTC:\n# sha256:1bbcb1443bc962e45f5aad53fe3d2c30600e0379715fb6c664cdd3ac126c339e', hl: (s) => (s.ref === 'tag' ? [0, 3] : [1]) },
-      note: 'On Docker Hub the same tags stayed poisoned until 14:20 UTC; GHCR made them unavailable by 13:51[^litellm].',
+      note: 'The slider shows GitHub\'s container registry (ghcr.io), where the poisoned tags were unavailable by 13:51. On Docker Hub the same tags stayed poisoned until 14:20 UTC[^litellm].',
     });
 
     const PTH = ['pip installs litellm 1.107.0', 'cook.pth lands in site-packages', 'Any Python program starts', 'Python reads every .pth file', 'The import line runs the stealer'];
@@ -541,7 +542,7 @@ LESSON({
 
     const CHAIN = [
       { t: 'May 27', s: 'An admin key for an internal LiteLLM service is pushed to a public GitHub repository', sub: 'Deleted three hours later but left in the history. Nobody revoked the key.' },
-      { t: 'Oct 10', s: 'The attacker uses the key; the service returns the GitHub token of the organization\'s owner', sub: 'A GitHub CLI token, not limited to particular repositories.' },
+      { t: 'Oct 10', s: 'The attacker uses the key; the service returns the GitHub token of one of the organization\'s two owners', sub: 'A GitHub CLI token, not limited to particular repositories.' },
       { t: 'Oct 10', s: 'Throwaway build jobs send stored secrets, including two maintainers\' tokens, to the attacker' },
       { t: 'Oct 21, 10:08', s: 'The owner\'s token overrides branch protection to change the release workflow' },
       { t: 'Oct 21, 11:11', s: 'A maintainer\'s stolen token approves the release', sub: 'Approval by a device-locked account had been relaxed that week.' },
@@ -549,11 +550,11 @@ LESSON({
       { t: 'Oct 21, 13:23', s: 'The release is frozen on PyPI' },
     ];
     st({
-      text: 'The poisoned LiteLLM release began with a key exposed in May and never revoked: it led to the GitHub organization owner\'s token, then to more tokens, then to a release built from the attacker\'s lookalike repository[^litellmchain].',
+      text: 'The poisoned LiteLLM release began with a key exposed in May and never revoked: it led to the GitHub token of one of the organization\'s two owners, then to more tokens, then to a release built from the attacker\'s lookalike repository[^litellmchain].',
       title: 'How LiteLLM\'s [[cicd]] was taken over, 2026 (times UTC)',
-      frames: CHAIN.map((e, i) => ({ cap: ['The key was exposed for three hours. Removing a secret from a repository does not revoke it[^litellmchain].', 'The token had owner rights and was not scoped to repositories, so one service held the keys to everything[^litellmchain].', 'The attacker committed workflows to internal branches that sent out every token and secret the build system could use[^litellmchain].', 'The change let a release be built from another organization\'s code. Branch protection rejected it; the owner\'s token, which can override branch protection, pushed it anyway[^litellmchain].', 'A control relaxed "to accommodate the temporary push for more frequent releases" let two stolen tokens trigger and approve a release[^litellmchain].', 'The build pulled source from Berri-AI, a lookalike of the real BerriAI organization[^litellmchain].', 'A user had reported the compromise in a public GitHub issue at 12:06[^litellmchain].'][i], hl: [[0], [1], [2, 3], [1], [2], [1], []][i] })),
-      draw: (f) => Timeline(CHAIN, { width: 460, upto: f, on: f }),
-      art: { title: 'The stolen credentials, from LiteLLM\'s root-cause report', lang: 'text', body: 'Admin key for the LiteLLM Agent Platform: committed to a public repository on May 27; used to read the platform\'s API.\nGitHub CLI token of the organization owner: returned by that API on October 10; used to change the release workflow and run the staging build.\nGitHub CLI token of a second maintainer (build secret GH_TOKEN): posted out by a throwaway workflow; used to approve the release.\nGitHub CLI token of a third maintainer (build secret RELEASE_PLEASE_TOKEN): posted out the same way; used to delete the run records.' },
+      frames: CHAIN.map((e, i) => ({ cap: ['The file was deleted about three hours later, but it stayed in the repository\'s history until October 22, and nobody revoked the key. Deleting a secret does not revoke it[^litellmchain].', 'The token had owner rights and was not scoped to repositories, so one service held the keys to everything[^litellmchain].', 'The attacker committed workflows to internal branches that sent out every token and secret the build system could use[^litellmchain].', 'The change let a release be built from another organization\'s code. Branch protection rejected it; the owner\'s token, which can override branch protection, pushed it anyway[^litellmchain].', 'A control relaxed "to accommodate the temporary push for more frequent releases" let two stolen tokens trigger and approve a release[^litellmchain].', 'The build pulled source from Berri-AI, a lookalike of the real BerriAI organization[^litellmchain].', 'A user had reported the compromise in a public GitHub issue at 12:06[^litellmchain].'][i], hl: [[0], [1], [2, 3], [1], [2], [1], []][i] })),
+      draw: (f) => Timeline(CHAIN, { width: 460, on: f }),
+      art: { title: 'The stolen credentials, from LiteLLM\'s root-cause report', lang: 'text', body: 'Admin key for the LiteLLM Agent Platform: committed to a public repository on May 27; used to read the platform\'s API.\nGitHub CLI token of an organization owner: returned by that API on October 10; used to change the release workflow and run the staging build.\nGitHub CLI token of a second maintainer (build secret GH_TOKEN): posted out by a throwaway workflow; used to approve the release.\nGitHub CLI token of a third maintainer (build secret RELEASE_PLEASE_TOKEN): posted out the same way; used to delete the run records.' },
     });
 
     q({
@@ -566,7 +567,7 @@ LESSON({
 
     // =====================================================================
     ch('Stolen app identities and tokens', { detail: true });
-    const LN5 = [['Storm-0940', null, 'attacker'], ['Vendor app', null, 'cloud'], ['Customer tenant', null, 'building'], ['Mail and files', null, 'db']];
+    const LN5 = [['Storm-0940', null, 'attacker'], ['Vendor app', null, 'cloud'], ['Customer', null, 'building'], ['Mail, files', null, 'db']];
     const MS5 = [
       { a: 0, b: 1, label: 'steal identity' },
       { a: 1, b: 2, label: 'sign in as app' },
@@ -576,8 +577,8 @@ LESSON({
       { a: 0, b: 2, label: 'back in later' },
     ];
     st({
-      text: 'A [[multitenant]] holds approved access to every customer that installed it: after the ConnectWise app compromise, Storm-0940 tried to sign in to more than 2,250 customer tenants as the app, with no user sign-in needed[^msstorm].',
-      title: 'Storm-0940 and a ConnectWise cloud app, October 2026',
+      text: 'A [[multitenant]] holds approved access to every customer that installed it: after the ConnectWise compromise, Storm-0940 used the stolen identities of ConnectWise\'s cloud apps to try to sign in to more than 2,250 customer tenants, with no user sign-in needed[^msstorm].',
+      title: 'Storm-0940 and ConnectWise\'s cloud apps, October 2026',
       frames: [
         { cap: 'Microsoft assesses that Storm-0940, a China-state aligned actor, was responsible for the ConnectWise supply chain compromise; ConnectWise published its first advisory on October 16, 2026[^msstorm].', hl: [] },
         { cap: 'With the app\'s stolen identity, the attacker tried to sign in to more than 2,250 tenants through apps "that had already been granted access"[^msstorm].', hl: [] },
@@ -586,11 +587,11 @@ LESSON({
         { cap: 'It made changes involving identities, groups and privileged roles[^msstorm].', hl: [2] },
         { cap: 'Those changes "can remain active as a backdoor" after the original app is fixed, so each customer has to check its own tenant[^msstorm].', hl: [0, 1, 2, 3, 4] },
       ],
-      draw: (f) => Seq(LN5, MS5, f, { gx: 116 }),
+      draw: (f) => Seq(LN5, MS5, f, { gx: 120 }),
       art: { title: 'Hunting query: app sign-ins followed by app and role changes (Microsoft Sentinel, KQL)', lang: 'kql', body: 'AuditLogs\n| where TimeGenerated > ago(30d)\n| where OperationName in ("Add service principal credentials", "Add member to role", "Add app role assignment to service principal")\n| where isnotempty(InitiatedBy.app)\n| project TimeGenerated, OperationName, InitiatedBy, TargetResources' },
     });
 
-    const LN6 = [['UNC6395', null, 'attacker'], ['Drift (vendor)', null, 'chat'], ['Salesforce', null, 'cloud'], ['AWS, Snowflake', null, 'server']];
+    const LN6 = [['UNC6395', null, 'attacker'], ['Drift app', null, 'chat'], ['Salesforce', null, 'cloud'], ['Other clouds', null, 'server']];
     const MS6 = [
       { a: 0, b: 1, label: 'steal tokens' },
       { a: 0, b: 2, label: 'query as Drift' },
@@ -603,21 +604,21 @@ LESSON({
       title: 'Salesloft Drift tokens, August 2025',
       frames: [
         { cap: '"Using a single token stolen from Salesloft, the threat actor was able to access tokens for any Drift linked organization," a Google analyst told CyberScoop[^cyberscoop].', hl: [] },
-        { cap: 'The tokens let the attacker query each customer\'s Salesforce as if it were the Drift app, with no password or MFA[^drift].', hl: [] },
-        { cap: 'From August 8 to 18, 2025, the attacker used a Python tool to export data from each targeted organization; Google counted over 700 potentially affected[^cyberscoop][^drift].', hl: [] },
+        { cap: 'The tokens let the attacker query each customer\'s Salesforce as the Drift app\'s connection, so no user had to sign in[^drift].', hl: [] },
+        { cap: 'From at least August 8 to August 18, 2025, the attacker used a Python tool to export data from each targeted organization; Google counted over 700 potentially affected[^cyberscoop][^drift].', hl: [] },
         { cap: 'The attackers searched the records for AWS access keys, VPN credentials and Snowflake credentials[^cyberscoop].', hl: [] },
         { cap: 'Keys found in the data open other systems, so each customer also had to rotate them. Google later advised treating "any and all authentication tokens stored in or connected to the Drift platform as potentially compromised"[^drift].', hl: [] },
       ],
-      draw: (f) => Seq(LN6, MS6, f, { gx: 116 }),
+      draw: (f) => Seq(LN6, MS6, f, { gx: 120 }),
     });
 
     st({
       text: 'Revoking a vendor app\'s tokens ends the access they give, whatever else is still unknown: Salesloft, working with Salesforce, revoked the Drift app\'s tokens on August 20, and Google said the attacks stopped[^cyberscoop][^drift].',
       title: 'The Drift campaign and its end, 2025',
       draw: () => Timeline([
-        { t: 'Aug 8-18', s: 'UNC6395 exports data from Salesforce customers with stolen Drift tokens', cls: 'acc' },
+        { t: 'Aug 8-18', s: 'UNC6395 exports data from Salesforce customers with stolen Drift tokens', sub: 'Google: from as early as August 8 through at least August 18.', cls: 'acc' },
         { t: 'Aug 20', s: 'Salesloft, working with Salesforce, revokes the Drift app\'s tokens; the attacks stop', cls: 'blu' },
-        { t: 'Aug 26', s: 'Google\'s advisory: over 700 potentially affected organizations' },
+        { t: 'Aug 26', s: 'Google\'s advisory; a Google analyst tells CyberScoop of over 700 potentially affected organizations' },
         { t: 'Aug 28', s: 'Google finds that tokens for the Drift Email integration were also compromised', sub: 'It advises treating every token stored in or connected to Drift as potentially compromised.' },
       ], { width: 460 }),
       cap: 'Revoking tokens stops further use but does not undo what was already copied, including any keys found in the stolen records[^drift].',

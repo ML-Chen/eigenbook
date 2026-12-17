@@ -10,7 +10,7 @@ LESSON({
     'A service is exposed when a [[firewall]] lets an internet address reach its [[port]]; Censys continually and rapidly scans the whole IPv4 internet on over 100 common ports, so assume attackers find an exposed RDP, SMB, VPN or [[modbus]] port soon after it opens[^censys].',
     'VPNs and other [[edge|edge devices]] are the front door: they were 22% of exploited targets in Verizon\'s 2025 breach report, up from 3%, and the Akira [[ransomware]] group got in through VPNs that lacked [[mfa]][^dbir][^akira].',
     'A firewall applies the first rule that matches, so one broad rule near the top, such as "allow any to any on port 3389 for a vendor", overrides every careful rule below it.',
-    '[[segmentation]] decides how far an attacker gets from the first machine; California\'s implementation guide says to isolate identity, backup, virtualization management and secrets systems first[^cdtguide].',
+    '[[segmentation]] decides how far an attacker gets from the first machine; California\'s implementation guide says to isolate the systems attackers most want (identity, backup, virtualization management and secrets platforms), starting with identity, backup and virtualization[^cdtguide].',
     'Every name lookup passes through the internal [[resolver]], so its log shows where each machine tried to go, including [[c2]] traffic and stolen data hidden inside DNS names[^t1071004].',
     '[[tls]] hides the URL and content of HTTPS but not the addresses, ports, server name and timing; behind [[nat]], only the firewall\'s translation log, matched on source port and exact time, ties a public address to one machine.',
   ],
@@ -61,6 +61,7 @@ LESSON({
     wannacry: { t: 'Indicators Associated With WannaCry Ransomware (TA17-132A)', by: 'US-CERT (now CISA)', d: '2017-05-12', u: 'https://www.cisa.gov/news-events/alerts/2017/05/12/indicators-associated-wannacry-ransomware' },
     mirai: { t: 'Heightened DDoS Threat Posed by Mirai and Other Botnets (TA16-288A)', by: 'US-CERT (now CISA)', d: '2016-10-14', u: 'https://www.cisa.gov/news-events/alerts/2016/10/14/heightened-ddos-threat-posed-mirai-and-other-botnets' },
     nmap: { t: 'Port Scanning Basics (Nmap Network Scanning)', by: 'Nmap Project', d: '2026', u: 'https://nmap.org/book/man-port-scanning-basics.html' },
+    nmaptech: { t: 'Port Scanning Techniques (Nmap Network Scanning)', by: 'Nmap Project', d: '2026', u: 'https://nmap.org/book/man-port-scanning-techniques.html' },
   },
   build(ch, st, q) {
     // ---------------------------------------------------------------- helpers
@@ -70,7 +71,7 @@ LESSON({
       const [base, len] = net.split('/'), k = 2 ** (32 - +(len || 32));
       return Math.floor(ip2n(ip) / k) === Math.floor(ip2n(base) / k);
     };
-    const validIp = (a) => /^\d{1,3}(\.\d{1,3}){3}$/.test(a) && a.split('.').every((o) => +o <= 255);
+    const validIp = (a) => /^(0|[1-9]\d{0,2})(\.(0|[1-9]\d{0,2})){3}$/.test(a) && a.split('.').every((o) => +o <= 255);
     const pyStr = (v) => (typeof v === 'number' ? String(v) : `"${v}"`);
 
     // ---------------------------------------------------------------- chapter 1
@@ -98,6 +99,9 @@ LESSON({
       ['shared carrier NAT (RFC 6598)', ['100.64.0.0/10']],
       ['documentation (RFC 5737)', ['192.0.2.0/24', '198.51.100.0/24', '203.0.113.0/24']],
       ['loopback', ['127.0.0.0/8']],
+      ['link-local (RFC 3927)', ['169.254.0.0/16']],
+      ['multicast', ['224.0.0.0/4']],
+      ['reserved', ['0.0.0.0/8', '240.0.0.0/4']],
     ];
     const ipKind = (a) => {
       for (const [name, nets] of KINDS) for (const n of nets) if (inNet(a, n)) return { name, net: n, plen: +n.split('/')[1] };
@@ -114,7 +118,7 @@ LESSON({
         const k = ipKind(a);
         return { ok: true, kind: k.name, plen: k.plen, net: k.net, bits: bitsOf(a).join('.') };
       },
-      cap: (s) => (!s.ok ? 'Type four numbers from 0 to 255 separated by dots.' : s.plen ? `**${s.kind}**: the first ${s.plen} bits (highlighted) match the block ${s.net}, written as a [[cidr]].` : `**${s.kind}**. Not in any private or reserved block.`),
+      cap: (s) => (!s.ok ? 'Type four numbers from 0 to 255 separated by dots.' : s.plen ? `**${s.kind}**: the first ${s.plen} bits (highlighted) match the block ${s.net}, written as a [[cidr]].` : `**${s.kind}**. Not in any of the private or reserved blocks listed here.`),
       draw: (f, s) => {
         const a = String(s.ip || '').trim(), ok = validIp(a), oct = ok ? a.split('.') : ['?', '?', '?', '?'], bits = ok ? bitsOf(a) : ['????????', '????????', '????????', '????????'];
         const cwid = 17, og = 18, W = 16 * cwid + og, rowH = 52;
@@ -143,6 +147,9 @@ RANGES = {
     "shared carrier NAT (RFC 6598)": ["100.64.0.0/10"],
     "documentation (RFC 5737)": ["192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24"],
     "loopback": ["127.0.0.0/8"],
+    "link-local (RFC 3927)": ["169.254.0.0/16"],
+    "multicast": ["224.0.0.0/4"],
+    "reserved": ["0.0.0.0/8", "240.0.0.0/4"],
 }
 
 def kind(addr):
@@ -157,7 +164,7 @@ print(kind(addr))      # ${validIp(a) ? s.kind : ipKind('10.20.4.118').name}
 print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
 # ${validIp(a) ? s.bits : bitsOf('10.20.4.118').join('.')}`;
         },
-        hl: [16, 17],
+        hl: [19, 20],
       },
       note: 'Addresses in 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24 are reserved for documentation[^rfc5737]; this course uses them for made-up internet hosts. IPv6 addresses are 128 bits[^rfc8200], written in hexadecimal such as 2001:db8::1, with the same idea of a fixed prefix.',
     });
@@ -168,7 +175,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       title: 'Ports a Windows file server listens on (example)',
       state: { p: 1 },
       cap: (s) => `Port **${LISTEN[s.p][0]}** (${LISTEN[s.p][1]}): ${LISTEN[s.p][2]}. Anyone who can reach this port can talk to this program.`,
-      draw: (f, s) => H([Node('server', 'File server', { sub: '10.20.2.20' }), V(LISTEN.map(([p, n, d], i) => Box([{ s: `${p}  ${n}`, mono: true }], { w: 150, cls: i === s.p ? 'acc' : '', set: ['p', i] })), { gap: 6 })], { gap: 24 }),
+      draw: (f, s) => H([Node('server', 'File server', { sub: '10.20.2.40' }), V(LISTEN.map(([p, n, d], i) => Box([{ s: `${p}  ${n}`, mono: true }], { w: 150, cls: i === s.p ? 'acc' : '', set: ['p', i] })), { gap: 6 })], { gap: 24 }),
       art: {
         title: 'Windows: netstat -ano (example)', lang: 'text',
         body: 'C:\\> netstat -ano | findstr LISTENING\n  TCP    0.0.0.0:135     0.0.0.0:0    LISTENING    1012\n  TCP    0.0.0.0:445     0.0.0.0:0    LISTENING    4\n  TCP    0.0.0.0:3389    0.0.0.0:0    LISTENING    1288\n  TCP    0.0.0.0:5985    0.0.0.0:0    LISTENING    4',
@@ -299,17 +306,17 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       draw: (f, s) => Grid(SRCS.map(([, n]) => n), DSTS.map(([, n]) => n.replace('Domain controller', 'DC').replace('Backup server', 'Backups')), SRCS.map(([a]) => DSTS.map(([b]) => { const d = decide(rulesOf(s.vendor), a, b, s.port); return { cls: d.a === 'allow' ? 'acc' : '', s: d.a === 'allow' ? 'yes' : '·' }; })), { cs: 34, cwd: 72 }),
       art: {
         title: 'The vendor rule as a FortiGate policy (example)', lang: 'text',
-        body: 'config firewall policy\n    edit 1\n        set name "vendor-support"\n        set srcintf "wan1"\n        set dstintf "internal"\n        set srcaddr "all"\n        set dstaddr "all"\n        set action accept\n        set service "RDP"\n        set schedule "always"\n    next\nend',
+        body: 'config firewall policy\n    edit 1\n        set name "vendor-support"\n        set srcintf "any"\n        set dstintf "any"\n        set srcaddr "all"\n        set dstaddr "all"\n        set action accept\n        set service "RDP"\n        set schedule "always"\n    next\nend',
         hl: (s) => (s.vendor ? [5, 6, 9] : []),
       },
       note: 'The vendor needed one server, from one address, for one afternoon. A narrow rule says exactly that: the vendor\'s source address, one destination, and a schedule that expires.',
     });
 
     const FWLOG = [
+      'date=2026-12-08 time=08:41:09 srcip=203.0.113.77 srcport=40112 dstip=10.20.2.10 dstport=3389 action="deny" policyid=5',
       'date=2026-12-08 time=09:14:02 srcip=10.20.4.118 srcport=51544 dstip=10.20.2.10 dstport=445 action="accept" policyid=4',
       'date=2026-12-08 time=09:20:37 srcip=10.20.4.118 srcport=51602 dstip=10.20.2.20 dstport=445 action="deny" policyid=5',
       'date=2026-12-08 time=11:02:15 srcip=10.20.9.5 srcport=50211 dstip=10.20.2.10 dstport=3389 action="accept" policyid=3',
-      'date=2026-12-08 time=23:41:09 srcip=203.0.113.77 srcport=40112 dstip=10.20.2.10 dstport=3389 action="deny" policyid=5',
       'date=2026-12-09 time=02:10:44 srcip=203.0.113.77 srcport=40119 dstip=10.20.2.30 dstport=3389 action="accept" policyid=1',
       'date=2026-12-09 time=02:10:46 srcip=198.51.100.66 srcport=61022 dstip=10.20.2.30 dstport=3389 action="accept" policyid=1',
       'date=2026-12-09 time=04:55:13 srcip=203.0.113.77 srcport=40377 dstip=10.20.2.10 dstport=445 action="deny" policyid=5',
@@ -323,7 +330,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       calc: (s) => ({ hits: FWLOG.filter((l) => l.includes(s.q || '')).length }),
       cap: '{hits} of 8 lines match. Try `srcip=203.0.113.77`, `deny` or `dstport=445`.',
       view: (f, s) => `<pre class="mono" style="margin:0;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere">${FWLOG.filter((l) => l.includes(s.q || '')).map(esc).join('\n') || 'no match'}</pre>`,
-      note: 'policyid=1 is the vendor rule; 5 is the final deny. The same address, 203.0.113.77, was denied at 23:41 and allowed three hours later, after the vendor rule was added.',
+      note: 'policyid=1 is the vendor rule; 5 is the final deny. The same address, 203.0.113.77, was denied at 08:41 on December 8, before the vendor rule was added at 09:00, and allowed at 02:10 the next night.',
     });
     st({
       text: 'A stateful [[firewall]] records each connection it allows and lets the replies back in, so malware that connects out from inside to its [[c2]] server needs no inbound rule; only outbound (egress) rules can stop it.',
@@ -409,7 +416,7 @@ print(".".join(format(b, "08b") for b in ipaddress.ip_address(addr).packed))
       nodes: {
         atk: { at: [0, 0], icon: 'attacker', label: 'Attacker', sub: '203.0.113.77', cls: 'acc' },
         vpn: { at: [1, 0], icon: 'vpn', label: 'VPN gateway', sub: 'gives 10.20.250.14', cls: f >= 1 ? 'acc' : '' },
-        fs: { at: [1, 1], icon: 'server', label: 'File server', sub: '10.20.2.20', cls: f >= 2 ? 'acc' : '' },
+        fs: { at: [1, 1], icon: 'server', label: 'File server', sub: '10.20.2.40', cls: f >= 2 ? 'acc' : '' },
         dc: { at: [0, 1], icon: 'server', label: 'Domain controller', sub: '10.20.2.10', cls: f >= 3 ? 'acc' : '' },
       },
       links: [
@@ -600,7 +607,7 @@ print(reach)  # [${reach.map((x) => `'${x}'`).join(', ')}]`;
         const e = Math.round(entropy(label) * 100) / 100, len = label.length, flag = len >= 20 && e >= 3;
         return { label, len, bits: e, verdict: flag ? 'flag for review: long and random-looking' : 'looks ordinary' };
       },
-      cap: 'First label: {len} characters, {bits} bits per character. **{verdict}**. Content-delivery names such as d3k2x9q7v1m8p4.cloudfront.net also look random, so a rule like this needs an allow list.',
+      cap: 'First label: {len} characters, {bits} bits per character. **{verdict}**. Content-delivery and cloud names can also have long random-looking first labels, so a rule like this needs an allow list.',
       draw: (f, s) => V([
         Scale({ min: 0, max: 5, width: 360, bands: [{ from: 0, to: 3, label: 'ordinary' }, { from: 3, to: 5, label: 'random (≥ 3 bits)', cls: 'acc' }], marks: [{ v: Math.min(5, s.bits), label: `entropy ${s.bits}` }], ticks: [0, 1, 2, 3, 4, 5] }),
         Scale({ min: 0, max: 63, width: 360, bands: [{ from: 0, to: 20, label: 'short' }, { from: 20, to: 63, label: 'long (≥ 20 characters)', cls: 'acc' }], marks: [{ v: Math.min(63, s.len), label: `length ${s.len}` }], ticks: [0, 20, 40, 63] }),
@@ -714,10 +721,10 @@ print(len(label), bits, len(label) >= MIN_LEN and bits >= MIN_BITS)
     const PSTATE = {
       open: { m: [{ a: 0, b: 1, label: 'SYN' }, { a: 1, b: 0, label: 'SYN-ACK', ret: true }, { a: 0, b: 1, label: 'RST (scanner hangs up)' }], out: '443/tcp   open      https', cap: 'A program is listening: the target answers SYN-ACK. The scanner sends RST instead of completing the handshake.' },
       closed: { m: [{ a: 0, b: 1, label: 'SYN' }, { a: 1, b: 0, label: 'RST-ACK', ret: true }], out: '3389/tcp  closed    ms-wbt-server', cap: 'The machine is reachable but nothing listens on the port, so its operating system answers RST.' },
-      filtered: { m: [{ a: 0, b: 1, label: 'SYN' }, { a: 0, b: 1, label: 'SYN (retry)' }, { a: 0, b: 0, self: 'no answer: timeout' }], out: '22/tcp    filtered  ssh', cap: 'A firewall dropped the probe. Silence tells the scanner almost nothing, which is why dropping beats rejecting at the edge[^nmap].' },
+      filtered: { m: [{ a: 0, b: 1, label: 'SYN' }, { a: 0, b: 1, label: 'SYN (retry)' }, { a: 0, b: 0, self: 'no answer: timeout' }], out: '22/tcp    filtered  ssh', cap: 'A firewall dropped the probe. Silence tells the scanner little and forces it to retry, which slows the scan dramatically[^nmap].' },
     };
     st({
-      text: 'A port scanner sends a SYN to each port and reads the reply: SYN-ACK means open, RST means closed, and silence means a firewall dropped the probe[^nmap]; pick a port.',
+      text: 'A port scanner sends a SYN to each port and reads the reply: SYN-ACK means open, RST means closed, and silence means a firewall dropped the probe[^nmaptech]; pick a port.',
       title: 'What nmap concludes from each reply',
       state: { ps: 'open' },
       controls: [{ k: 'ps', type: 'choice', label: 'Target port', options: [['open', '443 (web server)'], ['closed', '3389 (nothing listening)'], ['filtered', '22 (firewall drops)']] }],
@@ -783,7 +790,7 @@ print(len(label), bits, len(label) >= MIN_LEN and bits >= MIN_BITS)
       draw: (f, s) => Table([['What', 'Visible?'], ...SEE.map((w, i) => [w, { s: s.vis[i] ? 'yes' : 'no', cls: s.vis[i] ? 'blu' : 'acc', b: true }])], { colW: [260, 90] }),
       art: {
         title: 'The request, as this vantage point sees it (example)', lang: 'text',
-        body: (s) => (s.who === 'sensor' ? 'TLS application data, 517 bytes, encrypted' : 'GET /login?next=%2Fcases HTTP/1.1\nHost: portal.alder-county.example\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)\nCookie: session=8f2c51e0a97b44d1'),
+        body: (s) => (s.who === 'sensor' ? 'TLS application data, 412 bytes, encrypted' : 'GET /login?next=%2Fcases HTTP/1.1\nHost: portal.alder-county.example\nUser-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)\nCookie: session=8f2c51e0a97b44d1'),
       },
       note: 'A web server behind NAT or a proxy logs the address of the device in front of it, not the client\'s. Many proxies pass the original address in an X-Forwarded-For header.',
     });
@@ -801,10 +808,10 @@ print(len(label), bits, len(label) >= MIN_LEN and bits >= MIN_BITS)
       text: '[[nat]] lets many machines with private addresses share one public address: the firewall rewrites each outgoing packet\'s source address and port and keeps a table to send the replies back[^rfc3022].',
       title: 'One connection through NAT (example)',
       frames: [
-        { cap: 'The laptop sends from 10.20.4.118 port 51544. The private address cannot travel on the internet.', hl: [] },
+        { cap: 'The laptop sends from 10.20.4.118 port 51560. The private address cannot travel on the internet.', hl: [] },
         { cap: 'The firewall rewrites the source to its public address 198.51.100.20, port 40001, and records the pair in its table.', hl: [1] },
         { cap: 'The server sees and logs only 198.51.100.20 port 40001. So does any victim or partner who reports the traffic.', hl: [1] },
-        { cap: 'The reply comes back to 198.51.100.20:40001; the table sends it to 10.20.4.118:51544.', hl: [1] },
+        { cap: 'The reply comes back to 198.51.100.20:40001; the table sends it to 10.20.4.118:51560.', hl: [1] },
       ],
       draw: (f) => Net({
         nodes: {
@@ -813,15 +820,15 @@ print(len(label), bits, len(label) >= MIN_LEN and bits >= MIN_BITS)
           srv: { at: [0, 2], icon: 'server', label: 'Server', sub: '203.0.113.50:443', cls: f === 2 ? 'acc' : '' },
         },
         links: [
-          { a: 'lap', b: 'fw', label: f === 3 ? 'to 10.20.4.118:51544' : 'from 10.20.4.118:51544', cls: f === 0 || f === 3 ? 'acc' : '', pkt: f === 0 ? 0.6 : f === 3 ? 0.3 : null, both: f === 3 },
+          { a: 'lap', b: 'fw', label: f === 3 ? 'to 10.20.4.118:51560' : 'from 10.20.4.118:51560', cls: f === 0 || f === 3 ? 'acc' : '', pkt: f === 0 ? 0.6 : f === 3 ? 0.3 : null, both: f === 3 },
           { a: 'fw', b: 'srv', label: f === 3 ? 'to 198.51.100.20:40001' : 'from 198.51.100.20:40001', cls: f >= 1 ? 'acc' : '', pkt: f === 1 ? 0.3 : f === 2 ? 0.8 : f === 3 ? 0.2 : null, both: f === 3 },
         ],
       }, { cw: 330, rh: 124 }),
-      art: { title: 'NAT table on the firewall (example)', lang: 'text', body: 'inside                 outside                remote\n10.20.4.118:51544  <-> 198.51.100.20:40001 <-> 203.0.113.50:443\n10.20.4.51:62011   <-> 198.51.100.20:40002 <-> 192.0.2.80:443\n10.20.6.12:50440   <-> 198.51.100.20:40003 <-> 203.0.113.50:443' },
+      art: { title: 'NAT table on the firewall (example)', lang: 'text', body: 'inside                 outside                remote\n10.20.4.118:51560  <-> 198.51.100.20:40001 <-> 203.0.113.50:443\n10.20.4.51:62011   <-> 198.51.100.20:40002 <-> 192.0.2.80:443\n10.20.6.12:50440   <-> 198.51.100.20:40003 <-> 203.0.113.50:443' },
     });
 
     const NATLOG = [
-      ['22:04:51', '10.20.4.118', '51544', '40001', '203.0.113.50'],
+      ['22:04:51', '10.20.4.118', '51560', '40001', '203.0.113.50'],
       ['22:04:53', '10.20.4.51', '62011', '40002', '192.0.2.80'],
       ['22:04:58', '10.20.6.12', '50440', '40003', '203.0.113.50'],
       ['22:05:30', '10.20.7.9', '49822', '40007', '203.0.113.50'],

@@ -11,7 +11,7 @@ LESSON({
     'Draw the plant as [[zone|zones]] joined by [[conduit|conduits]], the only connections allowed between zones; each conduit you remove deletes every attack path that ran through it[^isa_qs].',
     'Remote access belongs behind one gateway with MFA and a [[jumphost|jump host]], opened only for approved work; the 2026 PLC advisory adds: never expose a controller directly, and keep Rockwell key switches in RUN[^aa26].',
     '[[insm|Passive monitoring]] watches a copy of plant traffic for program downloads, mode changes and writes from unexpected computers; only 13% of organizations in SANS\'s 2026 survey said they had full IT/OT visibility[^sans26].',
-    'Plan to run isolated: CISA and partners ask operators to be able to cut vital systems off from all other networks for 3 months, yet only 15% of SANS respondents can run critical operations by hand for more than 48 hours[^cif_iso][^sans26].',
+    'Plan to run isolated: CISA and partners ask operators to be able to cut vital systems off from all other networks for 3 months, yet only 15% of SANS respondents say they can run critical operations by hand for more than 48 hours[^cif_iso][^sans26].',
   ],
   defs: {
     ews: ['engineering workstation', 'computer', 'The computer engineers use to write, download and change PLC programs with the vendor\'s software, such as Rockwell Studio 5000. Whoever controls it can reprogram every controller it reaches.'],
@@ -47,7 +47,8 @@ LESSON({
     fridge_fs: { t: 'US agencies warn attackers are targeting refrigeration systems that protect food and medicine', by: 'Help Net Security', d: '2026-11-06', u: 'https://www.helpnetsecurity.com/2026/11/06/cyberattacks-refrigeration-systems-cisa-fbi/' },
     bc_turntag: { t: 'New TurnTag ICS malware changed settings in attacks on water utilities', by: 'BleepingComputer', d: '2026-12-10', u: 'https://www.bleepingcomputer.com/news/security/new-turntag-ics-malware-changed-settings-in-attacks-on-water-utilities/' },
     senat: { t: '« Des défauts de sécurisation élémentaire et des mots de passe faibles » ont permis la cyberattaque contre les frigos de supermarchés (ANSSI director\'s Senate testimony)', by: 'Public Sénat', d: '2026-10-21', u: 'https://www.publicsenat.fr/actualites/politique/des-defauts-de-securisation-elementaire-et-des-mots-de-passe-faibles-ont-permis-la-cyberattaque-contre-les-frigos-de-supermarches' },
-    aa23: { t: 'IRGC-Affiliated Cyber Actors Exploit PLCs in Multiple Sectors, Including US Water and Wastewater Systems Facilities (AA23-335A)', by: 'FBI, CISA, NSA, EPA, INCD', d: '2023-12-01', u: 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a' },
+    unitronics: { t: 'Exploitation of Unitronics PLCs used in Water and Wastewater Systems', by: 'CISA', d: '2023-11-28', u: 'https://www.cisa.gov/news-events/alerts/2023/11/28/exploitation-unitronics-plcs-used-water-and-wastewater-systems' },
+    cbs_aliq: { t: 'Pennsylvania lawmakers call for action after cyberattack on Aliquippa water system', by: 'CBS Pittsburgh (KDKA)', d: '2023-11-29', u: 'https://www.cbsnews.com/pittsburgh/news/pennsylvania-lawmakers-action-cyberattack-aliquippa-water-system/' },
     certpl: { t: 'Energy Sector Incident Report – 29 December 2025', by: 'CERT Polska', d: '2026-01-30', u: 'https://cert.pl/en/posts/2026/01/incident-report-energy-sector-2025/' },
     carmakal: { t: 'Testimony of Charles Carmakal, Mandiant, House Homeland Security Committee', by: 'US House of Representatives', d: '2021-06-09', u: 'https://docs.house.gov/meetings/HM/HM00/20210609/112689/HHRG-117-HM00-Wstate-CarmakalC-20210609.pdf' },
     blount: { t: 'Testimony of Joseph Blount, CEO, Colonial Pipeline Company, Senate Homeland Security and Governmental Affairs Committee', by: 'US Senate', d: '2021-06-08', u: 'https://www.hsgac.senate.gov/wp-content/uploads/imo/media/doc/Testimony-Blount-2021-06-08.pdf' },
@@ -59,16 +60,16 @@ LESSON({
     ch('Five controls first');
     const CTRL = [['internet', 'Off the internet', 'Internet'], ['pw', 'No default passwords', 'Passwords'], ['mfa', 'MFA on remote access', 'MFA'], ['seg', 'Office and plant separated', 'Separated'], ['manual', 'Practiced manual operation', 'Manual']];
     const INC = [
-      { name: 'US water utilities, Jul 2026', short: 'US water, 2026', stop: ['internet'], limit: ['manual'], src: ['bc_turntag'], how: 'scripted commands went straight to PLCs that answered from the internet; utilities that lost control ran by hand' },
+      { name: 'US water utilities, Jul 2026', short: 'US water, 2026', stop: ['internet'], limit: ['manual'], src: ['bc_turntag'], how: 'scripted commands went straight to PLCs that answered from the internet; utilities that lost pressure ran by hand' },
       { name: 'French supermarkets, Oct 2026', short: 'French fridges, 2026', stop: ['internet', 'pw'], limit: [], src: ['senat'], how: 'refrigeration controllers sat directly on the internet behind weak passwords' },
-      { name: 'Aliquippa, Pennsylvania, 2023', short: 'Aliquippa, 2023', stop: ['internet', 'pw'], limit: ['manual'], src: ['aa23'], how: 'an internet-facing PLC still had its default password; the booster station ran by hand' },
-      { name: 'Polish wind and solar, 2025', short: 'Poland, 2025', stop: ['mfa'], limit: ['pw'], src: ['certpl'], how: 'VPN logins without a second factor, then RTU accounts named "Default"' },
+      { name: 'Aliquippa, Pennsylvania, 2023', short: 'Aliquippa, 2023', stop: ['internet', 'pw'], limit: ['manual'], src: ['cbs_aliq', 'unitronics'], how: 'an internet-facing PLC with weak password security, CISA said, warning against the default "1111"; the authority switched to manual operation' },
+      { name: 'Polish wind and solar, 2025', short: 'Poland, 2025', stop: [], limit: ['mfa', 'pw'], src: ['certpl'], how: 'FortiGate VPNs accepted logins without a second factor, but the logs could not show how the attackers got in; then RTU accounts named "Default"' },
       { name: 'Colonial Pipeline, 2021', short: 'Colonial, 2021', stop: ['mfa'], limit: ['seg', 'manual'], src: ['carmakal', 'blount'], how: 'a VPN profile with only a password; the pipeline stopped because spread to the control network could not be ruled out' },
-      { name: 'Ukraine grid, 2015', short: 'Ukraine, 2015', stop: ['mfa'], limit: ['seg', 'manual'], src: ['ua15'], how: 'stolen VPN passwords, then the operators\' own software; crews restored power by hand' },
+      { name: 'Ukraine grid, 2015', short: 'Ukraine, 2015', stop: ['mfa'], limit: ['seg', 'manual'], src: ['ua15'], how: 'legitimate credentials obtained beforehand and used over VPN, then the operators\' own software; scheduled backup-power outages to hinder restoration' },
     ];
     const blocked = (s, x) => x.stop.some((c) => s[c]);
     st({
-      text: 'Five controls would have blocked the way in for each of these six incidents: switch them off and on to see which incidents each one covers. The columns are the five mitigations that CISA, FBI, EPA and DOE published in May 2025[^cisa_pm].',
+      text: 'Five controls would have blocked the documented way in for five of these six incidents; in Poland the logs could not show the way in. Switch the controls off and on to see which incidents each one covers. The columns are the five mitigations that CISA, FBI, EPA and DOE published in May 2025[^cisa_pm].',
       title: 'Which control blocks each incident\'s way in (this course\'s reading of the incident reports)',
       state: { internet: true, pw: true, mfa: true, seg: true, manual: true, i: 0 },
       controls: CTRL.map(([k, label]) => ({ k, type: 'toggle', label })),
@@ -81,21 +82,21 @@ LESSON({
       })))), { colW: [124, 60, 66, 52, 66, 56], size: 12 }),
       art: {
         title: 'The same check in Python (stops = would have blocked the documented way in)', lang: 'py',
-        body: (s) => { const kv = CTRL.map(([k]) => `"${k}": ${s[k] ? 'True' : 'False'}`); return `on = {${kv.slice(0, 3).join(', ')},\n      ${kv.slice(3).join(', ')}}\nstops = {\n${INC.map((x) => `    "${x.short.split(',')[0]}": ${JSON.stringify(x.stop)},`).join('\n')}\n}\nmissed = [i for i, need in stops.items()\n          if not any(on[c] for c in need)]\nprint(6 - len(missed), "of 6 blocked")   # ${s.nb} of 6 blocked\nprint(missed)   # [${INC.filter((x) => !blocked(s, x)).map((x) => `'${x.short.split(',')[0]}'`).join(', ')}]`; },
+        body: (s) => { const kv = CTRL.map(([k]) => `"${k}": ${s[k] ? 'True' : 'False'}`); return `on = {${kv.slice(0, 3).join(', ')},\n      ${kv.slice(3).join(', ')}}\nstops = {\n${INC.map((x) => `    "${x.short.split(',')[0]}": ${JSON.stringify(x.stop)},`).join('\n')}\n}\nmissed = [i for i, need in stops.items()\n          if not any(on[c] for c in need)]\nprint(6 - len(missed), "of 6")   # ${s.nb} of 6\nprint(missed)   # [${INC.filter((x) => !blocked(s, x)).map((x) => `'${x.short.split(',')[0]}'`).join(', ')}]`; },
         hl: (s) => [0, 1],
       },
-      note: '"Stops" means the control would have blocked the way in that the incident report describes; "limits" means it would have reduced the harm. Manual operation stops nothing but keeps service running. Sources: US water[^bc_turntag]; France[^senat]; Aliquippa[^aa23]; Poland[^certpl]; Colonial[^carmakal][^blount]; Ukraine[^ua15].',
+      note: '"Stops" means the control would have blocked the way in that the incident report describes; "limits" means it would have reduced the harm. Manual operation stops nothing but keeps service running. Sources: US water[^bc_turntag]; France[^senat]; Aliquippa[^cbs_aliq][^unitronics]; Poland[^certpl]; Colonial[^carmakal][^blount]; Ukraine[^ua15].',
     });
 
     const IMM = [
-      { s: 'Disconnect the PLC from the public-facing internet.', why: 'Removes the route used by the July 2026 attacks, where scripts wrote to controllers that answered from the internet.' },
+      { s: 'Disconnect the PLC from the public-facing internet.', why: 'Removes the route the advisory describes: actors on leased, third-party hosted infrastructure connecting straight to internet-facing PLCs with the vendors\' programming software.' },
       { s: 'Allow remote access only through a secure gateway (jump host) that brokers the connection.', why: 'One gateway can enforce MFA and log every session, even for a PLC that supports neither.' },
-      { s: 'Secure cellular modems: strong authentication, updates, logs; consider private networks.', why: 'The advisory reports actors installing Dropbear SSH on modems at field sites to keep access.' },
+      { s: 'Secure cellular modems: strong authentication, updates, logs; consider private networks.', why: 'The advisory reports actors deploying Dropbear SSH on victim modems to gain remote access through port 22.' },
       { s: 'Allow only expected control-system devices to talk to each PLC (firewall rules or ACLs).', why: 'Blocks hosting-provider addresses and any computer that has no business programming the controller.' },
       { s: 'Put the physical mode switch in RUN, after validating the project file.', why: 'RUN refuses program downloads; validate first, because switching to RUN locks in whatever program is loaded.' },
     ];
     st({
-      text: 'Advisory AA26-097A, written after Iranian-affiliated actors reprogrammed internet-facing PLCs in 2026, lists five immediate steps, each closing a specific way in[^aa26]. Click a step to see which.',
+      text: 'AA26-097A, written after Iranian-affiliated actors reprogrammed internet-facing PLCs, lists four immediate steps: take PLCs off the internet, control network access to them, put mode switches in RUN, and turn on software programming protection[^aa26]. The five lines below break out the first three; click one.',
       title: 'AA26-097A, "Immediate steps to prevent the attack" (paraphrased; click a line)',
       state: { r: 0 },
       cap: (s) => `${IMM[s.r].why}[^aa26]`,
@@ -124,15 +125,15 @@ LESSON({
     });
 
     const PWD = [
-      ['Aliquippa water, 2023', 'Unitronics PLC on the internet, default password "1111"', 'aa23'],
+      ['Aliquippa water, 2023', 'Unitronics PLC on the internet; CISA warned against its default password "1111"', 'unitronics][^cbs_aliq'],
       ['Polish wind and solar, 2025', 'RTU web interface with an account named "Default"', 'certpl'],
       ['French supermarkets, 2026', 'Refrigeration controllers with weak passwords', 'senat'],
     ];
     st({
-      text: 'Default and weak passwords turn exposure into control: in three recent incidents, the attackers logged in with a password the vendor shipped or one anyone could guess.',
-      title: 'The password each attacker used',
+      text: 'Default accounts and weak passwords turn exposure into control: in three recent incidents, investigators pointed to a vendor default account or password, or to a password anyone could guess.',
+      title: 'The account or password weakness in each incident',
       frames: PWD.map((p) => ({ cap: `${p[0]}: ${p[1]}[^${p[2]}].` })),
-      draw: (f) => Table([['Incident', 'What let the attacker in']].concat(PWD.map((p) => [p[0], p[1]])), { colW: [170, 250], hi: { [f + 1]: 'acc' }, size: 12 }),
+      draw: (f) => Table([['Incident', 'Weakness investigators named']].concat(PWD.map((p) => [p[0], p[1]])), { colW: [170, 250], hi: { [f + 1]: 'acc' }, size: 12 }),
       art: {
         title: 'Find vendor default accounts in an asset inventory (Python; example records)', lang: 'py',
         body: 'vendor_defaults = {"admin", "Default", "guest", "user"}\ninventory = [\n    {"asset": "PS03-PLC", "accounts": ["opsadmin"]},\n    {"asset": "PS05-RTU", "accounts": ["Default", "ops"]},\n    {"asset": "WTP1-HMI2", "accounts": ["admin", "operator"]},\n]\nfor a in inventory:\n    hits = sorted(set(a["accounts"]) & vendor_defaults)\n    if hits:\n        print(a["asset"], "still has:", ", ".join(hits))\n# PS05-RTU still has: Default\n# WTP1-HMI2 still has: admin',
@@ -141,10 +142,10 @@ LESSON({
       note: 'An inventory that records user accounts per device, one of CISA\'s 14 high-priority attributes, makes this check possible[^cisa_inv].',
     });
     q({
-      q: 'In July 2026, wave 1 locked water utility operators out of their PLCs. Which of the five controls kept water flowing at the utilities that were hit?',
+      q: 'In July 2026, wave 1 tried to lock water utility operators out of their PLCs. Which of the five controls kept water flowing at the utilities that were hit?',
       choices: ['MFA on remote access', 'Practiced manual operation', 'Separating office and plant networks'],
       a: 1,
-      why: 'Utilities that lost control of their PLCs switched to manual operation and issued boil-water advisories where pressure dropped[^bc_turntag]. The other controls prevent an intrusion; manual operation keeps service going once one has happened.',
+      why: 'Utilities that lost system pressure switched to manual operation, and some issued boil-water advisories[^bc_turntag]. The other controls prevent an intrusion; manual operation keeps service going once one has happened.',
       hints: ['The attackers did not use remote access; they wrote to PLCs that answered from the internet.', '', 'The attackers never touched the office network.'],
     });
 
@@ -418,7 +419,7 @@ LESSON({
         body: (s) => `events = [\n${EVT.map((e) => `    ("${e[0]}", "${e[1]}", "${e[2]}"),`).join('\n')}\n]\nHMIS = {"10.1.0.21"}\nENGINEERING = ${s.strict ? 'set()' : '{"10.1.0.31"}'}${s.strict ? '            # alert on every download' : ''}\nWATCH_WRITES = ${s.writes ? 'True' : 'False'}\nfor t, src, fn in events:\n    if fn in ("Program Download", "Change Mode") and src not in ENGINEERING:\n        print("ALERT", t, src, fn)\n    elif fn == "Write Tag" and WATCH_WRITES and src not in HMIS:\n        print("ALERT", t, src, fn)\n${alerts(s).map((e) => `# ALERT ${e[0]} ${e[1]} ${e[2]}`).join('\n')}`,
         hl: (s) => [8, 9],
       },
-      note: 'A program download from the EWS can still be malicious, as in AA26-097A, where actors used the vendors\' engineering software. Matching each download to an approved change ticket closes that gap.',
+      note: 'Vendor engineering software proves nothing about who is using it: in AA26-097A, actors ran it from leased infrastructure, and an attacker on the EWS could do the same. Matching each download to an approved change ticket closes that gap.',
     });
 
     const INV = [
@@ -634,11 +635,11 @@ LESSON({
       ['Response', 'ICS incident response plan', 'Practice manual operation'],
     ];
     st({
-      text: 'Two five-item lists set out OT defense priorities: the SANS five ICS critical controls (Lee and Conway, 2022) and CISA\'s five primary mitigations (2025). Both cover architecture and remote access; SANS adds monitoring and vulnerability management, and CISA adds passwords and manual operation[^sans5][^cisa_pm].',
+      text: 'Two five-item lists set OT defense priorities: the SANS five ICS critical controls (Lee and Conway) and CISA\'s five primary mitigations (2025). Both cover architecture and remote access; SANS adds incident response planning, monitoring and vulnerability management, CISA default passwords and manual operation[^sans5][^cisa_pm].',
       title: 'SANS five and CISA five side by side',
       state: { r: 3 },
       cap: (s) => ['Both lists start with the network: SANS asks for an architecture that supports visibility and enforcement; CISA names the two moves that matter most.', 'Both lists require remote access with MFA and tight control.', 'CISA lists default passwords separately because recent attacks used them.', 'SANS treats monitoring as its own control; CISA\'s list answers attacks on internet-connected OT that use "simple, repeatable, and scalable toolsets"[^cisa_pm].', 'SANS prioritizes fixes by risk to operations, since many OT systems cannot be patched quickly.', 'SANS asks for an ICS-specific response plan; CISA asks operators to practice running by hand.'][s.r],
-      draw: (f, s) => Table([['Topic', 'SANS five (2022)', 'CISA five (2025)']].concat(CMP.map((r, i) => r.map((c) => ({ s: c, set: ['r', i], cls: c.startsWith('(') ? 'off' : '' })))), { colW: [92, 150, 170], hi: { [s.r + 1]: 'blu' }, size: 12 }),
+      draw: (f, s) => Table([['Topic', 'SANS five', 'CISA five (2025)']].concat(CMP.map((r, i) => r.map((c) => ({ s: c, set: ['r', i], cls: c.startsWith('(') ? 'off' : '' })))), { colW: [92, 150, 170], hi: { [s.r + 1]: 'blu' }, size: 12 }),
     });
 
     const SLS = [
@@ -654,7 +655,7 @@ LESSON({
       controls: [{ k: 'sl', type: 'range', min: 1, max: 4, step: 1, label: 'Target security level', fmt: (v) => 'SL ' + v }],
       cap: (s) => `**SL ${s.sl}** example: ${SLS[s.sl - 1][2]}.`,
       draw: (f, s) => Table([['Level', 'Protects against']].concat(SLS.map((r) => [r[0], r[1]])), { colW: [60, 360], hi: { [s.sl]: 'blu' }, size: 12 }),
-      art: { title: 'The seven foundational requirements (FR) behind each level', lang: 'text', body: 'FR 1  Identification and authentication control\nFR 2  Use control\nFR 3  System integrity\nFR 4  Data confidentiality\nFR 5  Restricted data flow\nFR 6  Timely response to events\nFR 7  Resource availability\n\nA zone\'s security level is a vector: one level per FR.' },
+      art: { title: 'The seven foundational requirements (FR) behind each level', lang: 'text', body: 'FR 1  Identification and authentication control\nFR 2  Use control\nFR 3  System integrity\nFR 4  Data confidentiality\nFR 5  Restricted data flow\nFR 6  Timely response to events\nFR 7  Resource availability' },
       note: 'The standard distinguishes the target level (SL-T, from the risk assessment), the capability of a product (SL-C) and the level achieved in operation (SL-A)[^isa_qs].',
     });
 
@@ -667,7 +668,7 @@ LESSON({
       { t: 'Jul 28, 2026', s: 'Advice for isolating vital systems', sub: 'Target: 3 months isolated while serving.', src: 'cif_iso' },
       { t: 'Aug 10, 2026', s: 'FERC approves NERC CIP-015-2', sub: 'Monitoring inside power-grid networks expands.', src: 'dragos_cip' },
       { t: 'Sep 21, 2026', s: 'NIST SP 800-82r4 draft', sub: 'Adds water, maritime and rail; built on CSF 2.0.', src: 'nist82' },
-      { t: 'Nov 5, 2026', s: 'Refrigeration and cold chain fact sheet', sub: 'After the French supermarket attacks.', src: 'fridge_fs' },
+      { t: 'Nov 5, 2026', s: 'Refrigeration and cold chain advisory', sub: 'CISA, FBI, HHS, USDA and DOT, after the European supermarket attacks.', src: 'fridge_fs' },
     ];
     st({
       text: 'US and allied OT guidance from 2025 to 2026 moved from basic hygiene to planning for a crisis or conflict: inventory, connectivity, then isolation and recovery. Click an item to see what it added.',
@@ -681,11 +682,11 @@ LESSON({
     const CIP = [
       { t: 'Oct 1, 2028', s: 'CIP-015-1 enforceable', sub: 'High and medium impact systems at control centers' },
       { t: 'Oct 1, 2029', s: 'CIP-015-2 phase 1', sub: 'Adds access-control, physical-security and supporting systems at control centers' },
-      { t: 'Oct 1, 2030', s: 'CIP-015-2 phase 2a', sub: 'Remaining medium impact systems and engineering workstations' },
+      { t: 'Oct 1, 2030', s: 'CIP-015-2 phase 2a', sub: 'Remaining medium impact systems, plus protected cyber assets such as engineering workstations and supporting systems' },
       { t: 'Oct 1, 2031', s: 'CIP-015-2 fully enforceable', sub: 'Access-control and physical-security systems at all medium impact sites' },
     ];
     st({
-      text: 'Grid operators must monitor inside their networks: [[nercip]] standard CIP-015 applies from October 1, 2028, expanding through 2031[^dragos_cip]. Water has no such rule; federal law only requires larger systems to assess risk and plan responses[^crs_water].',
+      text: 'Grid operators will have to monitor inside their networks: [[nercip]] standard CIP-015 applies from October 1, 2028, expanding through 2031[^dragos_cip]. Water has no such rule; federal law only requires larger systems to assess risk and plan responses[^crs_water].',
       title: 'NERC CIP-015 internal network security monitoring: enforcement dates',
       frames: CIP.map((c) => ({ cap: `${c.t}: ${c.s}. ${c.sub}[^dragos_cip].` })),
       draw: (f) => Timeline(CIP.map((c, i) => ({ t: c.t, s: c.s, sub: i === f ? c.sub : null })), { on: f, upto: f, width: 420 }),

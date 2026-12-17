@@ -8,11 +8,11 @@ LESSON({
   summary: 'How the ransomware business splits the money, how the encryption locks files, which backups survive, how long recovery takes, and what federal guidance says about paying.',
   keyPoints: [
     'Ransomware is a business with separate jobs: [[iab|access brokers]] sell a way in, [[affiliate|affiliates]] break in and extort, and developers rent out the encryptor for a share of each ransom (20% for LockBit)[^lockbit].',
-    'Most attackers copy data out before encrypting ([[dblx]]), so restoring from backup ends the outage but not the threat to publish: data theft was confirmed in 345 of 353 publicly reported attacks in Q3 2026[^blackfog].',
-    'Encryptors such as Akira\'s lock files with a fast cipher and lock the cipher\'s keys with the attacker\'s public key, so without the private key or a backup the files stay locked[^cisaakira].',
-    'Attackers go after backups (99% of state and local government victims in a 2024 survey said they tried), so only [[immutable]], offline or separately managed copies survive, and only a tested restore proves they work[^sophosbk].',
+    'Most attackers copy data out before encrypting ([[dblx]]), so restoring from backup ends the outage but not the threat to publish: BlackFog found confirmed data theft in 345 of the 353 attacks publicly reported in Q3 2026[^blackfog].',
+    'Encryptors such as Akira\'s lock files with a fast cipher and lock the cipher\'s keys with the attacker\'s public key, so unless the encryptor has a flaw, the files stay locked without the private key or a backup[^cisaakira].',
+    'Attackers go after backups (99% of state and local government victims in a 2024 Sophos survey said they tried), so keep at least one copy that is [[immutable|immutable]], offline or managed with separate credentials, and only a tested restore proves it works[^sophosbk][^cisaguide].',
     'The US government strongly discourages paying: paying a sanctioned person can violate [[ofac]] rules even unknowingly, and paying does not guarantee a working key or deletion of stolen data[^ofac][^cisaguide].',
-    'Counts of victims on [[leaksite|leak sites]] are claims: for every attack publicly reported in Q3 2026, BlackFog counted more than seven leak-site claims that no one had reported or verified[^blackfog].',
+    'Counts of victims on [[leaksite|leak sites]] are claims: for every attack publicly reported in Q3 2026, BlackFog counted more than seven leak-site claims that had not been publicly reported or independently verified[^blackfog].',
   ],
   defs: {
     raas: ['ransomware as a service', 'business model', 'An arrangement in which a developer writes the encryptor, runs the payment and leak sites, and rents them to affiliates who carry out attacks, in exchange for a share of each ransom. LockBit\'s developer took 20% of each payment.'],
@@ -35,6 +35,8 @@ LESSON({
     lockbit: { t: 'U.S. Charges Russian National with Developing and Operating LockBit Ransomware (and the indictment, United States v. Khoroshev)', by: 'US Department of Justice, District of New Jersey', d: '2024-05-07', u: 'https://www.justice.gov/usao-nj/pr/us-charges-russian-national-developing-and-operating-lockbit-ransomware' },
     blackfog: { t: 'BlackFog Q3 2026 Ransomware Report: Publicly disclosed ransomware attacks reach highest Q3 total on record', by: 'BlackFog', d: '2026-11-19', u: 'https://www.blackfog.com/blackfog-q3-2026-ransomware-report-press-release/' },
     coveware: { t: 'The Silent Ransom Group Leak Shows Why Paying for Silence Fails (Q3 2026 report)', by: 'Coveware by Veeam', d: '2026-10-28', u: 'https://coveware.com/2026/10/the-silent-ransom-group-leak-shows-why-paying-for-silence-fails/' },
+    bcavast: { t: 'Free Akira ransomware decryptor helps recover your files', by: 'BleepingComputer', d: '2023-06-30', u: 'https://www.bleepingcomputer.com/news/security/free-akira-ransomware-decryptor-helps-recover-your-files/' },
+    bcgpu: { t: 'New Akira ransomware decryptor cracks encryptions keys using GPUs', by: 'BleepingComputer', d: '2025-03-15', u: 'https://www.bleepingcomputer.com/news/security/gpu-powered-akira-ransomware-decryptor-released-on-github/' },
     cisaakira: { t: '#StopRansomware: Akira Ransomware (AA24-109A)', by: 'CISA, FBI and partners', d: '2025-11-13', u: 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-109a' },
     nbcba: { t: 'Hackers demanded millions in ransom, stole sensitive data from Bay Area cities', by: 'NBC Bay Area', d: '2026-11-24', u: 'https://www.nbcbayarea.com/news/local/hackers-stealing-millions-bay-area/4181424/' },
     europol: { t: 'Ransomware group \u2018Akira\u2019 targeted in global operation', by: 'Europol', d: '2026-12-14', u: 'https://www.europol.europa.eu/media-press/newsroom/news/ransomware-group-akira-targeted-in-global-operation' },
@@ -45,12 +47,12 @@ LESSON({
     sophosbk: { t: 'The impact of compromised backups on ransomware outcomes', by: 'Sophos', d: '2024-03-26', u: 'https://www.sophos.com/en-us/blog/the-impact-of-compromised-backups-on-ransomware-outcomes' },
     sophos26: { t: 'The State of Ransomware 2026', by: 'Sophos', d: '2026-07-15', u: 'https://assets.sophos.com/X24WTUEQ/at/jbww7pmb8n3gp99wr6hfq4/sophos-state-ransomware-report-2026.pdf' },
     veeam: { t: 'What is the 3-2-1 Backup Rule? (the 3-2-1-1-0 rule)', by: 'Veeam', d: '2026-07-03', u: 'https://www.veeam.com/blog/321-backup-rule.html' },
-    cisaguide: { t: '#StopRansomware Guide', by: 'CISA, MS-ISAC, NSA and FBI', d: '2023-05', u: 'https://www.cisa.gov/resources-tools/resources/stopransomware-guide' },
+    cisaguide: { t: '#StopRansomware Guide', by: 'CISA, MS-ISAC, NSA and FBI', d: '2023-10-19', u: 'https://www.cisa.gov/resources-tools/resources/stopransomware-guide' },
     ofac: { t: 'Updated Advisory on Potential Sanctions Risks for Facilitating Ransomware Payments', by: 'US Treasury, Office of Foreign Assets Control', d: '2021-09-21', u: 'https://ofac.treasury.gov/media/912981/download' },
     meritalk: { t: 'CISA Updates Cyber Incident Reporting Form as CIRCIA Rule Awaits White House Review', by: 'MeriTalk', d: '2026-11-11', u: 'https://www.meritalk.com/articles/cisa-updates-cyber-incident-reporting-form-as-circia-rule-awaits-white-house-review/' },
     checkpoint: { t: 'Ransomware Reaches Record Highs in Q3 2026 as the Threat Landscape Fragments', by: 'Check Point Research', d: '2026-11-18', u: 'https://blog.checkpoint.com/security/ransomware-reaches-record-highs-in-q3-2026-as-the-threat-landscape-fragments/' },
     bridewell: { t: 'The State of Ransomware Q3 2026', by: 'Bridewell (data from ransomware.live)', d: '2026-10-29', u: 'https://www.bridewell.com/insights/blogs/detail/the-state-of-ransomware-q3-2026' },
-    caloes: { t: 'Cal-CSIC Activities and Outcomes Report, 2021 to 2023 (report to the Legislature)', by: 'California Governor\'s Office of Emergency Services', d: '2024-02-01', u: 'https://www.caloes.ca.gov/wp-content/uploads/Legislative-Affiars/Documents/Cal-CSIC-Activities-and-Outcomes-Report.pdf' },
+    caloes: { t: 'Cal-CSIC Activities and Outcomes Report, 2021 to 2023 (report to the Legislature)', by: 'California Governor\'s Office of Emergency Services', d: '2024-05-15', u: 'https://www.caloes.ca.gov/wp-content/uploads/Legislative-Affiars/Documents/Cal-CSIC-Activities-and-Outcomes-Report.pdf' },
     nbc7: { t: 'Suspected cyberattack targets city of El Cajon', by: 'NBC 7 San Diego', d: '2026-11-23', u: 'https://www.nbcsandiego.com/news/local/suspected-cyberattack-targets-city-el-cajon/4105754/' },
     cbschi: { t: 'Cyberattack blamed for outages of Cook County\'s online court system, GIS mapping service', by: 'CBS News Chicago', d: '2026-12-02', u: 'https://www.cbsnews.com/chicago/news/cook-county-court-cyberattack-gis-mapping-service-ransomware/' },
     npm: { t: 'FBI investigating cyberattack on Omaha, Douglas County IT systems', by: 'Nebraska Public Media', d: '2026-12-15', u: 'https://nebraskapublicmedia.org/en/news/news-articles/fbi-investigating-cyberattack-on-omaha-douglas-county-it-systems/' },
@@ -129,12 +131,12 @@ LESSON({
 
     const STG = ['Log in with a stolen VPN password', 'Get a domain admin password', 'Copy files out', 'Delete backups', 'Encrypt servers', 'Leave a ransom note', 'List the victim on the leak site'];
     st({
-      text: 'Most attackers copy data out before they encrypt, so the victim faces two threats at once: locked servers and a public leak ([[dblx]])[^cisaakira].',
+      text: 'Most attackers copy data out before they encrypt, so the victim faces two threats at once: locked servers and a public leak ([[dblx]])[^blackfog][^cisaakira].',
       title: 'One intrusion at Alder County, stage by stage (example)',
       frames: [
-        { cap: 'Akira affiliates often log in through a VPN that does not require [[mfa]][^cisaakira].', hl: [0] },
+        { cap: 'Akira\'s attackers often log in through a VPN that does not require [[mfa]][^cisaakira].', hl: [0] },
         { cap: 'With a [[domainadmin]] password the attacker controls every server joined to the domain.', hl: [1] },
-        { cap: 'In one case, Akira affiliates started copying data out ([[exfil]]) just over two hours after getting in[^cisaakira].', hl: [2] },
+        { cap: 'In some incidents, Akira\'s attackers had copied data out ([[exfil]]) just over two hours after getting in[^cisaakira].', hl: [2] },
         { cap: 'Backups are deleted next, so the victim cannot simply restore.', hl: [3] },
         { cap: 'Encryption runs last, often at night or on a holiday, when fewer people are watching.', hl: [4] },
         { cap: 'A note in each folder gives a contact address. Akira\'s note does not state a price; the victim must make contact over Tor[^cisaakira].', hl: [5] },
@@ -146,7 +148,7 @@ LESSON({
 
     const LEVER = { 'false,false': 'One lever: the decryption key.', 'false,true': 'Two levers: the key and the threat to publish.', 'true,false': 'No lever: restore and rebuild.', 'true,true': 'One lever: the threat to publish the stolen data.' };
     st({
-      text: 'Restoring from backups takes away the attacker\'s first lever, the decryption key, but not the second, the stolen data: data theft was confirmed in 345 of 353 publicly reported attacks in Q3 2026[^blackfog].',
+      text: 'Restoring from backups takes away the attacker\'s first lever, the decryption key, but not the second, the stolen data: BlackFog found confirmed data theft in 345 of the 353 attacks publicly reported in Q3 2026[^blackfog].',
       title: 'What the attacker can still threaten',
       state: { bk: true, stolen: true },
       controls: [{ k: 'bk', type: 'toggle', label: 'Backups survived' }, { k: 'stolen', type: 'toggle', label: 'Data was stolen' }],
@@ -209,7 +211,7 @@ LESSON({
       { a: 2, self: 'k = unwrap(w)', left: true },
     ];
     st({
-      text: 'A typical encryptor gives each file its own random [[symkey]] and locks that key with the attacker\'s public key ([[wrap]]). Akira combines the ChaCha20 cipher with RSA this way[^cisaakira], so only a private key that never touches the victim\'s network can unlock the files.',
+      text: 'A typical encryptor gives each file its own random [[symkey]] and locks that key with the attacker\'s public key ([[wrap]]). Akira combines the ChaCha20 cipher with RSA this way[^cisaakira], so unless the encryptor is flawed, only the attacker\'s private key, which never touches the victim\'s network, can unlock the files.',
       title: 'Hybrid encryption, one step per frame (toy Python, standard library only)',
       frames: [
         { cap: 'Step 1: a fresh random key for this file only. Real encryptors use 256-bit keys.', hl: [14] },
@@ -221,7 +223,7 @@ LESSON({
       ],
       draw: (f) => Seq(LANES, MSGS, f, { gx: 150 }),
       art: { title: 'Key wrapping in 25 lines (prints False, then the original text)', lang: 'py', body: WRAP },
-      note: 'A teaching sketch, not malware: tiny primes, no padding, and a hash function in place of ChaCha20. It shows how the keys are handled, nothing more.',
+      note: 'A teaching sketch, not malware: tiny primes, no padding, and a hash function in place of ChaCha20. Akira\'s own encryptor has had flaws: Avast released a free decryptor for an early version in June 2023[^bcavast], and in March 2025 a researcher brute-forced file keys that the Linux version derived from timestamps[^bcgpu].',
     });
 
     st({
@@ -274,12 +276,12 @@ LESSON({
         { k: 'tb', type: 'range', min: 1, max: 50, step: 1, label: 'Data on the server', fmt: (v) => v + ' TB' },
       ],
       calc: (s) => { const full = s.tb * 1e6 / 500 / 3600, part = full * s.pct / 100, h = (x) => (x < 1 ? Math.round(x * 60) + ' minutes' : x.toFixed(1) + ' hours'); return { full, part, fullS: h(full), partS: h(part) }; },
-      cap: 'Akira\'s encryptor takes the percentage as a command-line option, `-n`[^cisaakira].',
+      cap: 'Earlier versions of Akira\'s encryptor took the percentage as a command-line option, `-n`[^cisaakira].',
       draw: (f, s) => V([
         Grid(['A file'], [], [[...Array(20).keys()].map((j) => ((j * s.pct) % 100 < s.pct ? 'ink' : ''))], { cs: 20 }),
         Bars([{ label: 'Whole files', v: s.full, text: s.fullS }, { label: `${s.pct}% of each`, v: s.part, text: s.partS, cls: 'acc' }], { max: 50 * 1e6 / 500 / 3600, width: 220 }),
       ], { gap: 14, align: 'left' }),
-      art: { title: 'Akira encryptor options, as listed in CISA advisory AA24-109A', lang: 'sh', body: '-p, --encryption_path      targeted file/folder paths\n-s, --share_file           targeted network drive path\n-n, --encryption_percent   percentage of encryption\n    --fork                 create a child process for encryption', hl: [2] },
+      art: { title: 'Options of earlier Akira encryptors, as listed in CISA advisory AA24-109A', lang: 'sh', body: '-p, --encryption_path      targeted file/folder paths\n-s, --share_file           targeted network drive path\n-n, --encryption_percent   percentage of encryption\n    --fork                 create a child process for encryption', hl: [2] },
     });
 
     const PLOG = [
@@ -323,7 +325,7 @@ LESSON({
         Bars([{ label: 'All sectors', v: 57, text: '57%', cls: 'acc' }], { max: 100, width: 200, title: 'Attempts that succeeded' }),
         Bars([{ label: 'Backups compromised', v: 67, text: '67%', cls: 'acc' }, { label: 'Backups intact', v: 36, text: '36%', cls: 'blu' }], { max: 100, width: 200, title: 'Victims who paid to get their data back' }),
       ], { gap: 16, align: 'left' }),
-      art: { title: '#StopRansomware Guide (CISA, MS-ISAC, NSA, FBI)', lang: 'text', body: 'Maintain offline, encrypted backups of critical data, and regularly test the availability and integrity of backups in a disaster recovery scenario [CPG 2.R]. Test backup procedures on a regular basis. It is important that backups are maintained offline, as many ransomware variants attempt to find and subsequently delete or encrypt accessible backups to make restoration impossible unless the ransom is paid.' },
+      art: { title: '#StopRansomware Guide (CISA, MS-ISAC, NSA, FBI)', lang: 'text', body: 'Maintain offline, encrypted backups of critical data, and regularly test the availability and integrity of backups in a disaster recovery scenario [CPG 2.R]. Test backup procedures on a regular basis. It is important that backups are maintained offline, as most ransomware actors attempt to find and subsequently delete or encrypt accessible backups to make restoration impossible unless the ransom is paid. Ransomware actors often hunt for and collect credentials stored in the targeted environment and use those credentials to attempt to access backup solutions; they also use publicly available exploits to target unpatched backup solutions.' },
     });
 
     const BKN = (f) => ({
@@ -344,12 +346,12 @@ LESSON({
       ],
     });
     st({
-      text: 'Backups fail when the attacker\'s stolen admin account can reach them: a backup server joined to the Windows domain accepts the same [[domainadmin]] login that the attacker already holds.',
+      text: 'Backups fail when the attacker\'s stolen admin account can reach them: a backup server joined to the Windows domain accepts the same [[domainadmin]] login that the attacker already holds. CISA warns that attackers hunt for stored credentials and use them to reach backup systems[^cisaguide].',
       title: 'How an attacker reaches the backups (example network)',
       frames: [
         { cap: 'A VPN login with a stolen password and no [[mfa]].', hl: [0] },
         { cap: 'Password dumping on a server gives the attacker a domain admin account.', hl: [1] },
-        { cap: 'The backup console accepts the same account. Akira affiliates have also exploited two [[vuln|vulnerabilities]] in Veeam backup servers, CVE-2023-27532 and CVE-2024-40711[^cisaakira].', hl: [2, 3] },
+        { cap: 'The backup console accepts the same account. Akira\'s attackers have also exploited two [[vuln|vulnerabilities]] in Veeam backup servers, CVE-2023-27532 and CVE-2024-40711[^cisaakira].', hl: [2, 3] },
         { cap: 'The attacker deletes the restore points and backup jobs, then the shadow copies on each server.', hl: [4, 5] },
         { cap: 'The servers are encrypted, and the cloud sync folder copies the encrypted files over the good ones, as CISA warns can happen[^cisaguide].', hl: [6] },
       ],
@@ -499,13 +501,13 @@ LESSON({
     });
 
     st({
-      text: 'In Q3 2026 the median ransom payment in Coveware\'s cases was $400,000 and the average $1,025,278; a few very large payments pull the average up[^coveware].',
+      text: 'In Q3 2026 the median ransom payment in Coveware\'s cases was $400,000 and the average $1,025,278[^coveware]. An average that far above the median means a smaller number of large payments raise it.',
       title: 'Ransom payments in 2026',
       draw: () => V([
         H([Stat('$400,000', 'median payment, Q3 2026 (Coveware)'), Stat('$1,025,278', 'average payment, Q3 2026 (Coveware)', { lw: 170 })], { gap: 30 }),
         H([Stat('48%', 'of victims whose data was encrypted paid (Sophos)', { cls: 'acc' }), Stat('90%', 'median payment as a share of the demand (Sophos)')], { gap: 30 }),
       ], { gap: 18 }),
-      cap: 'Sophos surveyed 2,158 organizations hit by ransomware in the previous 12 months; the median payment among them was $769,000[^sophos26].',
+      cap: 'Sophos surveyed 2,158 organizations hit by ransomware in the previous 12 months; among the 530 that paid and disclosed the amount, the median payment was $769,000[^sophos26].',
     });
 
     st({

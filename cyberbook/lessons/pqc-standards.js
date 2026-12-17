@@ -4,13 +4,13 @@ LESSON({
   track: 'pqc',
   title: 'The post-quantum standards',
   minutes: 40,
-  card: 'Learning With Errors with small numbers, then ML-KEM, ML-DSA, SLH-DSA and the hybrid key exchange already protecting most web traffic.',
+  card: 'Learning With Errors with small numbers, then ML-KEM, ML-DSA, SLH-DSA and the hybrid key exchange that browsers already use.',
   summary: 'What NIST standardized, the math under it worked by hand, how many bytes each algorithm adds to a connection, and which parts are not ready yet.',
   keyPoints: [
     'Three post-quantum standards are final, all published on August 13, 2024: [[mlkem]] ([[fips|FIPS]] 203) for agreeing on keys, and [[mldsa]] (FIPS 204) and [[slhdsa]] (FIPS 205) for signatures[^fips203][^fips204][^fips205]. [[nist]] recommends ML-KEM-768 as the default parameter set[^ir8547].',
     'ML-KEM and ML-DSA rest on [[lwe]]: equations modulo a number q with small secret noise added. The noise stops anyone from solving the equations, yet stays small enough that ML-KEM-768 decryption fails only about once in 2^{164.8} tries[^fips203].',
-    'Post-quantum keys and signatures are large. An ML-KEM-768 encapsulation key is 1,184 bytes against 32 bytes for an [[x25519]] key, and an ML-DSA-44 signature is 2,420 bytes against 64 bytes for Ed25519[^fips203][^fips204][^rfc8032].',
-    'Most browser traffic is already protected by the [[hybrid]] X25519MLKEM768, standardized in RFC 10024 (August 2026), which keeps a session secret as long as either X25519 or ML-KEM holds. About 73% of human HTTPS connections to Cloudflare used post-quantum key agreement in December 2026[^rfc10024][^radar].',
+    'Post-quantum keys and signatures are large. An ML-KEM-768 encapsulation key is 1,184 bytes against 32 bytes for an [[x25519]] key, and an ML-DSA-44 signature is 2,420 bytes against 64 bytes for Ed25519[^fips203][^rfc7748][^fips204][^rfc8032].',
+    'Nearly 73% of human HTTPS connections to Cloudflare used the [[hybrid]] X25519MLKEM768 in December 2026; standardized in RFC 10024 (August 2026), it keeps a session secret as long as either X25519 or ML-KEM holds[^radar][^rfc10024].',
     'Authentication has not moved yet: web connections still prove identity with classical certificates, Chrome expects [[mtc]] in early 2027, and NIST has not published the FN-DSA or HQC standards even as drafts[^radar][^chromeblog][^csrcfips].',
   ],
   defs: {
@@ -20,7 +20,7 @@ LESSON({
     modq: ['modulus', 'math', 'The number at which arithmetic wraps around, as on a clock. With modulus 97, 90 + 10 = 3. ML-KEM computes modulo q = 3329.'],
     kem: ['KEM', 'kind of algorithm', 'Key-encapsulation mechanism: three algorithms (KeyGen, Encaps, Decaps) that let two parties agree on a shared secret key. The receiver publishes an encapsulation key; the sender uses it to make a secret plus a ciphertext; only the receiver\'s decapsulation key recovers the secret from the ciphertext. ML-KEM is a KEM.'],
     mlkem: ['ML-KEM', 'algorithm', 'Module-Lattice-Based Key-Encapsulation Mechanism, standardized in FIPS 203 (August 2024) from the CRYSTALS-Kyber submission. Two parties use it to agree on a 32-byte shared secret. Parameter sets: ML-KEM-512, -768 (NIST\'s default) and -1024.'],
-    mldsa: ['ML-DSA', 'algorithm', 'Module-Lattice-Based Digital Signature Algorithm, standardized in FIPS 204 (August 2024) from CRYSTALS-Dilithium. The general-purpose post-quantum signature: an ML-DSA-44 signature is 2,420 bytes and its public key 1,312 bytes.'],
+    mldsa: ['ML-DSA', 'algorithm', 'Module-Lattice-Based Digital Signature Algorithm, standardized in FIPS 204 (August 2024) from CRYSTALS-Dilithium. NIST\'s primary post-quantum signature: an ML-DSA-44 signature is 2,420 bytes and its public key 1,312 bytes.'],
     slhdsa: ['SLH-DSA', 'algorithm', 'Stateless Hash-Based Digital Signature Algorithm, standardized in FIPS 205 (August 2024) from SPHINCS+. Its security rests only on hash functions. Public keys are tiny (32 to 64 bytes) and signatures large (7,856 to 49,856 bytes).'],
     fndsa: ['FN-DSA', 'algorithm (not yet standardized)', 'The signature algorithm NIST is deriving from Falcon, planned as FIPS 206. Falcon-512 signatures are 666 bytes, much smaller than ML-DSA\'s, but signing is hard to implement safely. No draft had been published as of December 2026.'],
     hqc: ['HQC', 'algorithm (not yet standardized)', 'Hamming Quasi-Cyclic: a key-encapsulation mechanism built on error-correcting codes, selected by NIST in March 2025 as a backup to ML-KEM so that one mathematical break does not take out both. Its standard is still being written.'],
@@ -62,6 +62,7 @@ LESSON({
     openssl35: { t: 'OpenSSL 3.5 release notes', by: 'OpenSSL Library', d: '2025-04-08', u: 'https://openssl-library.org/news/openssl-3.5-notes/' },
     pydoc: { t: 'ssl: TLS/SSL wrapper for socket objects (SSLSocket.group, SSLContext.set_groups)', by: 'Python Software Foundation', d: '2026-12', u: 'https://docs.python.org/3/library/ssl.html' },
     cnsafaq: { t: 'Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ, version 2.2', by: 'NSA', d: '2026-10', u: 'https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_v2.2.PDF' },
+    nist2024: { t: 'NIST Releases First 3 Finalized Post-Quantum Encryption Standards', by: 'NIST', d: '2024-08-13', u: 'https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards' },
     nistdec3: { t: 'NIST Statement on Implications of Recent Research on Cryptographic Security', by: 'NIST', d: '2026-12-03', u: 'https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security' },
     fnplan: { t: 'New plan for FN-DSA (pqc-forum post by Ray Perlner for the NIST FIPS 206 team)', by: 'NIST', d: '2026-09-28', u: 'https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/7z-y5qp-W2Y/m/a11CmUsuBQAJ' },
     hqcsel: { t: 'NIST Selects HQC as Fifth Algorithm for Post-Quantum Encryption', by: 'NIST', d: '2025-03-11', u: 'https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption' },
@@ -141,7 +142,7 @@ LESSON({
     };
     const STDCAP = {
       kem: '[[mlkem]] is a [[kem]] built on module lattices; NIST recommends ML-KEM-768 as the default parameter set[^ir8547].',
-      dsa: '[[mldsa]] is the general-purpose post-quantum signature, also built on module lattices[^fips204].',
+      dsa: '[[mldsa]] is NIST\'s primary post-quantum signature standard, also built on module lattices[^nist2024][^fips204].',
       slh: '[[slhdsa]] rests only on hash functions, so a break in lattice math would not touch it; its signatures are 7,856 bytes or more[^fips205].',
       fn: '[[fndsa]] is still being specified: in September 2026 NIST proposed rewriting it with fixed-point arithmetic, and no draft had been published by December 2026[^fnplan][^csrcfips].',
       hqc: '[[hqc]] uses error-correcting codes instead of lattices; NIST says its standard is "under development", and no draft had been published by December 2026[^hqcsel][^ir8547][^csrcfips].',
@@ -190,8 +191,8 @@ LESSON({
       frames: [
         { cap: 'August 2024: the three core standards are final[^fips203].', ms: 2000 },
         { cap: 'March 2025: [[nist]] picks [[hqc]] as a backup built on different math[^hqcsel].', ms: 2000 },
-        { cap: 'August 2026: the hybrid used by browsers becomes an internet standard, [[rfc|RFC]] 10024[^rfc10024].', ms: 2000 },
-        { cap: 'September 2026: [[nist]] changes its plan for [[fndsa]]; there is still no draft[^fnplan].', ms: 2000 },
+        { cap: 'August 2026: the hybrid used by browsers is published as a standards-track [[rfc|RFC]], RFC 10024[^rfc10024].', ms: 2000 },
+        { cap: 'September 2026: [[nist]] proposes a new plan for [[fndsa]]; there is still no draft[^fnplan].', ms: 2000 },
         { cap: 'October 2026: [[nist]] sets the end dates for [[rsa]] and elliptic curves[^ir8547].', ms: 2000 },
         { cap: 'December 2026: after reviewing new research, [[nist]] keeps its standards and promises earlier end dates[^nistdec3].', ms: 2400 },
         { cap: 'Early 2027: Chrome expects the first post-quantum certificates for public websites[^chromeblog].', ms: 2400 },
@@ -267,7 +268,7 @@ LESSON({
       art: { title: 'noise_sweep.py', lang: 'py', body: 'q, s, bit = 97, (3, 7), 1\nA = [(12, 45), (60, 8), (33, 71), (90, 25)]\nfor E in (0, 1, 12, 24, 25, 48):\n    e = [E, -E, 0, E]\n    b = [(a1*s[0] + a2*s[1] + ei) % q for (a1, a2), ei in zip(A, e)]\n    u = [(A[0][j] + A[1][j] + A[3][j]) % q for j in (0, 1)]\n    v = (b[0] + b[1] + b[3] + bit * (q // 2)) % q\n    d = (v - u[0]*s[0] - u[1]*s[1]) % q\n    print(E, d, 1 if q/4 < d < 3*q/4 else 0)\n# 0 48 1\n# 1 49 1\n# 12 60 1\n# 24 72 1\n# 25 73 0\n# 48 96 0' },
     });
     st({
-      text: 'The toy has 2 secret numbers, so trying all 97 × 97 = 9,409 candidates breaks it; with {n} secret coefficients each between −2 and 2, as in [[mlkem|ML-KEM-768]], the count of candidates has {digits} digits[^fips203].',
+      text: 'The toy has 2 secret numbers, so trying all 97 × 97 = 9,409 candidates breaks it; with {n} secret coefficients each between −2 and 2 ([[mlkem|ML-KEM-768]] has 768 such coefficients), the count of candidates has {digits} digits[^fips203].',
       title: 'Number of possible secrets',
       state: { n: 768 },
       controls: [{ k: 'n', type: 'range', min: 2, max: 1024, step: 2, label: 'Secret coefficients n', fmt: (v) => String(v) }],
@@ -392,24 +393,24 @@ LESSON({
       art: { title: 'NIST IR 8547, Section 3.2', lang: 'text', body: 'These hybrid solutions are typically designed to remain secure if at least one of the component algorithms is secure.\n... hybrid solutions are typically expected to be temporary measures that lead to a second transition to cryptographic tools that use only PQC algorithms.', hl: [0] },
     });
     const KEX = { X25519: [32, 32], X25519MLKEM768: [1216, 1120], SecP384r1MLKEM1024: [1665, 1665] };
-    const SIG = { 'ECDSA P-256': [65, 64], 'RSA-2048': [256, 256], 'ML-DSA-44': [1312, 2420], 'ML-DSA-65': [1952, 3309], 'SLH-DSA-128s': [32, 7856], 'FN-DSA-512 (draft)': [897, 666] };
+    const SIG = { 'ECDSA P-256': [65, 64], 'RSA-2048': [256, 256], 'ML-DSA-44': [1312, 2420], 'ML-DSA-65': [1952, 3309], 'SLH-DSA-128s': [32, 7856], 'Falcon-512': [897, 666] };
     st({
       text: 'The key shares, public keys and signatures in one [[tls]] 1.3 handshake add up to 386 bytes with X25519 and [[ecdsa]] P-256, and to {total} bytes with {kex} and {sig}, of which the server sends {server}.',
       title: 'Public-key bytes in one TLS 1.3 handshake (leaf + intermediate certificate)',
       state: { kex: 'X25519MLKEM768', sig: 'ML-DSA-44' },
       controls: [
         { k: 'kex', type: 'choice', label: 'Key exchange', options: Object.keys(KEX).map((k) => [k, k]) },
-        { k: 'sig', type: 'choice', label: 'Signatures', options: Object.keys(SIG).map((k) => [k, k]) },
+        { k: 'sig', type: 'choice', label: 'Signatures', options: Object.keys(SIG).map((k) => [k, k === 'Falcon-512' ? 'FN-DSA-512 (not yet standardized)' : k]) },
         { type: 'button', label: 'Classical (2024)', set: { kex: 'X25519', sig: 'ECDSA P-256' } },
       ],
-      calc: (s) => { const c = KEX[s.kex][0], sv = KEX[s.kex][1] + 2 * SIG[s.sig][0] + 3 * SIG[s.sig][1]; return { client: c, server: sv, total: c + sv, fits: sv <= 14600 ? 'fits within' : 'does not fit within' }; },
+      calc: (s) => { const c = KEX[s.kex][0], sv = KEX[s.kex][1] + 2 * SIG[s.sig][0] + 3 * SIG[s.sig][1]; return { client: c, server: sv, total: c + sv, fits: sv <= 14600 ? 'fit within' : 'do not fit within' }; },
       cap: 'The server\'s public-key bytes **{fits}** the 14,600 bytes a server may send before the client\'s first acknowledgment under [[rfc|RFC]] 6928\'s 10-packet initial window[^rfc6928]; certificate names, extensions and transparency signatures add more.',
       draw: (f, s) => Bars([
         { label: 'Client → server', v: s.client, text: fmt(s.client) },
         { label: 'Server → client', v: s.server, text: fmt(s.server), cls: s.server > 14600 ? 'acc' : 'blu' },
         { label: '10-packet window', v: 14600, text: '14,600', cls: 'off' },
       ], { max: 26000, width: 240 }),
-      art: { title: 'handshake_bytes.py', lang: 'py', body: (s) => `KEX = {"X25519": (32, 32), "X25519MLKEM768": (1216, 1120),\n       "SecP384r1MLKEM1024": (1665, 1665)}           # (client share, server share)\nSIG = {"ECDSA P-256": (65, 64), "RSA-2048": (256, 256),\n       "ML-DSA-44": (1312, 2420), "ML-DSA-65": (1952, 3309),\n       "SLH-DSA-128s": (32, 7856), "FN-DSA-512 (draft)": (897, 666)}   # (public key, signature)\nkex, sig = "${s.kex}", "${s.sig}"\nclient = KEX[kex][0]\nserver = KEX[kex][1] + 2 * SIG[sig][0] + 3 * SIG[sig][1]   # 2 certificate keys, 3 signatures\nprint(client, server, client + server)   # ${s.client} ${s.server} ${s.total}`, hl: [5, 8] },
+      art: { title: 'handshake_bytes.py', lang: 'py', body: (s) => `KEX = {"X25519": (32, 32), "X25519MLKEM768": (1216, 1120),\n       "SecP384r1MLKEM1024": (1665, 1665)}           # (client share, server share)\nSIG = {"ECDSA P-256": (65, 64), "RSA-2048": (256, 256),\n       "ML-DSA-44": (1312, 2420), "ML-DSA-65": (1952, 3309),\n       "SLH-DSA-128s": (32, 7856), "Falcon-512": (897, 666)}   # (public key, signature)\nkex, sig = "${s.kex}", "${s.sig}"\nclient = KEX[kex][0]\nserver = KEX[kex][1] + 2 * SIG[sig][0] + 3 * SIG[sig][1]   # 2 certificate keys, 3 signatures\nprint(client, server, client + server)   # ${s.client} ${s.server} ${s.total}`, hl: [5, 8] },
       note: 'Three signatures: the intermediate [[ca|CA]] signs the leaf certificate, the root signs the intermediate, and the server signs the handshake (CertificateVerify). Sizes from [[fips|FIPS]] 203, 204, 205, RFC 10024 and the Falcon specification; classical sizes are raw values, and ECDSA signatures grow by up to 8 bytes when DER-encoded.',
     });
     st({
@@ -456,19 +457,19 @@ LESSON({
         { k: 'var', type: 'choice', label: 'Variant', options: [['s', 's: small signatures'], ['f', 'f: fast signing']] },
       ],
       calc: (s) => { const p = SLH[s.lvl + s.var]; return { pk: p[0], sig: fmt(p[1]), cat: p[2], name: `SLH-DSA-SHA2-${s.lvl}${s.var}` }; },
-      cap: '{name}: public key {pk} bytes, signature **{sig} bytes**. The "f" sets sign faster but produce signatures about twice as large.',
+      cap: '{name}: public key {pk} bytes, signature **{sig} bytes**. The "f" sets sign faster but produce signatures 1.7 to 2.2 times as large.',
       draw: (f, s) => Bars(Object.entries(SLH).map(([k, p]) => ({ label: 'SLH-DSA-' + k, v: p[1], text: fmt(p[1]), cls: k === s.lvl + s.var ? 'blu' : '' })).concat([{ label: 'ML-DSA-65', v: 3309, text: '3,309', cls: 'off' }]), { max: 50000, width: 240 }),
       art: { title: 'FIPS 205, Table 2 (SHA2 sets; SHAKE sets are the same size)', lang: 'text', body: '                   category  pk  signature\nSLH-DSA-SHA2-128s     1      32      7856\nSLH-DSA-SHA2-128f     1      32     17088\nSLH-DSA-SHA2-192s     3      48     16224\nSLH-DSA-SHA2-192f     3      48     35664\nSLH-DSA-SHA2-256s     5      64     29792\nSLH-DSA-SHA2-256f     5      64     49856', hl: (s) => [['128s', '128f', '192s', '192f', '256s', '256f'].indexOf(s.lvl + s.var) + 1] },
     });
     const USE = [
-      ['Website certificates and TLS handshakes', 'ML-DSA-44 or -65; later Merkle Tree Certificates', 'Every byte is sent on every connection, and the 2,420-byte ML-DSA-44 signature is the smallest standardized one. Merkle Tree Certificates aim to remove most signatures from the handshake[^chromeblog].'],
-      ['Signed documents, email, application updates', 'ML-DSA-65', 'General-purpose use where a few kilobytes per signature do not matter; ML-DSA is the general-purpose post-quantum signature[^fips204].'],
-      ['Firmware of devices that stay in service 15+ years', 'LMS or XMSS, or SLH-DSA', 'The code that checks firmware signatures often cannot be updated after manufacture, so it must check a quantum-resistant signature from day one[^ir8547]. NSA allows LMS and XMSS for firmware in national security systems[^cnsafaq].'],
+      ['Website certificates and TLS handshakes', 'ML-DSA-44 or -65; later Merkle Tree Certificates', 'Every byte is sent on every connection, and the 2,420-byte ML-DSA-44 signature is the smallest in FIPS 204 and FIPS 205[^fips204][^fips205]. Merkle Tree Certificates aim to remove most signatures from the handshake[^chromeblog].'],
+      ['Signed documents, email, application updates', 'ML-DSA-65', 'General use where a few kilobytes per signature do not matter; ML-DSA is NIST\'s primary post-quantum signature standard[^nist2024].'],
+      ['Firmware of devices that stay in service 15+ years', 'LMS or XMSS, or SLH-DSA', 'In some devices the code that checks firmware signatures cannot be updated after manufacture, so the device should require quantum-resistant signatures from day one if it may still be in use when a CRQC exists[^ir8547]. NSA allows LMS and XMSS for firmware in national security systems[^cnsafaq].'],
       ['A root CA key that signs a few times a year', 'SLH-DSA', 'A 7,856-byte signature costs little when it is made rarely, and SLH-DSA depends only on a hash function, so a break in lattice math would not touch it[^fips205].'],
       ['US national security systems', 'ML-DSA-87; LMS or XMSS for firmware', 'CNSA 2.0 requires ML-DSA-87 and does not approve SLH-DSA for any use in national security systems[^cnsafaq].'],
     ];
     st({
-      text: '[[mldsa]] is the default post-quantum signature; [[slhdsa]], [[lms|LMS and XMSS]] fit where signatures are rare or the verifying code can never be changed, such as firmware and root keys[^ir8547][^cnsafaq].',
+      text: '[[mldsa]] is NIST\'s primary post-quantum signature and [[slhdsa]] its backup[^nist2024]; [[lms|LMS and XMSS]] may be useful for software and firmware signing[^ir8547][^cnsafaq], and SLH-DSA\'s signatures of 7,856 bytes or more cost little where signatures are rare, such as root keys[^fips205].',
       title: 'Which signature where (click a use)',
       state: { use: 2 },
       cap: (s) => USE[s.use][2],
@@ -480,7 +481,7 @@ LESSON({
       title: 'NIST statement, December 3, 2026 (excerpt)',
       view: () => `<div style="max-width:470px;font-size:14px;line-height:1.5"><p style="margin:0 0 8px"><b>NIST has assessed the recent research results reported by Anthropic and remains confident in the security of our post-quantum cryptography standards.</b></p><p style="margin:0 0 8px">First, organizations should aggressively accelerate their planned transition to post quantum cryptography (PQC) …</p><p style="margin:0">NIST is assessing the adequacy of current quantum-vulnerable encryption standards and will soon release a revised and more aggressive deprecation timeline …</p></div>`,
       art: { title: 'Two hedges against a break in lattice math', lang: 'text', body: 'ML-KEM, ML-DSA   module lattices\nSLH-DSA          hash functions only\nHQC              error-correcting codes' },
-      note: 'NIST\'s statement does not describe the research; the migration lesson covers what the December 2026 statements said about classical algorithms.',
+      note: 'NIST\'s statement does not describe the research; the migration lesson covers what the other December 2026 statements said.',
     });
     q({ q: 'A water district is buying controllers expected to run until 2045. Their firmware-signature check is burned into the chip. Which signature should the purchase require?', choices: ['ECDSA P-256, because it is small', 'A quantum-resistant one, such as LMS, XMSS or ML-DSA', 'Any; it can be changed later'], a: 1, why: 'NIST IR 8547 warns that when verification code cannot be updated after manufacture, devices that may outlive the arrival of a quantum computer must require quantum-resistant signatures from the start.', hints: ['P-256 is quantum-vulnerable, and Chrome is already dropping trust in P-256 certificate authorities.', '', 'The check is burned in: it cannot be changed later.'] });
 
@@ -501,9 +502,9 @@ LESSON({
     st({
       text: '[[fndsa]] (planned [[fips|FIPS]] 206) would give much smaller signatures, 666 bytes for Falcon-512, but [[nist]] has not published even a draft, and in September 2026 it proposed specifying the algorithm with fixed-point arithmetic only[^falcon][^fnplan][^csrcfips].',
       title: 'Public key plus signature, in bytes',
-      draw: () => Bars([{ label: 'Falcon-512 (draft FN-DSA)', v: 897 + 666, text: '1,563', cls: 'blu' }, { label: 'ML-DSA-44', v: 1312 + 2420, text: '3,732' }, { label: 'Ed25519', v: 96, text: '96', cls: 'off' }], { max: 4000, width: 240 }),
+      draw: () => Bars([{ label: 'Falcon-512 (planned FN-DSA)', v: 897 + 666, text: '1,563', cls: 'blu' }, { label: 'ML-DSA-44', v: 1312 + 2420, text: '3,732' }, { label: 'Ed25519', v: 96, text: '96', cls: 'off' }], { max: 4000, width: 220 }),
       art: { title: 'NIST\'s FIPS 206 team on pqc-forum, September 28, 2026 (excerpt)', lang: 'text', body: 'we hope to work together with the Falcon team to produce a draft (and eventually a final version) of FIPS 206 that:\n- Specifies a single version of the signing procedure ...\n- Specifies the use of fixed-point arithmetic in both key generation and signing.', hl: [2] },
-      note: 'Under the plan, NIST would approve exactly one signing procedure, validated by exactly matching a set of known-answer test values; on September 28, 2026 it had approved none[^fnplan]. NIST\'s list of FIPS publications, drafts included, did not list FIPS 206 on December 17, 2026[^csrcfips].',
+      note: 'Under the plan, FIPS 206 would approve exactly one version of the signing procedure, validated by exactly matching a set of known-answer test values, and later Special Publications could add others; on September 28, 2026 NIST had approved no version[^fnplan]. NIST\'s list of FIPS publications, drafts included, did not list FIPS 206 on December 17, 2026[^csrcfips].',
     });
     st({
       text: '[[hqc]], the backup key-encapsulation mechanism, was selected in March 2025 with a draft planned "in about a year"; by December 2026 no draft had been published[^hqcsel][^ir8547][^csrcfips].',
@@ -511,7 +512,7 @@ LESSON({
       draw: () => Table([['Step', 'NIST plan (March 2025)', 'Status, December 2026'], ['Selection', 'March 11, 2025', { s: 'done', cls: 'blu' }], ['Draft for comment', 'about March 2026', { s: 'not published', cls: 'acc' }], ['Final standard', '2027', { s: 'pending', cls: '' }]], { colW: [130, 170, 150] }),
       art: { title: 'NIST IR 8547 (October 2026), Section 4.1.2', lang: 'text', body: 'At this time, ML-KEM is the only approved post-quantum key-establishment scheme based on public-key cryptography.\n... As an alternative to ML-KEM, the algorithm HQC was selected for standardization. After publication, HQC will also be an approved post-quantum key-establishment scheme.', hl: [1] },
     });
-    q({ q: 'A vendor advertises "FIPS 206 compliant signatures" in December 2026. What is the right response?', a: 'Ask what exactly they implemented. FIPS 206 had not been published, even as a draft, so nothing could comply with it; NIST also changed its plan for the algorithm in September 2026. Ask for ML-DSA (FIPS 204) or SLH-DSA (FIPS 205), which are final.' });
+    q({ q: 'A vendor advertises "FIPS 206 compliant signatures" in December 2026. What is the right response?', a: 'Ask what exactly they implemented. FIPS 206 had not been published, even as a draft, so nothing could comply with it; NIST also proposed a new plan for the algorithm in September 2026. Ask for ML-DSA (FIPS 204) or SLH-DSA (FIPS 205), which are final.' });
 
     // ================================================================ 7
     ch('Inside ML-KEM', { detail: true });

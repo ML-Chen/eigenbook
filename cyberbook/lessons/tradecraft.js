@@ -9,7 +9,7 @@ LESSON({
   keyPoints: [
     'Keep what you observed apart from what you judge, and give each judgment two separate measures: a likelihood from the seven standard terms of [[icd203|ICD 203]], such as "likely" for 55–80%, and a [[confidence|confidence level]] that describes the evidence[^icd203][^ica2017].',
     'To choose between explanations, test every plausible hypothesis against every item of evidence and try to rule each one out: the hypothesis with the least evidence against it usually wins, and evidence that fits all of them decides nothing ([[ach|ACH]])[^heuer].',
-    'Start from a decision someone must make: a [[pir|priority intelligence requirement]] turns it into a question with a deadline, and the product is judged by whether it answered that question in time[^odni][^nice].',
+    'Start from a decision someone must make: a [[pir|priority intelligence requirement]] turns it into a question with a deadline, and the product is judged by whether it answered that question in time[^odni][^nice][^icd203].',
     'Rate every report twice, the source by its track record (A to F) and the information by whether independent sources confirm it (1 to 6), and count three stories that repeat one claim as one source[^fm2223].',
     'Expect predictable errors: analysts see what they expect, give vivid stories too much weight, overlook missing evidence and [[anchoring|anchor]] on the first number they hear[^heuer].',
     'Write the bottom line first, keep facts and judgments in separate sentences, name actions with deadlines, and publish at the lowest classification and widest sharing level the sources allow[^icd203][^ar2550][^bja].',
@@ -46,7 +46,7 @@ LESSON({
   },
   sources: {
     icd203: { t: 'Intelligence Community Directive 203: Analytic Standards', by: 'Office of the Director of National Intelligence', d: '2015-01-02', u: 'https://www.dni.gov/files/documents/ICD/ICD-203.pdf' },
-    ica2017: { t: 'Assessing Russian Activities and Intentions in Recent US Elections (ICA 2017-01D), with Annex B: Estimative Language', by: 'Office of the Director of National Intelligence (CIA, FBI and NSA)', d: '2017-01-06', u: 'https://www.dni.gov/files/documents/ICA_2017_01.pdf' },
+    ica2017: { t: 'Assessing Russian Activities and Intentions in Recent US Elections (ICA 2017-01D), with Annex B: Estimative Language', by: 'Office of the Director of National Intelligence (CIA, FBI and NSA)', d: '2017-01-06', u: 'https://www.govinfo.gov/content/pkg/GOVPUB-PREX28-PURL-gpo76345/pdf/GOVPUB-PREX28-PURL-gpo76345.pdf' },
     kent: { t: 'Words of Estimative Probability', by: 'Sherman Kent, Studies in Intelligence, CIA (declassified 1993)', d: '1964', u: 'https://www.cia.gov/resources/csi/studies-in-intelligence/archives/vol-8-no-4/words-of-estimative-probability/' },
     heuer: { t: 'Psychology of Intelligence Analysis (chapters 2, 8, 10 and 12)', by: 'Richards J. Heuer Jr., CIA Center for the Study of Intelligence', d: '1999', u: 'https://www.cia.gov/resources/csi/books-monographs/psychology-of-intelligence-analysis-2/' },
     fm2223: { t: 'FM 2-22.3 Human Intelligence Collector Operations, Appendix B: Source and Information Reliability Matrix', by: 'Headquarters, Department of the Army', d: '2006-09-06', u: 'https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN43392-FM_2-22.3-001-WEB-4.pdf' },
@@ -171,7 +171,7 @@ E7 The district's former SCADA contractor left on bad terms three weeks earlier.
       title: 'What "serious possibility" meant to the people who wrote it (NIE 29-51, March 1951)',
       frames: [
         { cap: 'The estimate said an attack on Yugoslavia in 1951 "should be considered a serious possibility". It gave no number[^kent].', hl: [0], ms: 2600 },
-        { cap: 'Sherman Kent, who led the board that wrote it, meant odds of about 65 to 35 in favor of an attack. The State Department planning staff had read it as much lower odds[^kent].', hl: [1], ms: 3200 },
+        { cap: 'Sherman Kent, then deputy head of the board that wrote it, meant odds of about 65 to 35 in favor of an attack. The State Department planning staff had read it as much lower odds[^kent].', hl: [1], ms: 3200 },
         { cap: 'When Kent asked the other board members, their odds ran from 20 to 80 up to 80 to 20: the same two words covered most of the scale[^kent].', hl: [2], ms: 3400 },
       ],
       draw: (f) => Scale({
@@ -186,7 +186,7 @@ E7 The district's former SCADA contractor left on bad terms three weeks earlier.
     });
 
     st({
-      text: '[[icd203|ICD 203]] fixes a percentage range for every [[likelihood|likelihood term]], so a judgment of {p}% is written {w1}[^icd203].',
+      text: '[[icd203|ICD 203]] fixes a percentage range for every [[likelihood|likelihood term]][^icd203], so a judgment of {p} is written {w1}.',
       title: 'The ICD 203 likelihood scale (drag the percentage in the sentence)',
       state: { p: 70 },
       controls: [{ k: 'p', type: 'range', min: 1, max: 99, step: 1, label: 'Probability', fmt: (v) => v + '%' }],
@@ -242,7 +242,7 @@ print(RANGE["${s.tq}"])
 
     const CONF = (n, qu) => (qu === 'doubt' ? 'low' : qu === 'good' && n >= 2 ? 'high' : 'moderate');
     const basis = (n, qu) => {
-      const who = { good: n === 1 ? 'a source with a good track record' : 'sources with good track records', cred: n === 1 ? 'a credible source that nothing else confirms yet' : 'credible sources that nothing else confirms yet', doubt: n === 1 ? 'a source whose reliability is in question' : 'sources whose reliability is in question' }[qu];
+      const who = { good: n === 1 ? 'a source with a good track record' : 'sources with good track records', cred: n === 1 ? 'a credible source with no track record yet' : 'credible sources with no track record yet', doubt: n === 1 ? 'a source whose reliability is in question' : 'sources whose reliability is in question' }[qu];
       return n === 1 ? `it rests on one report from ${who}` : `${n} independent reports agree, from ${who}`;
     };
     const ConfChart = (p, conf) => {
@@ -269,7 +269,7 @@ print(RANGE["${s.tq}"])
       controls: [
         { k: 'p', type: 'range', min: 1, max: 99, step: 1, label: 'Likelihood', fmt: (v) => v + '%' },
         { k: 'n', type: 'range', min: 1, max: 4, step: 1, label: 'Independent reports' },
-        { k: 'qu', type: 'choice', label: 'Sources', options: [['good', 'Good track record'], ['cred', 'Credible, unconfirmed'], ['doubt', 'Doubtful or fragmentary']] },
+        { k: 'qu', type: 'choice', label: 'Sources', options: [['good', 'Good track record'], ['cred', 'Credible, no track record'], ['doubt', 'Doubtful or fragmentary']] },
       ],
       calc: (s) => {
         const b = inBand(s.p)[0], term = b[2], conf = CONF(s.n, s.qu);
@@ -345,7 +345,7 @@ print(RANGE["${s.tq}"])
         const mn = Math.min(...c), win = HS.filter((h, j) => c[j] === mn).join(' and '), diff = [...s.m].filter((ch, i) => ch !== MODEL[i]).length;
         return `Inconsistencies: ${list}. ${win} ${win.includes(' and ') ? 'have' : 'has'} the least evidence against it, so ${win.includes(' and ') ? 'they are' : 'it is'} left standing. ${diff ? `Your marks differ from the model in ${diff} cells; compare with "Show the model marks".` : 'Your marks match the model.'}`;
       },
-      note: 'The case is made up. Its pattern follows the 2026 advisory on Iranian-affiliated actors changing PLC logic at US water utilities[^aa26097a].',
+      note: 'The case is made up. Its pattern follows the 2026 advisory on Iranian-affiliated actors changing PLC logic across US critical infrastructure, including water utilities[^aa26097a].',
       art: { title: 'The hypotheses and the evidence (made-up case)', lang: 'text', body: ACHTEXT },
     });
 
@@ -550,7 +550,7 @@ satisfied: pending   # set after the customer reads the product`;
       { t: '14:40', s: 'Answer sent: listed as Iranian-affiliated infrastructure; moderate confidence; TLP:AMBER; update by Friday', cls: 'acc' },
     ];
     st({
-      text: 'A [[rfi|request for information]] is one specific question with a deadline, such as "Is 203.0.113.45 malicious?", and the answer says what is known, how sure the analyst is, which [[tlp|TLP]] label applies and when it will be updated[^nice].',
+      text: 'A [[rfi|request for information]] is one specific question with a deadline, such as "Is 203.0.113.45 malicious?"; a useful answer gives what is known, how sure the analyst is, the [[tlp|TLP]] label and the next update. The [[nice|NICE]] Threat Analysis role lists answering such requests as a task[^nice].',
       title: 'Answering an RFI in under two hours (made-up example)',
       frames: RFI.map((e, i) => ({ cap: ['The request names the question, the deadline and, in the record, the decision it serves: whether to block the address.', 'The analyst checks what is already known before asking anyone else.', 'Partners may hold what the analyst does not; NICE lists both generating and answering RFIs as tasks[^nice].', 'The partner\'s answer comes with its own label, which decides how far it can travel.', 'The answer gives the finding, the confidence, the TLP label and an update date, 20 minutes before the deadline.'][i], hl: [[0, 1, 2, 3], [], [], [5, 6], [5, 6, 7, 8, 9, 10]][i], ms: 3000 })),
       draw: (f) => Timeline(RFI.map((e) => ({ t: e.t, s: e.s, sub: e.sub })), { upto: f, on: f, width: 400 }),
@@ -615,7 +615,7 @@ Next: a full advisory within 48 hours.`,
     const LET = [['A', 'Reliable'], ['B', 'Usually reliable'], ['C', 'Fairly reliable'], ['D', 'Not usually reliable'], ['E', 'Unreliable'], ['F', 'Cannot be judged']];
     const NUM = [['1', 'Confirmed'], ['2', 'Probably true'], ['3', 'Possibly true'], ['4', 'Doubtfully true'], ['5', 'Improbable'], ['6', 'Cannot be judged']];
     const EXR = {
-      partner: ['A partner utility that has shared accurate logs for three years reports scans from 203.0.113.45. Your own firewall logs show the same scans.', 'B', '1', 'The partner has a history of valid information (B). Your own logs are an independent source that confirms the report (1).'],
+      partner: ['A partner utility whose logs have been accurate most of the time over three years, with a few errors, reports scans from 203.0.113.45. Your own firewall logs show the same scans.', 'B', '1', 'The partner has a history of valid information most of the time (B). Your own logs are an independent source that confirms the report (1).'],
       vendor: ['A security company blog with a good record says 203.0.113.45 belongs to an Iranian-linked group. Nothing else confirms it yet.', 'B', '2', 'A good record makes the source usually reliable (B). The claim is logical and fits other information but is not confirmed (2).'],
       persona: ['A persona that has made false claims before says it controls the district\'s whole water system. Your logs show one PLC changed.', 'E', '5', 'The source has a history of invalid information (E). The claim is contradicted by the district\'s own logs (5).'],
       newacct: ['A forum account created yesterday posts 40 real Alder County employee email addresses and says it has 4,000 more.', 'F', '3', 'With no reporting history the source must be rated F, which does not mean it lies. The 40 real addresses agree with known information, but the 4,000 are unconfirmed (3).'],
@@ -674,7 +674,7 @@ Next: a full advisory within 48 hours.`,
 
     q({
       q: 'A forum account created yesterday posts 40 email addresses of Alder County employees, all real, and claims it has 4,000 more. How do you rate the report?',
-      choices: ['E3: the source is unreliable', 'F3: no track record; partly confirmed', 'A1: the addresses are real', 'F6: nothing can be judged'],
+      choices: ['E3: the source is unreliable', 'F3: no track record; agrees with some known information', 'A1: the addresses are real', 'F6: nothing can be judged'],
       a: 1,
       why: 'With no reporting history the source must be rated F, which does not mean it lies. The 40 real addresses agree with known information, but the claim of 4,000 more is unconfirmed, so the information is 3, possibly true[^fm2223].',
       hints: ['E requires a history of invalid information; a new account has no history at all.', '', 'A requires a history of complete reliability, and the 4,000 are unconfirmed.', 'Part of the post can be checked: the 40 addresses are real.'],
@@ -734,7 +734,7 @@ Next: a full advisory within 48 hours.`,
       });
     };
     st({
-      text: 'A search that finds nothing covers only the dates your logs cover: with {ret} of logs, an intrusion that began {age} ago {v}[^heuer].',
+      text: 'A search that finds nothing covers only the dates your logs cover[^heuer]: with {ret} of logs, an intrusion that began {age} ago {v}.',
       title: 'What a clean search can and cannot show (drag the numbers in the sentence)',
       state: { ret: 30, age: 200 },
       controls: [
@@ -830,7 +830,7 @@ CommonSecurityLog
     });
 
     const AUD = {
-      gm: ['TLP:AMBER', 'acc', ['Someone outside the district changed the program at pump station 7 and turned off its high-pressure alarm. Operators ran the station by hand for six hours; no customer lost water.', 'Decision needed today: approve taking all 14 pump-station modems off the public internet. Cost: about two technician days. Risk if we wait: more changes like this one are very likely within 30 days.']],
+      gm: ['TLP:AMBER', 'acc', ['Someone outside the district changed the program at pump station 7 and turned off its high-pressure alarm. Operators ran the station by hand for six hours; no customer lost water.', 'Decision needed today: approve taking all 14 pump-station modems off the public internet. Cost: about two technician days. Risk if we wait: further attempts on exposed PLCs at California water utilities are very likely in the next 30 days.']],
       eng: ['TLP:AMBER', 'acc', ['03:41 UTC July 26: program download to the PS7 PLC (10.40.2.20) through the modem, from 203.0.113.45.', 'Changed: the high-pressure alarm block is disabled. Compare with the June 30 known-good project file.', 'Do now: remove port forwarding on all 14 modems; allow 44818 only from 10.40.1.5.']],
       util: ['TLP:GREEN', 'ink', ['A California water district (name withheld) had a PLC program changed through an internet-exposed cellular modem.', 'Indicator: 203.0.113.45. Hunt for inbound connections to ports 44818, 2222, 102 and 502.', 'Share within the water sector; not on public channels.']],
       pub: ['TLP:CLEAR', 'ink', ['Water service was not interrupted. A control device at one pump station was changed without permission, and staff ran the station by hand while it was fixed.', 'The district has removed internet access to similar devices.']],
@@ -918,7 +918,7 @@ resources: engineering software, rented server`,
     });
 
     st({
-      text: '[[pivot|Pivoting]] uses one known feature to find others: from the server address, partners find other utilities it scanned; at those victims, the same program change; and from that method, a group already described in a federal advisory[^diamond][^aa26097a].',
+      text: '[[pivot|Pivoting]] uses one known feature to find others[^diamond]: from the server address, partners find other utilities it scanned; at those victims, the same program change; and from that method, a group already described in a federal advisory[^aa26097a].',
       title: 'Three pivots around the diamond (made-up results)',
       frames: [
         { cap: 'Start from what you have: one address in the modem log.', hl: [], ms: 2400 },

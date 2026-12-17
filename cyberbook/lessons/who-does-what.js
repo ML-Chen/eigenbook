@@ -11,7 +11,7 @@ LESSON({
     'One Cal-CSIRS report reaches three offices at once: the [[ois]] at [[cdt]], [[calcsic]] and the [[cciu]][^simm].',
     'A state entity hit by [[ransomware]] may not pay for recovery keys until it has formally consulted Cal-CSIC and the [[fbi]][^simm].',
     'Counties, cities, schools, utilities and companies have no duty to report every incident to the state; their duties come from separate laws, mainly breach notices when [[pi]] is taken[^civ29][^civ82][^ed35266].',
-    'State law makes Cal-CSIC, led by [[caloes]] and staffed by Cal OES, CDT, the [[chp]] and the Military Department, the hub of California\'s cyber response[^gc8586][^csicrpt].',
+    'State law makes Cal-CSIC, led by [[caloes]], the hub of California\'s cyber response; CDT, the [[chp]] and the Military Department are its core partners, and the law names a dozen more members[^gc8586][^csicrpt].',
     'Federal help is thinner in 2026: [[cisa]] lost a third of its staff, [[msisac]] lost federal funding, the [[slcgp]] lapsed, and [[circia]] reporting is not yet in force[^fnn][^cisamsisac][^fdd][^meritalk].',
   ],
   defs: {
@@ -32,7 +32,7 @@ LESSON({
     frontier: ['frontier developer', 'legal term', 'Under California\'s SB 53 (2025), a company that has trained a frontier AI model, meaning a model trained with more than 10^26 computing operations, such as the largest models from US AI companies.'],
     csi: ['critical safety incident', 'legal term', 'Under SB 53, one of four events at a frontier developer: theft or tampering with a model\'s weights that causes death or injury; harm from a catastrophic risk coming true; loss of control of a model that causes death or injury; or a model using deception to get around its developer\'s controls in a way that shows higher catastrophic risk.'],
     slcgp: ['SLCGP', 'federal grant program', 'The State and Local Cybersecurity Grant Program: a $1 billion federal program created in 2021 that passes money through each state to local governments for cyber projects. California\'s share is run by Cal OES.'],
-    cip008: ['CIP-008', 'federal reliability standard', 'The NERC standard for cyber incident response and reporting at operators of the bulk electric system (the high-voltage power grid). Version 6 requires a first notice to the Electricity ISAC and CISA within one hour of deciding an incident is reportable.'],
+    cip008: ['CIP-008', 'federal reliability standard', 'The NERC standard for cyber incident response and reporting at operators of the bulk electric system (the high-voltage power grid). For high- and medium-impact BES Cyber Systems, version 6 requires a first notice to the Electricity ISAC and CISA within one hour of deciding an incident is reportable.'],
     ppd41: ['PPD-41', 'federal policy', 'Presidential Policy Directive 41 (2016) on coordinating the federal response to a cyber incident: the FBI leads threat response (the investigation), CISA leads asset response (technical help to the victim) and the Director of National Intelligence leads intelligence support.'],
     ic3: ['IC3', 'FBI service', 'The FBI\'s Internet Crime Complaint Center at ic3.gov, where people and organizations report cybercrime online.'],
     pc502: ['Penal Code 502', 'state law', 'California\'s Comprehensive Computer Data Access and Fraud Act. Subsection 502(c) lists the crimes of accessing, damaging, deleting or using computers and data without permission.'],
@@ -66,7 +66,8 @@ LESSON({
     hr1520: { t: 'H.R. 1520, Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027 (Public Law 119-163)', by: 'Congress.gov', d: '2026-12-12', u: 'https://www.congress.gov/bill/119th-congress/house-bill/1520/text' },
     ppd41: { t: 'Presidential Policy Directive 41: United States Cyber Incident Coordination', by: 'The White House', d: '2016-07-26', u: 'https://obamawhitehouse.archives.gov/the-press-office/2016/07/26/presidential-policy-directive-united-states-cyber-incident' },
     hive: { t: 'U.S. Department of Justice Disrupts Hive Ransomware Variant', by: 'US Department of Justice', d: '2023-01-26', u: 'https://www.justice.gov/opa/pr/us-department-justice-disrupts-hive-ransomware-variant' },
-    ofac: { t: 'Updated Advisory on Potential Sanctions Risks for Facilitating Ransomware Payments', by: 'US Treasury, Office of Foreign Assets Control', d: '2021-09-21', u: 'https://home.treasury.gov/system/files/126/ofac_ransomware_advisory.pdf' },
+    ofac: { t: 'Updated Advisory on Potential Sanctions Risks for Facilitating Ransomware Payments', by: 'US Treasury, Office of Foreign Assets Control', d: '2021-09-21', u: 'https://ofac.treasury.gov/media/912981/download' },
+    apui: { t: 'Maryland becomes first state to declare emergency over cyberattacks targeting government agencies', by: 'Associated Press', d: '2026-12-11', u: 'https://apnews.com/article/unemployment-systems-offline-cyberattacks-ai-states-f1b7a062c2e6266ad4f1fb999c92f292' },
     mdgov: { t: 'Governor Moore Declares State of Emergency to Protect Marylanders Against Recent AI-Driven Cyber Incidents', by: 'Office of Governor Wes Moore', d: '2026-12-11', u: 'https://governor.maryland.gov/news/press-releases/governor-moore-declares-state-emergency-protect-marylanders-against-recent-ai-driven-cyber-inc' },
     swcalwater: { t: 'Cal Water Says No OT Systems Breached in Iranian Handala Cyberattack', by: 'SecurityWeek', d: '2026-06-25', u: 'https://www.securityweek.com/cal-water-finds-no-evidence-of-ot-activity-after-hackers-claimed-they-could-disrupt-water-supply/' },
   },
@@ -92,7 +93,7 @@ LESSON({
         if (reportable) {
           add('must', 'CDT Office of Information Security, Cal-CSIC and CHP CCIU', 'Immediately on discovery', 'One report in Cal-CSIRS, which notifies all three', 'SIMM 5340-A');
           add('must', 'The same three offices', 'Every 48 hours until closed', 'Updates in Cal-CSIRS', 'SIMM 5340-A');
-        } else if (w === 'outage') add('not', 'No report under the outage rule yet', 'Report once the outage passes 2 hours, or at once if an attack caused it', 'Cal-CSIRS', 'SIMM 5340-A: outages over two hours');
+        } else if (w === 'outage') add('not', 'No report under the outage rule yet', 'Report once an outage of a mission-critical or public-facing system passes 2 hours, or at once if an attack caused it', 'Cal-CSIRS', 'SIMM 5340-A: outages over two hours');
         if (w === 'ransom') {
           add('must', 'Cal-CSIC and the FBI', 'Before paying any ransom', 'Formal consultation', 'SIMM 5340-A forbids payment until then');
           add('must', 'Cal-CSIC (or CHP CCIU if it asks)', 'Before reimaging any affected system', 'Approval', 'SIMM 5340-A');
@@ -114,7 +115,7 @@ LESSON({
           add('must', 'Cal OES', 'Within 15 days of discovery', 'Cal OES reporting mechanism for frontier developers', 'Bus. & Prof. Code 22757.13 (SB 53)');
           add('must', 'Police or another appropriate authority', 'Within 24 hours, if there is an imminent risk of death or serious injury', 'Direct disclosure', 'Bus. & Prof. Code 22757.13 (SB 53)');
         }
-        if (s.who === 'iou' && ['ransom', 'theft', 'outage'].includes(w)) add('must', 'Electricity ISAC and CISA (power grid operators only)', 'Within 1 hour of deciding the incident is reportable', 'First notice', 'NERC CIP-008-6');
+        if (s.who === 'iou' && ['ransom', 'theft', 'outage'].includes(w)) add('must', 'Electricity ISAC and CISA (grid operators with high- or medium-impact systems)', 'Within 1 hour of deciding the incident is reportable', 'First notice', 'NERC CIP-008-6');
         voluntary();
         if (pi) notice82();
       }
@@ -171,7 +172,7 @@ LESSON({
       frames: [
         { cap: 'A state department finds ransomware at 09:10 and opens a Cal-CSIRS report right away, before its investigation is complete.', hl: [0, 1, 2, 3] },
         { cap: 'Submitting the mandatory fields starts an automated workflow that notifies OIS, Cal-CSIC and the CHP CCIU.', hl: [4, 5, 6, 7] },
-        { cap: 'Each office confirms receipt by email; OIS or Cal-CSIC may schedule a briefing call, and any of the three may call the department.', hl: [9] },
+        { cap: 'The reporter gets a system-generated email confirming receipt by OIS, Cal-CSIC and the CHP CCIU; OIS or Cal-CSIC may schedule a briefing call, and any of the three may call the department.', hl: [9] },
         { cap: 'The department adds an update at least every 48 hours until OIS approves closure.', hl: [8] },
       ],
       draw: (f) => Net(NET1(f), { cw: 140, rh: 112 }),
@@ -180,7 +181,7 @@ LESSON({
 
     const CLOCKS = [
       { t: '0 h', s: 'State entity: report in Cal-CSIRS', sub: 'immediately on discovery (SIMM 5340-A)', h: 0 },
-      { t: '1 h', s: 'Power grid operator: first notice to the Electricity ISAC and CISA', sub: 'clock starts when it decides the incident is reportable (CIP-008-6)', h: 1 },
+      { t: '1 h', s: 'Power grid operator: first notice to the Electricity ISAC and CISA', sub: 'high- and medium-impact systems only; clock starts when it decides the incident is reportable (CIP-008-6)', h: 1 },
       { t: '24 h', s: 'Frontier AI developer: warn authorities of imminent danger', sub: 'only if death or serious injury is an imminent risk (SB 53)', h: 24 },
       { t: '48 h', s: 'State entity: first Cal-CSIRS update', sub: 'then every 48 hours until closed', h: 48 },
       { t: '15 d', s: 'Frontier AI developer: report the critical safety incident to Cal OES', sub: 'SB 53', h: 360 },
@@ -189,7 +190,7 @@ LESSON({
     ];
     const AT = [['1', 1, '1 hour'], ['24', 24, '1 day'], ['48', 48, '2 days'], ['360', 360, '15 days'], ['720', 720, '30 days'], ['1080', 1080, '45 days']];
     st({
-      text: 'The clocks run from minutes to weeks: a state entity reports at once, a power grid operator within an hour, a frontier AI developer within 15 days and a business notifies residents within 30 days[^simm][^cip008][^bp22757][^civ82].',
+      text: 'The clocks run from minutes to weeks: a state entity reports at once, a power grid operator within an hour of deciding the incident is reportable, a frontier AI developer within 15 days and a business notifies residents within 30 days[^simm][^cip008][^bp22757][^civ82].',
       title: 'Reporting clocks after an incident is found',
       state: { at: '48' },
       controls: [{ k: 'at', type: 'choice', label: 'Time since discovery', options: AT.map(([k, , l]) => [k, l]) }],
@@ -209,7 +210,7 @@ LESSON({
     // ------------------------------------------------------------ state entities
     ch('State entities: report in Cal-CSIRS, then follow the rules');
     st({
-      text: 'A state entity must report every incident immediately through [[calcsirs]], even before it knows the full story; a phone call or email to the same offices does not count as the report[^simm].',
+      text: 'A state entity must report every incident that meets SIMM 5340-A\'s criteria immediately through [[calcsirs]], even before it knows the full story; a phone call or email to the same offices does not count as the report[^simm].',
       title: 'SIMM 5340-A (February 2026): the rules that start the clock',
       draw: () => Doc('SIMM 5340-A, Incident Reporting', [
         { s: '"Upon discovery of an Incident, the State Entity must immediately report it through Cal-CSIRS."', b: true },
@@ -233,7 +234,7 @@ LESSON({
       { s: 'Ransomware encrypts 14 file servers', v: 'Reportable', why: 'A successful attack is a listed criterion; the entity also needs approval before reimaging and may not pay before consulting Cal-CSIC and the FBI.', quote: 'Cyberattacks - This includes, but is not limited to, successful\nvirus attacks or exploited vulnerabilities, website\ndefacements, and denial of service attacks.' },
     ];
     st({
-      text: 'SIMM 5340-A lists what a state entity must report, including two items people often miss: an outage of more than two hours and confidential data typed into a public AI tool[^simm].',
+      text: 'SIMM 5340-A lists what a state entity must report, including two items people often miss: an outage of a mission-critical system or public-facing web application lasting more than two hours, and confidential data typed into a public AI tool[^simm].',
       title: 'Is it reportable? Click an event (made-up examples)',
       state: { ex: 0 },
       calc: (s) => ({ verdict: EX[s.ex].v, why: EX[s.ex].why }),
@@ -262,7 +263,7 @@ LESSON({
       title: 'Why consult before paying',
       draw: () => V([
         Doc('SIMM 5340-A', [{ s: '"State Entities that experience ransomware attacks are prohibited from paying any form of ransom for recovery keys to their data until they have formally consulted with the Cal-CSIC and the Federal Bureau of Investigation (FBI)."', b: true }], { width: 440, icon: 'doc' }),
-        Table([['What consulting can reveal', 'Example'], ['The FBI may already hold the decryption key', 'In 2023 the FBI gave more than 300 decryption keys to Hive victims under attack'], ['Paying the group may break US sanctions', 'Treasury warns that payments to sanctioned groups can violate its rules']], { colW: [200, 240] }),
+        Table([['What consulting can reveal', 'Example'], ['The FBI may already hold the decryption key', 'From July 2022 to January 2023, the FBI gave more than 300 decryption keys to Hive victims who were under attack'], ['Paying the group may break US sanctions', 'Treasury warns that payments to sanctioned groups can violate its rules']], { colW: [200, 240] }),
       ], { gap: 12 }),
       cap: 'Sources: the Justice Department on Hive[^hive] and the Treasury sanctions advisory[^ofac].',
     });
@@ -305,8 +306,8 @@ LESSON({
       cmd: 'The California Military Department supplies cyber units when an incident is bigger than other teams can handle, through [[mrt]][^csicrpt].',
     };
     st({
-      text: 'State law makes [[calcsic]] the hub of California\'s cyber response; Cal OES leads it, and Cal OES, CDT, CHP and the Military Department staff it[^gc8586][^csicrpt].',
-      title: 'The hub and its four staffing agencies: click one',
+      text: 'State law makes [[calcsic]] the hub of California\'s cyber response; Cal OES leads it, with CDT, CHP and the Military Department as core partners and a dozen more member organizations named in the law[^gc8586][^csicrpt].',
+      title: 'The hub, its lead and its core partners: click one',
       state: { org: 'hub' },
       calc: (s) => ({ role: ORG[s.org] }),
       cap: (s) => ORG[s.org],
@@ -382,11 +383,11 @@ LESSON({
           { s: 'SB 532 (2018) added cyberterrorism to these definitions.', dim: true },
         ], { width: 440, icon: 'doc' }),
         Doc('Maryland, December 11, 2026', [
-          { s: 'Governor Wes Moore declared a state of emergency after attacks took the state\'s unemployment insurance portal offline.', b: true },
-          'The order let the state adapt rules quickly, mobilize resources and bring in the Maryland National Guard\'s cyber units.',
+          { s: 'Governor Wes Moore declared a state of emergency after AI-driven attacks led the state to take its unemployment insurance portal offline.', b: true },
+          'The order let the state adapt rules quickly and mobilize resources, and the state is working with the Maryland National Guard.',
         ], { width: 440, icon: 'flag', tag: 'example', tagCls: 'blu' }),
       ], { gap: 12 }),
-      cap: 'Maryland was the first state to declare an emergency over the December 2026 attacks on unemployment systems[^mdgov].',
+      cap: 'Maryland was the first state to declare an emergency over the December 2026 attacks on unemployment systems[^apui][^mdgov].',
     });
 
     st({
@@ -421,12 +422,12 @@ LESSON({
       ['State entity', [1, 1, 0, 0, 0, 0], 'Report in Cal-CSIRS immediately (SIMM 5340-A); notify residents whose personal information was taken (Civil Code 1798.29).'],
       ['County, city, special district, public utility', [0, 1, 0, 0, 0, 0], 'Notify residents whose personal information was taken: Civil Code 1798.29 covers local agencies. Reports to Cal-CSIC, the FBI and CISA are voluntary.'],
       ['School district, county office of education', [0, 1, 0, 1, 0, 0], 'Report a cyberattack that affects more than 500 pupils or staff to Cal-CSIC (Ed. Code 35266, until January 1, 2027) and notify residents under Civil Code 1798.29.'],
-      ['Investor-owned water or power utility', [0, 0, 1, 0, 2, 0], 'Notify residents within 30 days (Civil Code 1798.82). If it operates the bulk power grid, notify the Electricity ISAC and CISA within an hour (CIP-008).'],
+      ['Investor-owned water or power utility', [0, 0, 1, 0, 2, 0], 'Notify residents within 30 days (Civil Code 1798.82). If it has high- or medium-impact grid systems, notify the Electricity ISAC and CISA within an hour of deciding an incident is reportable (CIP-008).'],
       ['Company', [0, 0, 1, 0, 0, 0], 'Notify residents within 30 days and, over 500, the Attorney General within 15 days of that notice (Civil Code 1798.82).'],
-      ['Frontier AI developer', [0, 0, 1, 0, 0, 1], 'Report a critical safety incident to Cal OES within 15 days, or to authorities within 24 hours if lives are at imminent risk (SB 53), plus Civil Code 1798.82.'],
+      ['Frontier AI developer', [0, 0, 1, 0, 0, 1], 'Report a critical safety incident to Cal OES within 15 days and, if lives are at imminent risk, tell an appropriate authority within 24 hours (SB 53), plus Civil Code 1798.82.'],
     ];
     st({
-      text: 'State entities report every incident through one required channel; other victims\' duties come from separate laws, and most of them owe a breach notice only when [[pi]] was taken[^simm][^civ29][^civ82][^ed35266][^cip008][^bp22757].',
+      text: 'State entities report incidents that meet SIMM 5340-A\'s criteria through one required channel; other victims\' duties come from separate laws, and most of them owe a breach notice only when [[pi]] was taken[^simm][^civ29][^civ82][^ed35266][^cip008][^bp22757].',
       title: 'Which rules bind which victim: click a row',
       state: { v: 1 },
       calc: (s) => ({ duty: VIC[s.v][2] }),
@@ -469,25 +470,25 @@ LESSON({
     });
 
     st({
-      text: 'A utility\'s duties depend on who owns it: an investor-owned utility follows the business breach law, a public one follows the agency law, and any operator of the bulk power grid must notify the Electricity ISAC and [[cisa]] within an hour under [[cip008]][^civ82][^civ29][^cip008].',
+      text: 'A utility\'s duties depend on its owner: an investor-owned utility follows the business breach law and a public one the agency law, while under [[cip008]] a grid operator with high- or medium-impact systems must tell the Electricity ISAC and [[cisa]] within an hour of deciding an incident is reportable[^civ82][^civ29][^cip008].',
       title: 'Utilities: owner decides the law',
-      draw: () => Table([['Utility', 'Breach notice', 'Extra rule'], ['Investor-owned water or power company', 'Civil Code 1798.82: 30 days', 'CIP-008 if it runs bulk power grid assets'], ['City utility or water district', 'Civil Code 1798.29: without unreasonable delay', 'CIP-008 if it runs bulk power grid assets'], [{ s: 'Alder Valley Water District (made-up)', b: true }, '1798.29, as a public district', 'Reports to Cal-CSIC, CISA and the FBI are voluntary']], { colW: [150, 150, 140], hi: { 3: 'blu' } }),
+      draw: () => Table([['Utility', 'Breach notice', 'Extra rule'], ['Investor-owned water or power company', 'Civil Code 1798.82: 30 days', 'CIP-008 if it has high- or medium-impact grid systems'], ['City utility or water district', 'Civil Code 1798.29: without unreasonable delay', 'CIP-008 if it has high- or medium-impact grid systems'], [{ s: 'Alder Valley Water District (made-up)', b: true }, '1798.29, as a public district', 'Reports to Cal-CSIC, CISA and the FBI are voluntary']], { colW: [150, 150, 140], hi: { 3: 'blu' } }),
       cap: 'In June 2026, investor-owned Cal Water said it worked with state and federal government partners after the Iran-linked Handala group claimed a breach; Mandiant found access limited to accounts on two third-party platforms[^swcalwater].',
       art: { title: 'CIP-008-6, Table R4, Part 4.2', lang: 'text', body: 'After the Responsible Entity\'s determination ... provide\ninitial notification within the following timelines:\n - One hour after the determination of a Reportable Cyber\n   Security Incident.\n - By the end of the next calendar day after determination\n   that a Cyber Security Incident was an attempt to\n   compromise a system ...\nRecipients: the E-ISAC and the NCCIC (now part of CISA).' },
     });
 
     st({
-      text: 'Since January 1, 2026, a [[frontier]] must report a [[csi]] to [[caloes]] within 15 days, or to an appropriate authority within 24 hours when lives are at imminent risk[^bp22757].',
+      text: 'Since January 1, 2026, a [[frontier]] must report a [[csi]] to [[caloes]] within 15 days of discovering it and, if it poses an imminent risk of death or serious injury, disclose it within 24 hours to an appropriate authority such as the police[^bp22757].',
       title: 'SB 53 clocks for frontier AI developers',
       state: { danger: false },
       controls: [{ k: 'danger', type: 'toggle', label: 'Imminent risk of death or serious injury' }],
       draw: (f, s) => Timeline([
         { t: 'day 0', s: 'Developer discovers the critical safety incident' },
         { t: '24 h', s: 'Disclose to police or another appropriate authority', sub: 'only when there is an imminent risk of death or serious injury', cls: s.danger ? 'acc' : 'off' },
-        { t: '15 days', s: 'Report to Cal OES', sub: 'through the reporting mechanism Cal OES runs for developers and the public', cls: 'acc' },
-        { t: 'Jan 1, 2027', s: 'Cal OES begins annual anonymized reports on these incidents', sub: 'reports are exempt from the California Public Records Act' },
+        { t: '15 days', s: 'Report to Cal OES', sub: 'through the mechanism Cal OES runs; the report is exempt from the Public Records Act', cls: 'acc' },
+        { t: 'Jan 1, 2027', s: 'Cal OES begins annual anonymized reports on these incidents', sub: 'sent to the Legislature and the Governor' },
       ], { width: 440 }),
-      cap: (s) => (s.danger ? 'Two clocks run: 24 hours to the authorities, 15 days to Cal OES.' : 'One clock runs: 15 days to Cal OES.'),
+      cap: (s) => (s.danger ? 'A 24-hour clock to an appropriate authority starts; the statute makes the 15-day Cal OES report "subject to" that rule.' : 'One clock runs: 15 days to Cal OES.'),
     });
 
     st({
@@ -550,7 +551,7 @@ LESSON({
       { t: 'Sept 30, 2026', s: 'State and Local Cybersecurity Grant Program lapses, its third lapse since September 2025' },
       { t: 'Oct 1, 2026', s: 'CIRCIA final rule goes to the White House for review' },
       { t: 'Dec 12, 2026', s: 'Stopgap law funds CISA and extends CISA 2015 information-sharing protections', sub: 'both now run to March 19, 2027' },
-      { t: 'Dec 31, 2026', s: 'Cal OES report to the Legislature on SLCGP spending for fiscal year 2024-25 due' },
+      { t: 'Dec 31, 2026', s: 'Cal-CSIC\'s report to the Legislature on SLCGP spending for fiscal year 2024-25 due' },
     ];
     st({
       text: 'Federal cyber support for state and local governments shrank or became uncertain between 2025 and December 2026[^fnn][^cisamsisac][^fdd][^insidepriv][^hr1520][^gc8586].',
@@ -567,7 +568,7 @@ LESSON({
       text: 'The [[circia]] rule is not in force in December 2026: the final rule has been under White House review since October 1, 2026, so reports to [[cisa]] remain voluntary[^insidepriv][^meritalk].',
       title: 'CIRCIA: what it will require once in force',
       draw: () => Doc('CIRCIA status, December 2026', [
-        { s: 'Will require: covered critical infrastructure entities report significant cyber incidents to CISA within 72 hours.', b: true },
+        { s: 'Will require: covered critical infrastructure entities report covered cyber incidents (substantial ones) to CISA within 72 hours.', b: true },
         { s: 'Will require: report ransom payments within 24 hours.', b: true },
         '',
         { s: 'Status: final rule sent to the White House Office of Information and Regulatory Affairs on October 1, 2026; not published by mid-November.', cls: 'acc' },

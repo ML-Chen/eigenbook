@@ -152,24 +152,24 @@ LESSON({
     'In the California state cyber job postings checked for this lesson, certifications are **desirable qualifications**, which rank applicants; minimum qualifications come from the class specification. A 2024 [[calcsic]] threat intelligence analyst posting named [[gcti|GCTI]], [[gisf|GISF]] and [[gsec|GSEC]] beside a clearance and ICS-300 [[incidentcmd|incident command]] training[^jc436954].',
     'Match the exam to the work role: [[secplus|Security+]] is the common baseline; [[cysa|CySA+]] and [[gcih|GCIH]] fit analysts and incident responders; [[gcti|GCTI]] fits threat intelligence; [[secot|SecOT+]], [[gicsp|GICSP]] and [[grid|GRID]] fit control systems; [[cissp|CISSP]] and [[cism|CISM]] fit managers.',
     'Domain weights show where the questions are: Security Operations is 27% of Security+ V8, about 24 of its 90 questions, and 34% of CySA+ V4; [[giac|GIAC]] publishes objectives but no weights[^secv8][^cysav4].',
-    'In 2026 AI entered the mainstream exams (Security+ V8 objective 2.6 lists 13 AI risks), CompTIA launched an OT exam, SecOT+, on December 8, and the CISSP outline adds OT, post-quantum cryptography and adversarial AI from April 15, 2027[^sy0801][^secot][^cissp27].',
+    'In 2026 AI risks became full exam objectives in CompTIA\'s mainstream exams (Security+ V8 objective 2.6 lists 13 AI risks), CompTIA launched an OT exam, SecOT+, on December 8, and the CISSP outline adds OT, post-quantum cryptography and adversarial AI from April 15, 2027[^sy0801][^secot][^cissp27].',
     'Security+ V8 and CySA+ V4 do not mention [[tlp|TLP]] or [[stix|STIX]]; for intelligence tradecraft, information sharing and the regional consequences of an attack on a utility, GCTI and GRID come closest, and this course teaches them in [[@tradecraft]], [[@sharing]] and [[@ot-attacks]][^sy0801][^cs0004].',
   ],
   defs: {
-    secplus: ['Security+', 'certification', 'CompTIA\'s baseline security certification. Version 8 (exam SY0-801) launched on November 17, 2026: up to 90 questions in 90 minutes, pass mark 750 on a 100–900 scale. State IT security postings often name it as a desirable qualification.'],
+    secplus: ['Security+', 'certification', 'CompTIA\'s baseline security certification. Version 8 (exam SY0-801) launched on November 17, 2026: up to 90 questions in 90 minutes, pass mark 750 on a 100–900 scale. A 2026 Cal OES manager posting names it as a desirable qualification.'],
     cysa: ['CySA+', 'certification', 'CompTIA Cybersecurity Analyst: an exam for SOC and vulnerability analysts. Version 4 (CS0-004) launched on June 23, 2026, with up to 85 questions in 165 minutes.'],
     secai: ['SecAI+', 'certification', 'CompTIA\'s AI security certification (CY0-001), launched February 17, 2026: securing AI systems is 40% of its up to 60 questions.'],
     secot: ['SecOT+', 'certification', 'CompTIA\'s operational technology security certification (SOT-001), launched December 8, 2026: six OT domains, from lockout/tagout safety to OT incident management, in up to 95 questions.'],
-    cissp: ['CISSP', 'certification', 'Certified Information Systems Security Professional, from ISC2: a broad 8-domain exam for experienced practitioners and managers. Holding it requires 5 years of full-time experience in at least 2 domains.'],
+    cissp: ['CISSP', 'certification', 'Certified Information Systems Security Professional, from ISC2: a broad 8-domain exam for experienced practitioners and managers. Holding it requires 5 years of full-time experience in at least 2 domains; a degree or an approved credential can count for one of them.'],
     cism: ['CISM', 'certification', 'Certified Information Security Manager, from ISACA: a 4-domain management exam (150 questions, 4 hours) on governance, risk, security programs and incident management.'],
-    cc: ['CC', 'certification', 'ISC2 Certified in Cybersecurity: an entry-level exam. Its 2026 outline, effective September 1, 2026, adds cyber threat intelligence, industrial control systems and quantum-resistant cryptography.'],
-    giac: ['GIAC', 'certifying body', 'Global Information Assurance Certification: the body that runs the exams paired with SANS Institute courses, such as GCIH with SANS SEC504. A GIAC exam attempt costs $999 and a certification lasts 4 years.'],
-    sans: ['SANS Institute', 'training company', 'A US company that runs multi-day hands-on security courses, such as SEC504 and ICS515, each built around a GIAC exam.'],
+    cc: ['CC', 'certification', 'ISC2 Certified in Cybersecurity: an entry-level exam. Its 2026 outline, effective September 1, 2026, adds cyber threat intelligence and quantum-resistant cryptography and gives more attention to IoT and industrial control systems.'],
+    giac: ['GIAC', 'certifying body', 'Global Information Assurance Certification: the body that runs the exams paired with SANS Institute courses, such as GCIH with SANS SEC504. Most GIAC exam attempts cost $999, and a certification lasts 4 years.'],
+    sans: ['SANS Institute', 'training company', 'A US company that runs multi-day hands-on security courses, such as SEC504 and ICS515, each paired with a GIAC exam.'],
     gcih: ['GCIH', 'certification', 'GIAC Certified Incident Handler, paired with SANS SEC504: 106 questions in 4 hours on attacks, investigations and incident handling.'],
     gcti: ['GCTI', 'certification', 'GIAC Cyber Threat Intelligence, paired with SANS FOR578: 82 questions in 3 hours on analysis, attribution, pivoting and sharing intelligence.'],
     grid: ['GRID', 'certification', 'GIAC Response and Industrial Defense, paired with SANS ICS515: 75 questions in 2 hours on detection, incident response and threat intelligence in control systems.'],
     gicsp: ['GICSP', 'certification', 'Global Industrial Cyber Security Professional, a GIAC exam paired with SANS ICS410: 82 questions in 3 hours on control-system components, Purdue levels, protocols and hardening.'],
-    gsec: ['GSEC', 'certification', 'GIAC Security Essentials: a broad baseline GIAC exam, often listed beside Security+ in job postings.'],
+    gsec: ['GSEC', 'certification', 'GIAC Security Essentials: a broad baseline GIAC exam. A 2026 Cal OES manager posting lists it beside Security+.'],
     gisf: ['GISF', 'certification', 'GIAC Information Security Fundamentals: an entry-level GIAC exam ($499 an attempt).'],
     comptia: ['CompTIA', 'certifying body', 'The Computing Technology Industry Association: a US nonprofit that runs vendor-neutral IT exams such as Security+, CySA+, SecAI+ and SecOT+. Its certifications last 3 years.'],
     isc2: ['ISC2', 'certifying body', 'A nonprofit membership association for security professionals that runs the CISSP and CC exams.'],
@@ -177,7 +177,7 @@ LESSON({
     fema: ['FEMA', 'federal agency', 'The Federal Emergency Management Agency: the US agency that coordinates disaster response and trains emergency managers, for example in its Incident Command System courses ICS-100 to ICS-400.'],
     nice: ['NICE Framework', 'framework', 'The NICE Workforce Framework for Cybersecurity (NIST SP 800-181 Rev. 1): a catalog of cyber work roles, each defined by task, knowledge and skill statements. Version 2.2.0 of its components was released on April 28, 2026.'],
     workrole: ['work role', 'NICE term', 'A NICE Framework description of an area of work, such as Threat Analysis (PD-WRL-006), with the tasks and knowledge it needs. One job may combine several work roles.'],
-    dcwf: ['DCWF', 'framework', 'The US Defense Department\'s Cyber Workforce Framework. Since NICE version 2.0.0 it is the only home of the intelligence and cyber-operations work roles, such as All-Source Analysis.'],
+    dcwf: ['DCWF', 'framework', 'The US Defense Department\'s Cyber Workforce Framework. Since NICE version 2.0.0 the intelligence and cyber-operations work roles, such as All-Source Analysis, can be found there instead of in NICE.'],
     examdomain: ['exam domain', 'exam term', 'One of the main sections of an exam outline, with the share of questions it gets: Security Operations is 27% of Security+ V8.'],
     classspec: ['class specification', 'California civil service', 'The CalHR document that defines a state job classification, such as Information Technology Specialist II, including the minimum education and experience to hold it. Job postings point to it for minimum qualifications.'],
     incidentcmd: ['Incident Command System', 'emergency management', 'The standard US structure for managing any emergency: one incident commander, with operations, planning, logistics and finance sections. FEMA teaches it in courses ICS-100 to ICS-400. Not the same ICS as industrial control system.'],
@@ -221,13 +221,14 @@ LESSON({
     cc26: { t: 'Inside the Updated ISC2 Certified in Cybersecurity Exam', by: 'ISC2', d: '2026-08-06', u: 'https://www.isc2.org/Insights/2026/08/inside-the-updated-isc2-cc-exam' },
     cism26: { t: 'ISACA Updates CISM Exam Content Outline, Factoring in Today\'s Technologies, Security Responsibilities', by: 'ISACA', d: '2026-09-10', u: 'https://www.isaca.org/about-us/newsroom/press-releases/2026/isaca-updates-cism-exam-content-outline-factoring-in-todays-technologies-security-responsibilities' },
     cismfee: { t: 'CISM Certification', by: 'ISACA', d: '2026-12-17', u: 'https://www.isaca.org/credentialing/cism' },
-    isacaguide: { t: 'ISACA Certification Exams Candidate Guide (version 10.25), linked from Exam Candidate Guides', by: 'ISACA', d: '2025', u: 'https://www.isaca.org/credentialing/exam-candidate-guides' },
+    isacaguide: { t: 'ISACA Certification Exam Candidate Guide (2026 edition), linked from Exam Candidate Guides', by: 'ISACA', d: '2026-10', u: 'https://www.isaca.org/credentialing/exam-candidate-guides' },
     gcih: { t: 'GIAC Certified Incident Handler (GCIH)', by: 'GIAC', d: '2026-12-17', u: 'https://www.giac.org/certifications/certified-incident-handler-gcih/' },
     gcti: { t: 'GIAC Cyber Threat Intelligence (GCTI)', by: 'GIAC', d: '2026-12-17', u: 'https://www.giac.org/certifications/cyber-threat-intelligence-gcti/' },
     grid: { t: 'GIAC Response and Industrial Defense (GRID)', by: 'GIAC', d: '2026-12-17', u: 'https://www.giac.org/certifications/response-industrial-defense-grid/' },
     gicsp: { t: 'Global Industrial Cyber Security Professional Certification (GICSP)', by: 'GIAC', d: '2026-12-17', u: 'https://www.giac.org/certifications/global-industrial-cyber-security-professional-gicsp/' },
     giacprice: { t: 'GIAC Certification Pricing and Fees', by: 'GIAC', d: '2026-12-17', u: 'https://www.giac.org/pricing/' },
     giacrenew: { t: 'Renewal (GIAC knowledge base)', by: 'GIAC', d: '2026-12-17', u: 'https://www.giac.org/knowledge-base/renewal' },
+    giachow: { t: 'How to Renew Your GIAC Certification', by: 'GIAC', d: '2026-12-17', u: 'https://www.giac.org/renewal/how-to-renew' },
     sec504: { t: 'SEC504: Hacker Tools, Techniques, and Incident Handling', by: 'SANS Institute', d: '2026-12-17', u: 'https://www.sans.org/cyber-security-courses/hacker-techniques-incident-handling' },
     for578: { t: 'FOR578: Cyber Threat Intelligence', by: 'SANS Institute', d: '2026-12-17', u: 'https://www.sans.org/cyber-security-courses/cyber-threat-intelligence' },
     ics410: { t: 'ICS410: ICS/OT Cybersecurity for Practitioners', by: 'SANS Institute', d: '2026-12-17', u: 'https://www.sans.org/cyber-security-courses/ics-ot-cybersecurity-for-practitioners' },
@@ -244,6 +245,7 @@ LESSON({
         { s: 'Basic Intelligence Analyst Certification', cls: 'blu' },
         'Ability to effectively communicate (both orally and written) with a diverse range of stakeholders, including government agencies, and community members',
         { s: 'Knowledge of emergency management principles and practices; ICS 300 completion', cls: 'blu' },
+        { s: '… and six more qualifications', dim: true },
       ] },
       mgr: { title: 'Cybersecurity Solutions Manager, 2026', tag: 'JC-514691', cls: 'ITM I', rows: [
         { s: 'CompTIA Security+, GIAC Security Essentials, or similar certification.', cls: 'acc' },
@@ -263,7 +265,7 @@ LESSON({
       cap: (s) => (s.post === 'cti'
         ? 'A [[calcsic]] analyst posting (final filing date September 5, 2024): three [[giac|GIAC]] certifications sit beside a clearance, writing skills and [[incidentcmd|incident command]] training[^jc436954].'
         : 'A Cal-CSIC manager posting (final filing date July 1, 2026): one line names certifications, and twelve knowledge statements follow in [[nice|NICE Framework]] wording[^jc514691].'),
-      art: { title: 'The same posting, on minimum qualifications (verbatim)', lang: 'text', body: (s) => `Minimum Requirements\nYou will find the Minimum Requirements in the Class Specification.\n${s.post === 'cti' ? 'INFORMATION TECHNOLOGY SPECIALIST II' : 'INFORMATION TECHNOLOGY MANAGER I'}\n\nApplicants must meet the Minimum Qualifications stated in the Classification Specification(s).\n\nDesirable Qualifications\nIn addition to evaluating each candidate's relative ability, as demonstrated by quality and breadth of experience, the following factors will provide the basis for competitively evaluating each candidate:`, hl: [1, 4] },
+      art: { title: 'The same posting, on minimum qualifications (verbatim excerpts)', lang: 'text', body: (s) => `Minimum Requirements\nYou will find the Minimum Requirements in the Class Specification.\n${s.post === 'cti' ? 'INFORMATION TECHNOLOGY SPECIALIST II' : 'INFORMATION TECHNOLOGY MANAGER I'}\n...\nApplicants must meet the Minimum Qualifications stated in the Classification Specification(s).\n...\nDesirable Qualifications\nIn addition to evaluating each candidate's relative ability, as demonstrated by quality and breadth of experience, the following factors will provide the basis for competitively evaluating each candidate:`, hl: [1, 4] },
     });
 
     st({
@@ -288,8 +290,8 @@ LESSON({
       text: '[[nice|NICE]] version 2.0.0 removed the intelligence work roles, such as All-Source Analysis, and left them to the Defense Department\'s [[dcwf|DCWF]]; in NICE, a state cyber intelligence analyst now maps to Threat Analysis (PD-WRL-006)[^nice200].',
       title: 'NICE work role categories, before and after version 2.0.0',
       frames: [
-        { cap: 'Before version 2.0.0, NICE sorted its work roles into 7 categories.', hl: [] },
-        { cap: 'Version 2.0.0 removed the Cyberspace Intelligence and Cyberspace Effects categories; their roles now exist only in the DoD Cyber Workforce Framework[^nice200].', hl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] },
+        { cap: 'Before version 2.0.0, NICE sorted its work roles into 7 categories[^nice200].', hl: [] },
+        { cap: 'Version 2.0.0 removed the Cyberspace Intelligence and Cyberspace Effects categories; their roles can now be found in the DoD Cyber Workforce Framework[^nice200].', hl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] },
         { cap: 'Threat Analysis (PD-WRL-006), under Protection and Defense, is the NICE home that remains for threat intelligence work[^niceta].', hl: [] },
         { cap: 'Version 2.0.0 added OT Cybersecurity Engineering (DD-WRL-009); version 2.2.0, released April 28, 2026, added Cybersecurity Supply Chain Risk Management (OG-WRL-017)[^nice220].', hl: [] },
       ],
@@ -312,7 +314,7 @@ LESSON({
         { label: 'CISSP', v: 5, text: '5, required', cls: 'acc' },
         { label: 'CISM', v: 5, text: '5, required', cls: 'acc' },
       ], { width: 140, max: 5 }),
-      cap: 'Someone who passes CISSP without 5 years becomes an Associate of ISC2 and has 6 years to earn the experience[^cisspexp]. ISACA waives up to 2 of CISM\'s 5 years[^isacaguide]. CompTIA lists its experience as recommended, not required[^secaip][^secot].',
+      cap: 'Someone who passes CISSP without 5 years becomes an Associate of ISC2 and has 6 years to earn the experience; ISC2 counts a relevant degree, or an approved credential such as Security+, CySA+, GISF or GICSP, for one of the 5 years[^cisspexp]. ISACA waives up to 2 of CISM\'s 5 years[^isacaguide]. CompTIA lists its experience as recommended, not required[^secaip][^secot].',
       art: { title: 'The rule, from ISC2\'s experience requirements page', lang: 'text', body: 'Candidates must have a minimum of five years cumulative, full-time experience in two or more of the eight domains of the current CISSP Exam Outline.\n...\nA candidate who doesn\'t have the required experience to become a CISSP may become an Associate of ISC2 by successfully passing the CISSP examination. The Associate of ISC2 will then have six years to earn the five years required experience.', hl: [0] },
     });
 
@@ -381,7 +383,7 @@ LESSON({
       calc: (s) => ({ gq: GFMT[s.g][0], gt: GFMT[s.g][1], gp: GFMT[s.g][2], gn: EX[s.g].n, gc: EX[s.g].code }),
       view: (f, s) => `<ol style="margin:0;padding-left:24px;font-size:14.5px;line-height:1.4">${EX[s.g].d.map((d) => `<li style="margin:0 0 6px"><b>${esc(d[0])}</b><br><span style="color:var(--ink2)">${esc(d[3])}</span></li>`).join('')}</ol>`,
       controlsTop: true,
-      cap: (s) => `{gn}: {gq} in {gt}, pass mark {gp}[^${s.g}]. SANS built its {gc} course around these objectives[^${GCRS[s.g]}].`,
+      cap: (s) => `{gn}: {gq} in {gt}, pass mark {gp}[^${s.g}]. SANS\'s {gc} course prepares candidates for this exam[^${GCRS[s.g]}].`,
       note: 'GIAC exams are proctored online through ProctorU or in person at Pearson VUE centers, and you have 120 days from activation to sit the exam. The GCIH, GCTI and GICSP pages describe hands-on [[cyberlive|CyberLive]] questions[^gcih][^gicsp].',
     });
 
@@ -439,11 +441,11 @@ LESSON({
       secot: { n: 'SecOT+', ai: [1, 'Objective 1.5 lists artificial intelligence (AI) capabilities, including generative AI, among the infrastructure considerations for OT.', 'sot001'], ot: [1, 'The whole exam: six OT domains, 31 objectives.', 'sot001'], pq: [0, 'The objectives do not contain the word "quantum".', 'sot001'] },
       gcih: { n: 'GCIH', ai: [1, 'Two objectives: "Integrating LLMs with Offensive Operations" (prompt processing, risks, attacks and defenses) and "Malware and AI Assisted Investigations".', 'gcih'], ot: [0, 'None of its 15 objectives is about OT.', 'gcih'], pq: [0, 'None of its 15 objectives is about post-quantum cryptography.', 'gcih'] },
       cissp27: { n: 'CISSP 2027', ai: [1, 'Domain 1 adds AI ethics; Domain 3 adds adversarial AI and model poisoning.', 'cissp27'], ot: [1, 'Domain 3 adds operational technology (OT) and autonomous systems.', 'cissp27'], pq: [1, 'Domain 3 adds post-quantum cryptography.', 'cissp27'] },
-      cc: { n: 'CC 2026', ai: [1, 'Foundational AI topics are worked into all five domains.', 'cc26'], ot: [1, 'Domain 4 adds IoT and industrial control systems.', 'cc26'], pq: [1, 'Domain 5 adds quantum-resistant cryptography.', 'cc26'] },
+      cc: { n: 'CC 2026', ai: [1, 'Foundational AI topics, such as identifying AI assets and recognizing automated threats, are integrated throughout the outline.', 'cc26'], ot: [1, 'Domain 4 gives more attention to wireless, IoT and industrial control systems.', 'cc26'], pq: [1, 'Domain 5 adds quantum-resistant cryptography.', 'cc26'] },
     };
     const TOP = [['ai', 'AI'], ['ot', 'OT or ICS'], ['pq', 'Post-quantum']];
     st({
-      text: 'Every exam outline in this table now names AI risks, most name [[ot|OT]], and only [[isc2|ISC2]]\'s name [[pqc|post-quantum cryptography]]; click a cell to read what the outline actually says.',
+      text: 'Every exam outline in this table now names AI, most name [[ot|OT]], and only [[isc2|ISC2]]\'s name [[pqc|post-quantum cryptography]]; click a cell to read what the outline actually says.',
       title: 'Is the topic named in the exam outline? (click a cell)',
       state: { cell: 'sec8.ai' },
       draw: (f, s) => { const [e, t] = s.cell.split('.'); return V([Table([['Exam', ...TOP.map((t) => t[1])], ...Object.entries(NAMED).map(([k, r]) => [{ s: r.n, b: true }, ...TOP.map(([t]) => ({ s: r[t][0] ? 'named' : 'not named', cls: s.cell === `${k}.${t}` ? 'acc' : r[t][0] ? 'blu' : '', set: ['cell', `${k}.${t}`] }))])], { colW: [104, 88, 88, 100] }), Doc(`${NAMED[e].n}, ${TOP.find((x) => x[0] === t)[1]}`, [NAMED[e][t][1]], { width: 380, cls: 'acc' })], { gap: 10 }); },
@@ -606,7 +608,7 @@ LESSON({
       title: 'The three OT exams side by side',
       draw: () => Table([
         ['', 'GICSP', 'GRID', 'SecOT+'],
-        [{ s: 'Course', b: true }, 'SANS ICS410 (optional)', 'SANS ICS515 (optional)', 'none'],
+        [{ s: 'Course', b: true }, 'SANS ICS410 (optional)', 'SANS ICS515 (optional)', 'CompTIA CertMaster (optional)'],
         [{ s: 'Format', b: true }, '82 questions, 3 hours, pass 71%', '75 questions, 2 hours, pass 74%', 'up to 95 questions, 90 minutes, pass 750 of 900'],
         [{ s: 'Focus', b: true }, 'Purdue levels 0–3, protocols, endpoint hardening, wireless', 'ICS threat intelligence, detection, monitoring, forensics, incident response', 'safety, risk, threat intelligence, architecture, operations, incident management'],
         [{ s: 'Fee', b: true }, '$999', '$999', '$439'],
@@ -621,7 +623,7 @@ LESSON({
       title: 'PICERL and DAIR',
       frames: [
         { cap: 'PICERL: Preparation, Identification, Containment, Eradication, Recovery, Lessons learned, one after another.', hl: [0, 1], ms: 2800 },
-        { cap: 'DAIR starts the same way but adds a waypoint PICERL lacks: verify that the alert is real and triage it, both at once.', hl: [2], ms: 2800 },
+        { cap: 'DAIR starts the same way but adds two waypoints PICERL lacks: Verify & Triage, where confirming the alert is real and prioritizing it happen at once, and Scope, which opens the response loop[^dair].', hl: [2], ms: 2800 },
         { cap: 'Then the response actions loop: a pass through scope, contain, eradicate and recover can turn up new indicators, which send the team around again.', hl: [3], ms: 3000 },
         { cap: 'Leaving the loop is a named decision that records who decided, on which indicators, which risks were accepted, and when. Then the debrief[^dair].', hl: [4], ms: 3000 },
       ],
@@ -650,7 +652,7 @@ LESSON({
       cap: 'The toolkit also includes a copy of the Department of Homeland Security\'s Cyber Tabletop Exercise Package, used in [[@tabletop]]. The 2015 guidance predates [[cisa|CISA]], created in 2018, so read it for its structure, not for agency names.',
     });
 
-    q({ q: 'Interview question: "Why GCTI rather than CySA+ for a threat intelligence role?" Give a two-sentence answer.', a: 'GCTI\'s objectives follow the intelligence cycle itself: requirements, collection, analysis with bias checks, attribution, and writing assessments for executives, which are the NICE Threat Analysis tasks. CySA+ treats threat intelligence as one objective (1.4) inside a security-operations exam, so it fits a SOC analyst better.' });
+    q({ q: 'Interview question: "Why GCTI rather than CySA+ for a threat intelligence role?" Give a two-sentence answer.', a: 'GCTI\'s objectives cover the intelligence work itself: collecting data sets, analysis with bias checks, attribution, and writing assessments for executives, which match NICE Threat Analysis tasks. CySA+ treats threat intelligence as one objective (1.4) inside a security-operations exam, so it fits a SOC analyst better.' });
 
     // ------------------------------------------------------------ chapter 6
     ch('Formats, scores and prices', { detail: true });
@@ -699,7 +701,7 @@ LESSON({
     });
 
     st({
-      text: 'Keeping a certification costs money too: [[comptia|CompTIA]] certifications last 3 years and renew with a $150 continuing-education fee plus 50 credits for [[secplus|Security+]], while a [[giac|GIAC]] certification lasts 4 years and renews for $499 plus 36 credits[^secrenew][^cefees][^giacrenew].',
+      text: 'Keeping a certification costs money too: [[comptia|CompTIA]] certifications last 3 years and renew with a $150 continuing-education fee plus 50 credits for [[secplus|Security+]], while a [[giac|GIAC]] certification lasts 4 years and renews for $499 plus 36 credits[^secrenew][^cefees][^giacrenew][^giachow].',
       title: 'Renewal fee per year, in US dollars',
       draw: () => Bars([
         { label: 'Security+, CySA+, SecOT+', v: 150 / 3, text: '$50' },

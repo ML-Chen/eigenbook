@@ -8,11 +8,11 @@ LESSON({
   summary: 'A briefing on the last quarter of 2026 for California state and local defenders: what happened, how each attack works, what is confirmed and what is only claimed, and what to do this week.',
   keyPoints: [
     'A working exploit now exists within a day of a flaw becoming known, against about 23 days in 2025, so internet-facing systems need fixes within hours, ranked by exploitation and exposure[^cdtai].',
-    'Attackers exploited [[nemesiis]] in Microsoft [[iis]] within hours of the December 8 fix and copied [[machinekey|machine keys]], so a patched server can stay open to them until its keys are rotated[^bcnem][^huntress].',
+    'Attackers exploited [[nemesiis]] in Microsoft [[iis]] within hours of the December 8 fix and copied [[machinekey|machine keys]] from some servers, so a patched server can stay open to them until its keys are rotated[^bcnem][^huntress].',
     'AI agent frameworks such as [[artex]] reached privileged access in under three hours in some intrusions, and [[cisa]] has responded to such incidents at state and local governments[^bcartex][^cisaaof].',
-    'In early December, attacks took unemployment or payment portals offline in at least 17 states; California was not among the states named[^apui][^ssui].',
-    'Chrome will stop trusting [[p256]] certificate authorities on March 15, 2027, and California state entities must move their public certificates off them by March 8, 2027[^chrome][^tl2605].',
-    'Iranian units have disrupted equipment through internet-exposed controllers while Iran-linked personas overstate their hacks; China\'s [[volt]] targeted Hawaii, California and Texas most[^aa26097a][^swcalwater][^nextgov].',
+    'In early December, attacks or disruptions hit unemployment systems in at least 17 states, and at least seven took their portals offline; California was not among the states named[^ssui][^cbsui].',
+    'Chrome plans to stop trusting [[p256]] certificate authorities in public certificate chains from March 15, 2027, and California state entities must move their public certificates off them by March 8, 2027[^chrome][^tl2605].',
+    'Iranian units have disrupted equipment through internet-exposed controllers while Iran-linked personas overstate their hacks, and Lumen\'s Black Lotus Labs found that China\'s [[volt]] targeted Hawaii, California and Texas most[^aa26097a][^swcalwater][^nextgov].',
   ],
   defs: {
     nemesiis: ['NemesIIS', 'vulnerability', 'The name researchers gave CVE-2026-142748, a flaw in how ASP.NET on Microsoft IIS compiles pages, fixed on December 8, 2026. One crafted web request lets an attacker run code on an IIS server that hosts classic ASP.NET, including Exchange Outlook on the web and SharePoint.'],
@@ -53,6 +53,7 @@ LESSON({
     ssssa: { t: 'Social Security disables connections with state unemployment insurance systems following slew of cyberattacks', by: 'StateScoop', d: '2026-12-14', u: 'https://statescoop.com/social-security-disables-connections-with-state-unemployment-insurance-systems-following-slew-of-cyberattacks/' },
     mdgov: { t: 'Governor Moore Declares State of Emergency to Protect Marylanders Against Recent AI-Driven Cyber Incidents', by: 'Office of Governor Wes Moore', d: '2026-12-11', u: 'https://governor.maryland.gov/news/press-releases/governor-moore-declares-state-emergency-protect-marylanders-against-recent-ai-driven-cyber-inc' },
     dragos: { t: 'TURNTAG ICS Malware: What Asset Owners Should Do', by: 'Dragos', d: '2026-12-09', u: 'https://www.dragos.com/blog/turntag-ics-malware-struvite' },
+    dragosbrief: { t: 'TURNTAG: The Tenth ICS Malware and the Threat Group Behind It', by: 'Dragos', d: '2026-12', u: 'https://hub.dragos.com/hubfs/Reports/dragos-intel-brief-turntag-2026.pdf' },
     aa26097a: { t: 'Iranian-Affiliated Cyber Actors Exploit Programmable Logic Controllers Across US Critical Infrastructure (AA26-097A)', by: 'CISA, FBI, NSA, EPA, DOE, US Cyber Command and Treasury', d: '2026-07-22', u: 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa26-097a' },
     record: { t: 'EU sanctions Iranian cyber unit over fridge sabotage attacks in France', by: 'The Record', d: '2026-12-14', u: 'https://therecord.media/iran-cyberattacks-france-eu' },
     reuters: { t: 'Iran-linked hackers steal US inmate data, send bomb threats to jails', by: 'Reuters', d: '2026-12-04', u: 'https://www.reuters.com/3fec1b0a85a0/world/us/iran-linked-hackers-steal-us-inmate-data-send-bomb-threats-jails-2026-12-04/' },
@@ -65,6 +66,7 @@ LESSON({
     guidepoint: { t: 'GRIT Q3 2026 Ransomware Report: Top Takeaways', by: 'GuidePoint Security', d: '2026-10-08', u: 'https://www.guidepointsecurity.com/blog/ransomware-insights-q3-2026/' },
     coveware: { t: 'The Silent Ransom Group Leak Shows Why Paying for Silence Fails', by: 'Coveware by Veeam', d: '2026-10-28', u: 'https://coveware.com/2026/10/the-silent-ransom-group-leak-shows-why-paying-for-silence-fails/' },
     nbc7: { t: 'Suspected cyberattack targets City of El Cajon', by: 'NBC 7 San Diego', d: '2026-11-23', u: 'https://www.nbcsandiego.com/news/local/suspected-cyberattack-targets-city-el-cajon/4105754/' },
+    vcstar: { t: 'Oxnard Union cyber attack takes out systems, possibly exposes data', by: 'Ventura County Star', d: '2026-12-08', u: 'https://www.vcstar.com/story/news/education/schoolwatch/2026/12/08/oxnard-union-cyber-attack-takes-out-systems-possibly-exposes-data/93146399007/' },
     oxnard: { t: 'Cyber Incident Update', by: 'Oxnard Union High School District', d: '2026-12-14', u: 'https://www.oxnardunion.org/about-us/cyber-incident-2026/cyber-incident-update' },
     latimes: { t: 'LADWP shuts down billing website after attempted cyberattack', by: 'Los Angeles Times', d: '2026-12-11', u: 'https://www.latimes.com/california/story/2026-12-11/ladwp-shuts-down-billing-website-after-attempted-cyberattack' },
     cisajoint: { t: 'Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities', by: 'ONCD, NSA and CISA', d: '2026-12-02', u: 'https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities' },
@@ -79,31 +81,31 @@ LESSON({
   build(ch, st, q) {
     // ------------------------------------------------------------ the quarter on one timeline
     ch('The quarter on one timeline');
-    const CAT = [['all', 'All'], ['exploit', 'Exploited flaws'], ['ai', 'AI-driven attacks'], ['nation', 'Nation-states'], ['crime', 'Ransomware and crime'], ['policy', 'Policy and cryptography']];
+    const CAT = [['all', 'All'], ['exploit', 'Exploited flaws'], ['ai', 'AI-driven attacks'], ['nation', 'Nation-states'], ['ics', 'Industrial controls'], ['crime', 'Ransomware and crime'], ['policy', 'Policy and cryptography']];
     const CATN = Object.fromEntries(CAT);
     const EV = [
-      { d: 'Oct 20', cat: 'exploit', ca: false, st: 'confirmed', src: ['talos'], t: 'Published flaws double; exploited flaws grow far less', what: 'Cisco Talos counted 105% more published CVEs than a year earlier but only 37% more additions to CISA\'s list of known-exploited flaws. Microsoft fixed 1,415 flaws in October, against about 100 a month before June.', why: 'A team that patches by CVSS score alone now faces ten times the old monthly volume or more, very little of it exploited.', todo: 'Rank fixes by known exploitation and internet exposure first.', status: 'Counted by Cisco Talos.' },
+      { d: 'Oct 20', cat: 'exploit', ca: false, st: 'assessment', src: ['talos'], t: 'Published flaws double; exploited flaws grow far less', what: 'Cisco Talos counted 105% more published CVEs than a year earlier but only 37% more additions to CISA\'s list of known-exploited flaws. Microsoft fixed 1,415 flaws in October, against about 100 a month before June.', why: 'A team that patches by CVSS score alone now faces ten times the old monthly volume or more, very little of it exploited.', todo: 'Rank fixes by known exploitation and internet exposure first.', status: 'Counted by Cisco Talos.' },
       { d: 'Oct 28', cat: 'nation', ca: true, st: 'assessment', src: ['cyberscoop', 'nextgov'], t: 'Volt Typhoon\'s "Silent Train" relay network exposed', what: 'Lumen\'s Black Lotus Labs said China\'s Volt Typhoon has routed its intrusions through rotating chains of hijacked devices since late 2023, and that Hawaii, California and Texas were its main US focus.', why: 'The group\'s victims include utilities, transport and emergency services, and US officials say it prepares to disrupt infrastructure in a crisis.', todo: 'Keep management interfaces off the internet and alert on administrator logins from unusual addresses.', status: 'Assessment by Lumen\'s Black Lotus Labs.' },
       { d: 'Nov 13', cat: 'ai', ca: false, st: 'confirmed', src: ['bcartex'], t: 'FBI warns about the ARTEX attack framework', what: 'An FBI FLASH said attackers have used ARTEX, an open-source AI agent framework, since at least August 2026, and that some intrusions went from first targeting to privileged access in under three hours.', why: 'A defender who responds in days is too slow for an attacker who works in hours.', todo: 'List your internet-facing applications and alert on bursts of automated requests.', status: 'FBI advisory.' },
-      { d: 'Nov 18', cat: 'crime', ca: false, st: 'confirmed', src: ['checkpoint', 'guidepoint'], t: 'Record ransomware quarter: 2,830 victims', what: 'Check Point counted a record 2,830 victims listed on ransomware leak sites in July to September 2026, posted by 117 groups.', why: 'Victim counts keep rising even as fewer victims pay, so attack volume is not falling.', todo: 'Test a restore from offline backups and confirm EDR runs on every server.', status: 'Leak-site counts compiled by Check Point.' },
+      { d: 'Nov 18', cat: 'crime', ca: false, st: 'assessment', src: ['checkpoint', 'guidepoint'], t: 'Record ransomware quarter: 2,830 victims', what: 'Check Point counted a record 2,830 victims listed on ransomware leak sites in July to September 2026, posted by 117 groups.', why: 'Victim counts keep rising even as fewer victims pay, so attack volume is not falling.', todo: 'Test a restore from offline backups and confirm EDR runs on every server.', status: 'Leak-site counts compiled by Check Point.' },
       { d: 'Nov 23', cat: 'crime', ca: true, st: 'claim', src: ['nbc7'], t: 'Ransomware group lists El Cajon data', what: 'The Rhysida group claimed about 8 TB of El Cajon city data, including W-2 forms, 911 recordings and undercover police rosters. The city had confirmed a "network security incident" on September 27.', why: 'Stolen police and 911 data can endanger officers and callers long after systems are restored.', todo: 'Know where your most sensitive records live and who can reach them.', status: 'Incident confirmed by the city; the data claims are Rhysida\'s.' },
       { d: 'Nov 30', cat: 'ai', ca: false, st: 'confirmed', src: ['cisaaof'], t: 'CISA alert on AI-driven attack frameworks', what: 'CISA said it has responded to numerous incidents involving frameworks such as ARTEX at federal agencies, state and local governments and critical infrastructure.', why: 'CISA says the frameworks use known techniques, faster and against more targets.', todo: 'Apply CISA\'s list: reduce exposure, patch by risk, phishing-resistant MFA, central logs and rehearsed playbooks.', status: 'CISA alert, updated December 8 and 15.' },
-      { d: 'Dec 2', cat: 'policy', ca: false, st: 'confirmed', src: ['cisajoint', 'nsa'], t: 'US agencies: AI firms found weaknesses in some cryptography', what: 'ONCD, NSA and CISA said AI companies had disclosed discoveries that affect some cryptography in use, which "do not present an immediate and widespread threat". NSA told national security system owners to speed up the move to post-quantum cryptography immediately.', why: 'Public-key systems that last for years, from certificates to device firmware, may need replacing sooner than planned.', todo: 'Start or finish an inventory of where your systems use public-key cryptography.', status: 'Joint government statement; it did not describe the discoveries.' },
-      { d: 'Dec 2', cat: 'ai', ca: false, st: 'confirmed', src: ['apui', 'ssui', 'njdol'], t: 'Attacks hit state unemployment systems', what: 'In early December, attacks took unemployment or payment portals offline in at least 17 states; New Jersey took its systems offline on December 2. States reported claims filed in dead people\'s names and changes to claimants\' bank details.', why: 'Benefit portals in every state, California\'s included, are exposed to the same kind of attack.', todo: 'Alert on bank-account and email changes shortly before a payment, and rate-limit claim and login pages.', status: 'Outages confirmed by states; many have not confirmed that AI was involved.' },
-      { d: 'Dec 3', cat: 'policy', ca: false, st: 'confirmed', src: ['chrome'], t: 'Chrome to distrust P-256 certificate authorities', what: 'Google said that from March 15, 2027 Chrome will stop trusting certificate authority keys that use ECDSA P-256 in chains to its root store, and will show a full-page warning on affected sites.', why: 'A public website whose certificate chains to a P-256 certificate authority will look broken to most visitors.', todo: 'Check every public site\'s certificate chain and order replacements now.', status: 'Google announcement, updated December 11.' },
+      { d: 'Dec 2', cat: 'policy', ca: false, st: 'confirmed', src: ['cisajoint', 'nsa'], t: 'US agencies: AI firms found weaknesses in some cryptography', what: 'ONCD, NSA and CISA said AI companies had disclosed discoveries that affect some cryptography in use, and that their current assessment is that these advances "do not present an immediate and widespread threat" to that cryptography. NSA told national security system owners to speed up the move to post-quantum cryptography immediately.', why: 'Public-key systems that last for years, from certificates to device firmware, may need replacing sooner than planned.', todo: 'Start or finish an inventory of where your systems use public-key cryptography.', status: 'Joint government statement; it did not describe the discoveries.' },
+      { d: 'Dec 2', cat: 'ai', ca: false, st: 'confirmed', src: ['ssui', 'cbsui', 'njdol', 'apui'], t: 'Attacks hit state unemployment systems', what: 'In early December, attacks or disruptions hit unemployment systems in at least 17 states, and at least seven took their portals offline; New Jersey took its systems offline on December 2. An official in one affected state told AP of spikes in claims filed in dead people\'s names and unusual changes to claimants\' email and bank details.', why: 'Benefit portals in every state, California\'s included, are exposed to the same kind of attack.', todo: 'Alert on bank-account and email changes shortly before a payment, and rate-limit claim and login pages.', status: 'Outages confirmed by states; many have not confirmed that AI was involved.' },
+      { d: 'Dec 3', cat: 'policy', ca: false, st: 'confirmed', src: ['chrome'], t: 'Chrome to distrust P-256 certificate authorities', what: 'Google said that from March 15, 2027 Chrome intends to stop trusting certificate authority keys that use ECDSA P-256 in chains to its root store, and plans to show a full-page warning on affected sites.', why: 'A public website whose certificate chains to a P-256 certificate authority will look broken to most visitors.', todo: 'Check every public site\'s certificate chain and order replacements now.', status: 'Google announcement, updated December 11.' },
       { d: 'Dec 4', cat: 'nation', ca: false, st: 'claim', src: ['reuters'], t: 'Iran-linked Handala claims jail tablet hacks', what: 'Officials at jails in Texas, Iowa and Oklahoma confirmed that bomb threats appeared on inmate tablets. Handala claimed the access and shared 130 GB of jail-linked data with Reuters.', why: 'A vendor that serves many counties can expose all of them at once.', todo: 'List vendors with remote access to county systems and check how they log in.', status: 'Threats confirmed by jail officials; how the attackers got in rests on Handala\'s claims.' },
-      { d: 'Dec 4', cat: 'crime', ca: true, st: 'confirmed', src: ['oxnard'], t: 'Oxnard Union High School District takes systems offline', what: 'The district took systems offline on December 4 after unauthorized activity connected to its student information system. As of December 14 it had not determined whether personal data was taken.', why: 'Student information systems hold data on thousands of minors.', todo: 'Check MFA and administrator access on your student information system and at its vendor.', status: 'Confirmed by the district.' },
+      { d: 'Dec 4', cat: 'crime', ca: true, st: 'confirmed', src: ['oxnard', 'vcstar'], t: 'Oxnard Union High School District takes systems offline', what: 'The district shut down parts of its network after unauthorized activity connected to its student information system; teachers lost access on December 4, the Ventura County Star reported. As of December 14 it had not determined whether personal data was taken.', why: 'Student information systems hold data on thousands of minors.', todo: 'Check MFA and administrator access on your student information system and at its vendor.', status: 'Confirmed by the district; the December 4 date comes from local reporting.' },
       { d: 'Dec 6', cat: 'crime', ca: true, st: 'confirmed', src: ['latimes'], t: 'LADWP takes its billing portal offline', what: 'The Los Angeles Department of Water and Power removed servers after "attempted malicious activity" on its customer self-service portal and found no evidence of access to customer data.', why: 'Taking a portal down fast can be the right call even when customers lose online payments for days.', todo: 'Plan a temporary payment path before you need one.', status: 'Confirmed by LADWP.' },
-      { d: 'Dec 8', cat: 'exploit', ca: false, st: 'confirmed', src: ['zdi', 'swpatch'], t: 'Microsoft fixes 1,329 flaws in one month', what: 'December\'s Patch Tuesday fixed 1,329 CVEs by the Zero Day Initiative\'s count; two were under active attack when the fixes came out.', why: 'Volume like this cannot be triaged by hand or by CVSS score alone.', todo: 'Patch the exploited and internet-facing flaws within days; schedule the rest.', status: 'Counts differ slightly between trackers.' },
-      { d: 'Dec 8', cat: 'exploit', ca: false, st: 'confirmed', src: ['bcnem', 'huntress', 'kev'], t: 'NemesIIS: IIS flaw exploited within hours', what: 'Attackers exploited CVE-2026-142748 in ASP.NET on IIS within hours of the December 8 fix. Huntress counted 3,722 affected servers at about 3,354 organizations by December 15.', why: 'Attackers copy each server\'s ASP.NET machine keys, which can let them back in after the patch.', todo: 'Patch, rotate machine keys and hunt for web shells on every IIS server.', status: 'In CISA\'s KEV catalog, marked as used by ransomware.' },
-      { d: 'Dec 9', cat: 'nation', ca: false, st: 'assessment', src: ['dragos'], t: 'Dragos names TURNTAG, the tenth known ICS malware', what: 'Dragos said a group it calls STRUVITE targeted more than 2,000 internet-exposed Rockwell controllers in July 2026 and used TURNTAG to overwrite values on about 300 of them.', why: 'The tool used no exploit and no password: it wrote to controllers that anyone on the internet could reach.', todo: 'Take controllers off the internet and turn on CIP Security where it is supported.', status: 'Dragos assessment; Dragos does not attribute STRUVITE to any country.' },
+      { d: 'Dec 8', cat: 'exploit', ca: false, st: 'confirmed', src: ['zdi', 'swpatch'], t: 'Microsoft\'s December release covers 1,329 flaws', what: 'December\'s Patch Tuesday covered 1,329 CVEs. Two were listed as under active attack, but one, an Exchange flaw, got only a mitigation, not a patch.', why: 'Volume like this cannot be triaged by hand or by CVSS score alone.', todo: 'Apply Microsoft\'s Exchange mitigation if you run Exchange on premises; patch exploited and internet-facing flaws first.', status: 'Counted by ZDI and SecurityWeek.' },
+      { d: 'Dec 8', cat: 'exploit', ca: false, st: 'confirmed', src: ['bcnem', 'huntress', 'kev'], t: 'NemesIIS: IIS flaw exploited within hours', what: 'Attackers exploited CVE-2026-142748 in ASP.NET on IIS within hours of the December 8 fix. Huntress counted 3,722 affected servers at about 3,354 organizations by December 15.', why: 'On some servers attackers copied the ASP.NET machine keys, which can let them back in after the patch.', todo: 'Patch, rotate machine keys and hunt for web shells on every IIS server.', status: 'In CISA\'s KEV catalog, marked as used by ransomware.' },
+      { d: 'Dec 9', cat: 'ics', ca: false, st: 'assessment', src: ['dragosbrief', 'dragos'], t: 'Dragos names TURNTAG, the tenth known ICS malware', what: 'Dragos said a group it calls STRUVITE locked operators out of nearly 2,000 internet-exposed Rockwell MicroLogix controllers in late July 2026, then used TURNTAG to overwrite values on about 300 CompactLogix controllers.', why: 'The tool used no exploit and no password: it wrote to controllers that anyone on the internet could reach.', todo: 'Take controllers off the internet and turn on CIP Security where it is supported.', status: 'Dragos assessment; Dragos does not attribute STRUVITE to any country.' },
       { d: 'Dec 11', cat: 'ai', ca: false, st: 'confirmed', src: ['mdgov'], t: 'Maryland declares a cyber state of emergency', what: 'Governor Wes Moore declared a state of emergency over "AI-driven" cyber incidents, including one that took Maryland\'s unemployment system offline, and the state is working with the Maryland National Guard.', why: 'Maryland said vendor backlogs limited the outside technical help it could bring in.', todo: 'Line up incident response help now, before a wave of attacks ties up every vendor.', status: 'Announced by the Governor\'s office.' },
       { d: 'Dec 11', cat: 'policy', ca: true, st: 'confirmed', src: ['eo'], t: 'California Executive Order N-16-26', what: 'Governor Newsom ordered CDT to direct state entities, within 72 hours, to retire weak encryption, and ordered Cal OES to update its risk assessment for critical infrastructure.', why: 'The order led to the deadlines in CDT\'s Technology Letter 26-05.', todo: 'State entities: read Technology Letter 26-05 and assign an owner for each deadline.', status: 'Signed executive order.' },
       { d: 'Dec 12', cat: 'policy', ca: false, st: 'confirmed', src: ['hr1520'], t: 'Stopgap law funds CISA to March 19, 2027', what: 'A funding law signed December 12 keeps CISA funded and extends the Cybersecurity Information Sharing Act of 2015 to March 19, 2027.', why: 'Federal funding, and legal protection for sharing threat data, could lapse again in March.', todo: 'Keep sharing channels that do not depend on federal funding.', status: 'Public Law 119-163.' },
       { d: 'Dec 14', cat: 'exploit', ca: true, st: 'confirmed', src: ['sdcourt'], t: 'San Diego Superior Court disrupted by NemesIIS', what: 'The court said the Microsoft web server flaw caused temporary disruptions to public-facing services, with no confirmed compromise of sensitive data.', why: 'NemesIIS has reached California public institutions.', todo: 'Check every IIS server you run, including servers a vendor manages for you.', status: 'Confirmed by the court.' },
       { d: 'Dec 14', cat: 'nation', ca: false, st: 'confirmed', src: ['record'], t: 'EU sanctions Iranian unit over refrigeration sabotage', what: 'The EU sanctioned the IRGC cyber unit Shahid Kaveh, which France blamed for disrupting refrigeration at about 700 supermarkets, causing stock losses and at least 15 fires.', why: 'An Iranian unit has caused physical damage through exposed building and industrial controls.', todo: 'Find refrigeration, HVAC and building controllers reachable from the internet.', status: 'Attribution by France and the EU.' },
-      { d: 'Dec 14', cat: 'policy', ca: true, st: 'confirmed', src: ['tl2605'], t: 'CDT Technology Letter 26-05 sets cryptography deadlines', what: 'State entities must inventory cryptography on priority systems by February 15, 2027, and move public certificates off P-256 chains and replace weak cryptography on priority systems by March 8, 2027.', why: 'A missed deadline will show up as a browser warning on a public state service.', todo: 'Find every public certificate your entity owns and who renews it.', status: 'Issued by CDT.' },
-      { d: 'Dec 16', cat: 'exploit', ca: false, st: 'confirmed', src: ['ciscoadv', 'kev'], t: 'Cisco firewall VPN flaw exploited', what: 'Cisco disclosed CVE-2026-131524, a CVSS 10.0 flaw in the VPN web server of its ASA and FTD firewalls. Cisco learned of exploitation in November; the fix had shipped in September.', why: 'A firewall patched in September is protected; one left unpatched may already hold an intruder.', todo: 'Confirm a fixed release on every ASA and FTD with remote-access VPN, and check exposed ones for compromise.', status: 'Confirmed by Cisco; CISA set December 19 as the federal deadline.' },
+      { d: 'Dec 14', cat: 'policy', ca: true, st: 'confirmed', src: ['tl2605'], t: 'CDT Technology Letter 26-05 sets cryptography deadlines', what: 'State entities must inventory cryptography on priority systems by February 15, 2027, and move public certificates off P-256 chains and replace weak cryptography on priority systems by March 8, 2027.', why: 'A public certificate left on a P-256 chain will show up as a browser warning on a public state service.', todo: 'Find every public certificate your entity owns and who renews it.', status: 'Issued by CDT.' },
+      { d: 'Dec 16', cat: 'exploit', ca: false, st: 'confirmed', src: ['ciscoadv', 'kev'], t: 'Cisco firewall VPN flaw exploited', what: 'Cisco disclosed CVE-2026-131524, a CVSS 10.0 flaw in the VPN web server of its ASA and FTD firewalls. Cisco learned of exploitation in November; the fix had shipped in September.', why: 'A firewall patched in September is protected against this flaw but may still need newer VPN fixes; one left unpatched may already hold an intruder.', todo: 'Confirm a fixed release on every ASA and FTD with remote-access VPN, and check exposed ones for compromise.', status: 'Confirmed by Cisco; CISA set December 19 as the federal deadline.' },
     ];
     const visible = (s) => EV.map((e, i) => ({ ...e, i })).filter((e) => (s.cat === 'all' || e.cat === s.cat) && (!s.ca || e.ca) && (!s.conf || e.st === 'confirmed'));
     const pick = (s) => { const v = visible(s); return v.find((e) => e.i === s.sel) || v[0] || null; };
@@ -224,13 +226,13 @@ LESSON({
       { t: 'Dec 19', s: 'Deadline for federal agencies', sub: 'with a forensic check for compromise' },
     ];
     st({
-      text: 'Cisco\'s exploited firewall flaw (CVE-2026-131524) shows that a patch does not remove an intruder who got in first: the fix shipped in September and attacks were seen in November[^ciscoadv][^thncisco].',
+      text: 'Cisco\'s exploited firewall flaw (CVE-2026-131524) shows that a patch does not remove an intruder who got in first: the fix shipped in September and Cisco learned of attacks in November[^ciscoadv][^thncisco].',
       title: 'CVE-2026-131524 in Cisco ASA and FTD firewalls',
       frames: [
         { cap: 'September 16: Cisco ships the fix inside scheduled releases.' },
         { cap: 'November: Cisco learns that attackers are exploiting the flaw.' },
         { cap: 'December 16: Cisco publishes the advisory and CISA adds the flaw to KEV[^kev].' },
-        { cap: 'December 19: the federal deadline. A firewall patched in September is safe; one patched now may already hold an intruder.' },
+        { cap: 'December 19: the federal deadline. A firewall patched in September is protected against this flaw but may still need the newer VPN fixes; one patched now may already hold an intruder.' },
       ],
       draw: (f) => Timeline(CIS, { upto: f, on: f, width: 420 }),
     });
@@ -246,7 +248,7 @@ LESSON({
     ch('NemesIIS: patch, then rotate the keys');
     const NEM = [
       { t: 'Dec 8', s: 'Microsoft fixes CVE-2026-142748', sub: 'any IIS server with classic ASP.NET is exposed by default' },
-      { t: 'Dec 8-9', s: 'Exploitation starts within hours', sub: 'attackers take ASP.NET machine keys from compromised servers', cls: 'acc' },
+      { t: 'Dec 8-9', s: 'Exploitation starts within hours', sub: 'attackers take ASP.NET machine keys from some compromised servers', cls: 'acc' },
       { t: 'Dec 10', s: 'Huntress: 3,247 affected servers', sub: 'at about 2,945 organizations' },
       { t: 'Dec 12', s: 'Huntress sees ransomware deployed on Windows Server 2012 R2 hosts' },
       { t: 'Dec 14', s: 'San Diego Superior Court services disrupted', cls: 'blu' },
@@ -261,17 +263,17 @@ LESSON({
     });
 
     st({
-      text: 'Attackers used [[nemesiis]] to plant [[webshell|web shells]] and to copy each server\'s [[machinekey|machine keys]], which stay valid after the patch unless someone changes them[^bcnem][^darkread].',
+      text: 'Attackers used [[nemesiis]] to plant [[webshell|web shells]] and to copy servers\' [[machinekey|machine keys]], which stay valid after the patch unless someone changes them[^bcnem][^darkread].',
       title: 'How NemesIIS turns into lasting access (simplified)',
       frames: [
-        { cap: 'One GET request combines a URL path longer than 259 characters, Unicode characters and an ASP.NET cookieless session token.' },
+        { cap: 'One web request combines a URL path longer than 259 characters, Unicode characters and an ASP.NET cookieless token.' },
         { cap: 'Logic flaws in how ASP.NET compiles pages at run time let that request run the attacker\'s code in the IIS worker process.' },
         { cap: 'The attacker writes a web shell and copies the machine keys.' },
         { cap: 'The administrator installs the December 8 patch and deletes the web shell.' },
-        { cap: 'Later the attacker sends a ViewState signed with the stolen key; the patched server accepts it and runs the attacker\'s object.' },
+        { cap: 'Later the attacker can send a ViewState signed with the stolen key; the patched server would accept it and run the attacker\'s object.' },
       ],
       draw: (f) => Seq([['Attacker', null, 'attacker'], ['IIS server', null, 'server'], ['Keys', null, 'key']], [
-        { a: 0, b: 1, label: 'crafted GET' },
+        { a: 0, b: 1, label: 'crafted request' },
         { a: 1, b: 1, self: 'code runs in w3wp.exe' },
         { a: 1, b: 2, label: 'copy machine keys' },
         { a: 1, b: 1, self: 'patched Dec 8', keep: 'blu' },
@@ -302,28 +304,28 @@ LESSON({
 
     const IISLOG = [
       '2026-12-09 03:14:07 10.20.5.10 GET /owa/auth/logon.aspx - 443 198.51.100.23 Mozilla/5.0 200',
-      '2026-12-09 03:14:09 10.20.5.10 GET /owa/(S(a1b2c3))/[312-character path] - 443 203.0.113.45 python-httpx/0.27 500',
-      '2026-12-09 03:14:31 10.20.5.10 POST /owa/auth/zq.aspx - 443 203.0.113.45 python-httpx/0.27 200',
-      '2026-12-09 03:16:02 10.20.5.10 POST /owa/auth/zq.aspx - 443 203.0.113.45 python-httpx/0.27 200',
+      '2026-12-09 03:14:09 10.20.5.10 POST /owa/(X(A))/.../.../[270 more characters]/Windows/WinSxS/[folder 1]/default.aspx - 443 203.0.113.45 - 404',
+      '2026-12-09 03:14:09 10.20.5.10 POST /owa/(X(A))/.../.../[270 more characters]/Windows/WinSxS/[folder 2]/default.aspx - 443 203.0.113.45 - 200',
+      '2026-12-09 03:14:10 10.20.5.10 GET /owa/(X(B))/.../[path naming o_k3v9qa.txt] - 443 203.0.113.45 - 200',
       '2026-12-09 07:42:18 10.20.5.10 GET /owa/ - 443 192.0.2.80 Mozilla/5.0 200',
-      '2026-12-20 22:05:44 10.20.5.10 POST /owa/auth/logon.aspx __VIEWSTATE=[1,904 bytes] 443 203.0.113.45 python-httpx/0.27 500',
+      '2026-12-16 22:05:44 10.20.5.10 POST /owa/auth/logon.aspx - 443 203.0.113.45 - 500',
     ];
     st({
-      text: 'In [[iis]] logs, NemesIIS attempts show up as very long URL paths carrying a cookieless session token, followed by requests to a new .aspx file from the same address[^bcnem][^huntress].',
+      text: 'In [[iis]] logs, NemesIIS attempts show up as very long URL paths that carry a cookieless token and lead through many /.../ segments to a default.aspx under Windows/WinSxS, sometimes followed by requests that read back an o_xxxxxx.txt output file[^huntress].',
       title: 'Search an IIS log (made-up lines)',
       state: { q: '203.0.113.45' },
-      controls: [{ k: 'q', type: 'text', label: 'Search', placeholder: 'zq.aspx' }],
+      controls: [{ k: 'q', type: 'text', label: 'Search', placeholder: 'WinSxS' }],
       calc: (s) => ({ hits: IISLOG.filter((l) => l.includes(s.q)).length }),
-      cap: '{hits} of 6 lines match. Try `(S(`, `zq.aspx` or `VIEWSTATE`.',
+      cap: '{hits} of 6 lines match. Try `(X(`, `WinSxS`, `o_` or `logon.aspx`. The last line is the same address returning a week later; IIS logs do not show what a POST carried.',
       view: (f, s) => `<pre class="mono" style="margin:0;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-all">${IISLOG.filter((l) => l.includes(s.q)).map(esc).join('\n') || 'no match'}</pre>`,
-      art: { title: 'Hunting queries (KQL, Microsoft Sentinel and Defender)', lang: 'kql', body: '// 1. Long or cookieless paths since the patch\nW3CIISLog\n| where TimeGenerated > datetime(2026-12-08)\n| where strlen(csUriStem) > 259 or csUriStem contains "(S("\n| summarize hits = count() by cIP, sComputerName\n// 2. The web server process starting shells or compilers\nDeviceProcessEvents\n| where InitiatingProcessFileName =~ "w3wp.exe"\n| where FileName in~ ("cmd.exe", "powershell.exe", "csc.exe", "vbc.exe")\n| project Timestamp, DeviceName, FileName, ProcessCommandLine' },
+      art: { title: 'Hunting queries (KQL: query 1 in Microsoft Sentinel, query 2 in Defender advanced hunting)', lang: 'kql', body: '// 1. Exploit-shaped paths since the patch\nW3CIISLog\n| where TimeGenerated > datetime(2026-12-08)\n| where strlen(csUriStem) > 259\n    or csUriStem matches regex @"/\\([A-Z]\\("\n    or csUriStem has "WinSxS"\n    or csUriStem matches regex @"o_\\w{6}\\.txt"\n| summarize hits = count() by cIP, sComputerName\n\n// 2. The web server process starting shells or compilers\nDeviceProcessEvents\n| where InitiatingProcessFileName =~ "w3wp.exe"\n| where FileName in~ ("cmd.exe", "powershell.exe", "csc.exe", "vbc.exe")\n| project Timestamp, DeviceName, FileName, ProcessCommandLine' },
     });
 
     st({
       text: 'Cleaning up after [[nemesiis]] takes several steps, and the one most easily skipped is rotating the [[machinekey|machine keys]] on every server that shares them[^huntress][^bcnem][^kev].',
       title: 'NemesIIS remediation checklist',
       draw: () => Doc('After NemesIIS: every IIS server with classic ASP.NET', [
-        { s: '1. Install the December 8 update and the December 10 out-of-band IIS update (CVE-2026-105519, exploited against sites that use Forms authentication).', b: true },
+        { s: '1. Install the December 8 .NET Framework update, the December cumulative update (it fixes CVE-2026-145705, an HTTP.sys flaw that can leak machine keys) and the December 10 out-of-band IIS update (CVE-2026-105519), then reboot.', b: true },
         '2. Treat any server left unpatched on December 8 and 9 as possibly compromised.',
         '3. Hunt for web shells and for w3wp.exe starting cmd, PowerShell or the C# and VB compilers.',
         { s: '4. After cleanup, rotate the ASP.NET machine keys on every server in a farm that shares them.', cls: 'acc', b: true },
@@ -352,7 +354,7 @@ LESSON({
         { cap: 'Agents take data. In some FBI cases the path to privileged access took under three hours.', hl: [] },
       ],
       draw: (f) => Stages(['Goals in', 'Map the target', 'Exploit', 'Escalate', 'Take data'], { on: f, done: true, bw: 112, perRow: 3 }),
-      art: { title: 'Hunting for ARTEX traits (KQL; the burst threshold is an example)', lang: 'kql', body: '// "artex" in the user agent of web requests\nW3CIISLog\n| where csUserAgent has "artex"\n// bursts: hundreds of requests a minute from one address\nW3CIISLog\n| summarize n = count() by cIP, bin(TimeGenerated, 1m)\n| where n > 300' },
+      art: { title: 'Hunting for ARTEX traits (KQL; the burst threshold is an example)', lang: 'kql', body: '// "artex" in the user agent of web requests\nW3CIISLog\n| where csUserAgent has "artex"\n\n// bursts: hundreds of requests a minute from one address\nW3CIISLog\n| summarize n = count() by cIP, bin(TimeGenerated, 1m)\n| where n > 300' },
     });
 
     st({
@@ -370,17 +372,17 @@ LESSON({
     });
 
     st({
-      text: 'Attacks in early December took unemployment or payment portals offline in at least 17 states; California was not among the states named, and many affected states have not confirmed that AI was used[^ssui][^apui][^cbsui].',
+      text: 'In early December, attacks or disruptions hit unemployment systems in at least 17 states, and at least seven took their portals offline; California was not among the states named, and many affected states have not confirmed that AI was used[^ssui][^apui][^cbsui].',
       title: 'Unemployment system attacks, December 2026',
       draw: () => V([
         Doc('States named by StateScoop, December 15', ['Connecticut, Kansas, Maine, Maryland, Michigan, Mississippi, Missouri, New Jersey, Ohio, Pennsylvania, South Carolina, South Dakota, Texas, Utah, Virginia, Wisconsin, Wyoming', { s: 'California: not named.', b: true, cls: 'blu' }], { width: 400, icon: 'gov', tag: '17 states', tagCls: 'acc' }),
-        Table([['Confirmed', 'Not confirmed'], ['Portals offline; claims in dead people\'s names; changed bank and email details', 'Who is behind the attacks'], ['New Jersey: data of 112 people taken, no bank data', 'Whether AI drove the attacks in most states'], ['Social Security cut its connections to state unemployment systems', '']], { colW: [210, 190], size: 12 }),
+        Table([['Statement', 'Who says so'], ['At least seven states took their portals offline', 'Confirmed by states'], ['New Jersey: personal information of 112 people compromised; no bank account information exposed', 'Confirmed by New Jersey'], ['Social Security cut its connections to state unemployment systems', 'Confirmed by Social Security'], ['Spikes in claims in dead people\'s names; unusual email and bank changes', { s: 'One unnamed state official, to AP', cls: 'blu' }], ['AI drove the attacks', { s: 'Maryland says so; many states have not', cls: 'blu' }], ['Who is behind the attacks', { s: 'Not publicly known', cls: 'acc' }]], { colW: [230, 170], size: 12 }),
       ], { gap: 12 }),
-      cap: 'Sources: StateScoop and AP on the wave[^ssui][^apui], New Jersey\'s labor department[^njdol] and StateScoop on Social Security[^ssssa]. Maryland declared a state of emergency on December 11[^mdgov].',
+      cap: 'Sources: StateScoop, AP and CBS News on the wave[^ssui][^apui][^cbsui], New Jersey\'s labor department[^njdol] and StateScoop on Social Security[^ssssa]. Maryland declared a state of emergency on December 11[^mdgov].',
     });
 
     st({
-      text: 'The fraud pattern reported in the unemployment attacks, changes to a claimant\'s bank account and email, can be flagged with one query before the money goes out[^cbsui].',
+      text: 'The fraud pattern one state official described to AP, changes to a claimant\'s bank account and email, can be flagged with one query before the money goes out[^cbsui].',
       title: 'Hold payments that follow account changes (example schema)',
       draw: () => Stages(['Email changed', 'Bank account changed', 'Payment scheduled', 'Hold and call the claimant'], { on: 3, bw: 120, perRow: 2 }),
       art: { title: 'SQL (PostgreSQL; made-up table names and 48-hour window)', lang: 'sql', body: '-- scheduled payments within 48 hours of both a bank and an email change\nSELECT p.claim_id, p.claimant_id, p.due_at\nFROM payments p\nJOIN profile_changes b\n  ON b.claimant_id = p.claimant_id AND b.field = \'bank_account\'\nJOIN profile_changes e\n  ON e.claimant_id = p.claimant_id AND e.field = \'email\'\nWHERE p.status = \'scheduled\'\n  AND b.changed_at BETWEEN p.due_at - INTERVAL \'48 hours\' AND p.due_at\n  AND e.changed_at BETWEEN p.due_at - INTERVAL \'48 hours\' AND p.due_at;' },
@@ -396,7 +398,7 @@ LESSON({
     // ------------------------------------------------------------ cryptography
     ch('Cryptography deadlines for public websites');
     st({
-      text: 'On December 2, US agencies said AI companies had found weaknesses in some cryptography in use, without naming them, and that the findings "do not present an immediate and widespread threat"[^cisajoint][^recordcrypto].',
+      text: 'On December 2, US agencies said AI companies had disclosed discoveries that affect some cryptography in use, without naming it, and that the agencies\' current assessment is that these advances "do not present an immediate and widespread threat" to that cryptography[^cisajoint][^recordcrypto].',
       title: 'What the December 2 and 3 statements said, and did not say',
       draw: () => Table([['Said', 'Not said'], ['AI companies disclosed "discoveries that impact the security of some cryptography currently in use"', 'Which algorithms are affected, or what the discoveries were'], ['NSA: national security systems should "immediately accelerate" the move to post-quantum cryptography', 'That any algorithm is broken'], ['NIST is confident in its post-quantum standards and will publish a faster schedule for retiring older algorithms', 'When the new schedule takes effect']], { colW: [220, 180], size: 12 }),
       cap: 'Sources: the joint statement[^cisajoint], NSA[^nsa] and NIST[^nist].',
@@ -410,7 +412,7 @@ LESSON({
       { t: 'Jan 15', s: 'Browsers and operating systems begin phasing out P-256 CA trust', d: 44 },
       { t: 'Feb 15', s: 'State entities: cryptography inventory of priority systems', d: 75 },
       { t: 'Mar 8', s: 'State entities: public certificates off P-256 chains, hybrid key exchange at the network edge, weak cryptography replaced', d: 96 },
-      { t: 'Mar 15', s: 'Chrome stops trusting P-256 CA keys', d: 103 },
+      { t: 'Mar 15', s: 'Chrome plans to stop trusting P-256 CA keys', d: 103 },
       { t: 'Dec 31', s: 'State entities: post-quantum requirements in procurement and roadmaps', d: 394 },
     ];
     st({
@@ -449,7 +451,7 @@ LESSON({
       },
     });
     q({
-      q: 'A state agency\'s website has a P-384 key, issued by an intermediate CA whose key is P-256. What happens in Chrome after March 15, 2027?',
+      q: 'A state agency\'s website has a P-384 key, issued by an intermediate CA whose key is P-256. Under Google\'s announced plan, what happens in Chrome after March 15, 2027?',
       choices: ['Nothing, because the site\'s own key is P-384', 'Chrome shows a full-page warning until the site gets a certificate from a CA without a P-256 key', 'Chrome blocks only sites whose own key is P-256'],
       a: 1,
       why: 'Chrome\'s change targets certificate authority keys in the chain, so the fix is a certificate issued by a CA that does not use a P-256 key[^chrome][^tl2605].',
@@ -457,7 +459,7 @@ LESSON({
     });
 
     // ------------------------------------------------------------ nation-states
-    ch('Iran and China');
+    ch('Iran, China and exposed controllers');
     const IR = [
       ['Cal Water (June)', 'Handala: it could disrupt the water supply', 'Mandiant: access limited to accounts on two third-party platforms; no activity in Cal Water\'s operational systems'],
       ['LA Metro (March)', 'Ababil of Minab: wiped hundreds of terabytes, took over 1 TB of files', 'LA Metro: internal disruption, hundreds of servers checked; rail and bus kept running. Gambit Security links the persona to Iran\'s intelligence ministry'],
@@ -474,17 +476,17 @@ LESSON({
 
     const TAGS = [['Tank1_HiLevel_AlarmDelay', '5 s', '3600 s'], ['Tank1_HiLevel_AlarmEnable', '1', '0'], ['Pump2_Run', '0', '1'], ['Valve3_Open', '0', '1']];
     st({
-      text: '[[turntag]] used no exploit: it connected to internet-reachable controllers over [[enip]] and overwrote [[tag|tags]], the named values the control program reads as it runs[^dragos].',
+      text: '[[turntag]] used no exploit: it connected to internet-reachable controllers over [[enip]] and overwrote [[tag|tags]], the named values the control program reads as it runs[^dragosbrief][^dragos].',
       title: 'What a TURNTAG run does to one controller (made-up tag names)',
       frames: [
         { cap: 'TURNTAG connects to the controller on TCP port 44818; in this example the site\'s firewall forwards that port from the internet.', hl: [0] },
-        { cap: 'It reads and records the current value of each tag on its hard-coded list; no password is needed.', hl: [1] },
+        { cap: 'It reads and records the current value of each tag on the operator\'s prepared list; no password is needed.', hl: [1] },
         { cap: 'It writes new values: alarm timers stretched, alarms off, a pump and a valve started.', hl: [2] },
         { cap: 'It reconnects and reads the tags back to check that the new values stuck.', hl: [3] },
       ],
       draw: (f) => Table([['Tag', 'Before', 'After'], ...TAGS.map((t) => [{ s: t[0], mono: true }, f >= 1 ? t[1] : '', { s: f >= 2 ? t[2] : '', cls: f >= 2 ? 'acc' : '' }])], { colW: [230, 90, 100], size: 11.5 }),
       art: { title: 'Firewall log of one TURNTAG run (made-up example)', lang: 'log', body: '2026-07-29T02:11:03Z fw01 allow tcp 198.51.100.77:51122 -> 203.0.113.20:44818 nat 10.60.1.20\n2026-07-29T02:11:04Z fw01 app=cip 198.51.100.77 -> 10.60.1.20 read_tag x4\n2026-07-29T02:11:06Z fw01 app=cip 198.51.100.77 -> 10.60.1.20 write_tag x4\n2026-07-29T02:11:09Z fw01 app=cip 198.51.100.77 -> 10.60.1.20 read_tag x4' },
-      note: 'Dragos reports that TURNTAG fails against controllers with CIP Security turned on[^dragos]. US agencies warn that Iranian-affiliated actors have disrupted internet-exposed controllers in several US infrastructure sectors since at least March 2026[^aa26097a].',
+      note: 'In Dragos\'s tests TURNTAG failed against controllers with CIP Security turned on; Dragos does not tie the group behind it to any country[^dragosbrief][^dragos]. Separately, US agencies warn that Iranian-affiliated actors have disrupted internet-exposed controllers in several US infrastructure sectors since at least March 2026[^aa26097a].',
     });
 
     st({
@@ -540,14 +542,14 @@ LESSON({
       text: 'Some of this quarter\'s attacks came through suppliers, such as the ARTEX operators\' breach of a ConnectWise cloud service, so this week\'s list ends with questions for the vendors that run systems for you[^bcartex].',
       title: 'Questions for your vendors',
       draw: () => Doc('Email to vendors that host or manage our systems', [
-        'Do you run IIS with classic ASP.NET for us? Did you install the December 8 update and rotate the machine keys?',
+        'Do you run IIS with classic ASP.NET for us? Did you install the December .NET, cumulative and IIS updates, reboot and rotate the machine keys?',
         'Do you have remote access to our network? Does it require phishing-resistant MFA, and who on your side can use it?',
         'Which certificate authority issues our public certificates, and does its key use P-256?',
         'Who do we call, day or night, if one of your systems that serves us is attacked?',
       ], { width: 400, icon: 'email' }),
       note: 'Plan for thinner federal help: CISA\'s funding and the 2015 law that protects threat-data sharing both run only to March 19, 2027 under a stopgap law[^hr1520].',
     });
-    q({ q: 'Write the three-line "this week" brief for a county IT director.', a: 'Patch and rotate: install the December IIS updates, rotate ASP.NET machine keys on every IIS server, and confirm Cisco ASA and FTD firewalls run fixed releases. Reduce exposure: take management interfaces and any controllers off the internet, and hold payments that follow bank or email changes. Plan: list every public certificate and check its chain for P-256 certificate authorities before March 2027.', why: 'Each line answers a confirmed event this quarter: NemesIIS, the Cisco flaw, Volt Typhoon and ARTEX, TURNTAG, the unemployment attacks and Chrome\'s P-256 change[^huntress][^ciscoadv][^cisaaof][^dragos][^chrome].' });
+    q({ q: 'Write the three-line "this week" brief for a county IT director.', a: 'Patch and rotate: install the December updates on IIS servers and reboot, rotate ASP.NET machine keys on every IIS server, and confirm Cisco ASA and FTD firewalls run fixed releases. Reduce exposure: take management interfaces and any controllers off the internet, and hold payments that follow bank or email changes. Plan: list every public certificate and check its chain for P-256 certificate authorities before March 2027.', why: 'Each line answers an event reported this quarter: NemesIIS, the Cisco flaw, Volt Typhoon and ARTEX, TURNTAG, the unemployment attacks and Chrome\'s P-256 change[^huntress][^ciscoadv][^cisaaof][^dragos][^chrome].' });
 
     // ------------------------------------------------------------ ransomware and local government
     ch('Details: ransomware and California local incidents', { detail: true });
@@ -566,9 +568,9 @@ LESSON({
     });
 
     st({
-      text: 'Four California public bodies have dealt with incidents since late September 2026; the table separates what each victim confirmed from what others claimed[^nbc7][^oxnard][^latimes][^sdcourt].',
+      text: 'Four California public bodies have dealt with incidents since late September 2026; the table separates what each victim confirmed from what others claimed[^nbc7][^oxnard][^vcstar][^latimes][^sdcourt].',
       title: 'California local incidents, fall 2026',
-      draw: () => Table([['Victim', 'Confirmed by the victim', 'Claimed by others'], [{ s: 'City of El Cajon', b: true }, 'Network security incident (Sept 27); city fully operational', 'Rhysida: about 8 TB, including 911 recordings and police rosters'], [{ s: 'Oxnard Union High School District', b: true }, 'Unauthorized activity tied to its student information system; systems back', 'No claim reported'], [{ s: 'LADWP', b: true }, 'Attempted malicious activity on its customer portal (Dec 6); no evidence of data access', 'No claim reported'], [{ s: 'San Diego Superior Court', b: true }, 'Public services disrupted by NemesIIS; no confirmed data compromise', 'No claim reported']], { colW: [110, 160, 130], size: 12 }),
+      draw: () => Table([['Victim', 'Confirmed by the victim', 'Claimed by others'], [{ s: 'City of El Cajon', b: true }, 'Network security incident (Sept 27); city fully operational', 'Rhysida: about 8 TB, including 911 recordings and police rosters'], [{ s: 'Oxnard Union High School District', b: true }, 'Unauthorized activity tied to its student information system; systems back', 'Unnamed sender messaged students, appearing to threaten a data release'], [{ s: 'LADWP', b: true }, 'Attempted malicious activity on its customer portal (Dec 6); no evidence of data access', 'No claim reported'], [{ s: 'San Diego Superior Court', b: true }, 'Public services disrupted by NemesIIS; no confirmed data compromise', 'No claim reported']], { colW: [110, 160, 130], size: 12 }),
     });
     q({
       q: 'A reporter asks whether 911 recordings from El Cajon were stolen. What can you say on the record?',
