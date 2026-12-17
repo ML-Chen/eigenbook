@@ -116,7 +116,7 @@ Questions test understanding, not recall of trivia: predict an outcome, pick the
 
 ## Drawing kit (`src/kit.js`)
 
-Every drawable is `{w, h, d(x, y)}`. Combine with `H([...], {gap, align})`, `V([...], {gap, align: 'left'})`, `gap(w, h)`, `Fixed(item, w, h)`, `Fade(item, on)`, `Hide(item, hidden)`, `Raw(w, h, (x, y) => svg)`.
+Every drawable is `{w, h, d(x, y)}`. Combine with `H([...], {gap, align})`, `V([...], {gap, align: 'left'})`, `gap(w, h)`, `Fixed(item, w, h)`, `Fade(item, on)`, `Hide(item, hidden)`, `Raw(w, h, (x, y) => svg)`. `Hide` and Timeline's `upto` draw not-yet-reached items as a faint preview (14% opacity), so a first frame shows the outline of the whole picture; `Fade` is a stronger 28%. Do not use either to keep an answer secret.
 
 Highlight classes (`cls`): `''` plain, `'acc'` vermilion (attacker, danger, the thing to look at), `'blu'` blue (defender, safe, the second thing), `'ink'` solid black, `'off'` faded, `'ghost'` dashed. Add `'pop'` to animate an element in. Text classes in Raw SVG: `accT`, `bluT`, `dim`, `bold`, `mono`, `halo`; shape classes `bx`, `tile`, `ln`, `cl`, `bar`, `band`, `zone`, `dot`, `rule`. Arrow markers: `marker-end="url(#cbN)"` (grey), `#cbA` (vermilion), `#cbB` (blue).
 
